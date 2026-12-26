@@ -2,6 +2,8 @@
 
 Assistant de trail, course à pied, randonnée et montagne. Page web installable, sans compte ni serveur : les tracés, les sorties et les réglages restent sur le téléphone.
 
+Barre du bas : Cartes, Tracés, bouton de départ, Coach (entraînement et course), Activité.
+
 - **Carte** : carte unique pour l'Europe en quatre vues : plan, satellite, relief, nuit (`fond.js`, `satellite.js`), cartes nationales en option, relief 3D, refuges, pentes, sentiers balisés
 - **Tracés** : dessin le long des sentiers, GPX, profil, étapes en refuge, météo, cartes hors ligne
 - **Coach** : programme trail ajusté à la forme et aux arrêts, boucles autour de soi
@@ -10,11 +12,11 @@ Assistant de trail, course à pied, randonnée et montagne. Page web installable
 - **Préparation** : suis-je prêt, meilleur créneau météo, échappatoires, étapes sur plusieurs jours
 - **Cartes météo** : vent, rafales, température, neige, pluie, nuages, UV, radar et danger d'avalanche par massif (`cieux.js`), vent animé (`vent.js`)
 - **Course** : temps visé, arrivée recalculée en direct, barrières horaires, plan de ravitaillement
-- **Carnet** : sorties, fiche d'activité, montées chronométrées, carte des passages, enregistreur, sauvegarde
+- **Activité** : sorties, fiche d'activité, montées chronométrées, carte des passages, enregistreur, sauvegarde
 
 À chaque modification, changer `version` dans `version.json` : l'appli ouverte le voit en moins d'une minute et propose un bouton de mise à jour.
 
-MapLibre GL JS et maplibre-contour (BSD-3-Clause). Les sources de données sont citées dans l'appli, Carnet > Réglages > Sources.
+MapLibre GL JS et maplibre-contour (BSD-3-Clause). Les sources de données sont citées dans l'appli, Activité > Réglages > Sources.
 
 ## Licence
 

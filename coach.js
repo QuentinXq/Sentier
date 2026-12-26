@@ -17,14 +17,14 @@ const Coach = (() => {
     const c = r.cal; return `<h3>Programme</h3><div class="bloc prog">${c.map((s, i) => `<div class="ligne ${i === r.n ? 'ici' : ''}"><span class="num">${s.n}</span><span class="grow"><b>${s.jeudi.min} min${s.jeudi.detail ? ' · ' + esc(s.jeudi.detail) : ' faciles'}</b><small>${s.longue.min ? 'Longue ' + Calc.hm(s.longue.min * 60) + (s.longue.dp ? ` · +${s.longue.dp} m` : '') : ''}${s.longue.note ? (s.longue.min ? ' · ' : '') + esc(s.longue.note) : ''}${s.allegee ? ' · semaine allégée' : ''}</small></span><small>${esc(s.phase)}</small></div>`).join('')}</div>`;
   }
   function rendu() {
-    if (ouvert) return renduBoucles(); const r = res = calcule(), d = auj().getDay(), c = Regl.course;
+    const r = res = calcule(), d = auj().getDay(), c = Regl.course;
     const jour = d === 1 ? 'A' : d === 5 ? 'B' : null, ph = r.avant ? 'Le programme n’a pas encore commencé.' : r.fini ? 'Programme terminé. Fixe un nouvel objectif dans les réglages.' : `Semaine ${r.n + 1} sur ${r.total} · ${r.semaine.phase}${r.semaine.allegee ? ' · allégée' : ''}`;
-    return { h: `<div><h2>Coach</h2><p class="soft">${esc(ph)}${c.date ? `<br>${esc(c.nom || 'Ta course')} : ${Calc.jours(auj(), deISO(c.date)) >= 0 ? 'dans ' + Calc.jours(auj(), deISO(c.date)) + ' jours' : 'passée'}` : ''}</p></div>
+    return { h: `<div>${App.tetiere('Coach')}${App.partieC('coach')}<p class="soft">${esc(ph)}${c.date ? `<br>${esc(c.nom || 'Ta course')} : ${Calc.jours(auj(), deISO(c.date)) >= 0 ? 'dans ' + Calc.jours(auj(), deISO(c.date)) + ' jours' : 'passée'}` : ''}</p></div>
       ${seance(r)}
       <h3>Ta forme aujourd’hui</h3><div class="grille"><span>Type</span><div class="opt trois"><button data-a="long" data-v="" aria-pressed="${!long}">Semaine</button><button data-a="long" data-v="1" aria-pressed="${long}">Longue</button></div><span>Sommeil</span>${choix('sommeil', [[1, 'Mauvais'], [2, 'Correct'], [3, 'Bon']])}<span>Jambes</span>${choix('jambes', [[1, 'Lourdes'], [2, 'Normales'], [3, 'Fraîches']])}<span>Douleur</span>${choix('douleur', [[0, 'Non'], [1, 'Légère'], [2, 'Gênante'], [3, 'Je boite']])}<span>Malade</span><div class="opt trois"><button data-a="forme" data-n="malade" data-v="0" aria-pressed="${!forme.malade}">Non</button><button data-a="forme" data-n="malade" data-v="1" aria-pressed="${!!forme.malade}">Oui</button></div></div>
-      ${Forme.chargeH()}${Prepa.pretObjectif()}
+      ${Forme.chargeH()}
       ${jour ? `<div class="note"><b>${RENFO[jour][0]}, 15 à 20 min</b><ul>${RENFO[jour][1].map(x => `<li>${x}</li>`).join('')}</ul></div>` : d === 2 ? '<div class="note"><b>Mardi : escalade</b><p>Si tu cours aussi, garde ça court et facile.</p></div>' : ''}
-      <button data-a="ouvreBoucles">${boucles && boucles.length ? `Revoir ${boucles.length > 1 ? 'les ' + boucles.length + ' boucles proposées' : 'la boucle proposée'}` : 'Parcours autour de moi'}</button>${voir === 'prog' ? programme(r) : '<button data-a="voirProg">Voir tout le programme</button>'}
+      ${voir === 'prog' ? programme(r) : '<button data-a="voirProg">Voir tout le programme</button>'}
       <p class="soft">Repères d’entraînement généraux, pas un avis médical. Douleur à la poitrine, malaise ou essoufflement anormal : arrête-toi et appelle le 15 ou le 112.</p>` };
   }
 
@@ -47,7 +47,7 @@ const Coach = (() => {
     if (!best) return null; let ch = 0; for (let i = 1; i < best.c.length; i++) if (best.ch[i]) ch += Calc.dist(best.c[i - 1], best.c[i]); best.che = ch / best.L; const e = Calc.echantillonne(best.c, 40); best.dp = e.every(q => q.z != null) ? Calc.denivele(Calc.lisse(e.map(q => q.z), 2)).dp : null; best.dir = ROSE[Math.round(best.dirN / 45) % 8]; return best;
   }
   async function lance() {
-    const jeton = ++arretBoucle, avant = boucles || []; boucles = []; ouvert = true; dessineB(); cherche = 'Je cherche ta position…'; App.rend(); let dep; try { dep = await Carte.position(); } catch (e) { const c = Carte.map.getCenter(); dep = [c.lng, c.lat]; dit(e.message + ' Je pars du centre de la carte.', 6000); } if (jeton !== arretBoucle) return;
+    const jeton = ++arretBoucle, avant = boucles || []; boucles = []; ouvert = true; dessineB(); cherche = 'Je cherche ta position…'; App.va('traces'); let dep; try { dep = await Carte.position(); } catch (e) { const c = Carte.map.getCenter(); dep = [c.lng, c.lat]; dit(e.message + ' Je pars du centre de la carte.', 6000); } if (jeton !== arretBoucle) return;
     let dirs = [0, 45, 90, 135, 180, 225, 270, 315]; const d0 = Math.random() * 45; dirs = dirs.map(d => d + d0);
     if (pref === 'denivele') try { const r = km0 * 1000 / 8, rel = await Promise.all(dirs.map(async d => { const z = await Dem.altitudes([.3, .7, 1, 1.4, 1.8].flatMap(k => [-20, 0, 20].map(a => Calc.vers(dep, r * k, d + a)))); return [d, Math.max(...z) - Math.min(...z)]; })); dirs = rel.sort((a, b) => b[1] - a[1]).map(x => x[0]); } catch (e) {} else dirs.sort(() => Math.random() - .5);
     const n = pref === 'simple' ? 3 : 5; let ko = 0, trop = false, err = null;
@@ -61,10 +61,10 @@ const Coach = (() => {
   const dessineB = () => Carte.pret.then(() => Carte.pose('candidats', (visible() && boucles || []).map((b, i) => Carte.li(b.c.map(p => p.slice(0, 2)), { c: COUL[i], o: 1 })).reverse()));
   Object.assign(App.actions, {
     forme: b => { const n = b.dataset.n; forme[n] = n === 'malade' ? b.dataset.v === '1' : +b.dataset.v; App.rend(true); }, long: b => { long = !!b.dataset.v; App.rend(true); }, voirProg: () => { voir = 'prog'; App.rend(true); },
-    ouvreBoucles: () => { km0 = km0 || 8; boucles = boucles || []; ouvert = true; dessineB(); App.rend(); if (boucles.length && visible()) Carte.aPlat(boucles.flatMap(b => b.c)); }, oublieBoucles: () => { arretBoucle++; cherche = ''; boucles = []; garde(); dessineB(); App.rend(); }, boucleSeance: () => { km0 = Calc.borne(Math.round(res.km * 2) / 2, 3, 40); pref = res.dp || res.type === 'cote' ? 'denivele' : 'chemins'; lance(); }, pref: b => { pref = b.dataset.v; App.rend(true); },
+    ouvreBoucles: () => { km0 = km0 || 8; boucles = boucles || []; ouvert = true; dessineB(); App.va('traces'); if (boucles.length && visible()) Carte.aPlat(boucles.flatMap(b => b.c)); }, oublieBoucles: () => { arretBoucle++; cherche = ''; boucles = []; garde(); dessineB(); App.rend(); }, boucleSeance: () => { km0 = Calc.borne(Math.round(res.km * 2) / 2, 3, 40); pref = res.dp || res.type === 'cote' ? 'denivele' : 'chemins'; lance(); }, pref: b => { pref = b.dataset.v; App.rend(true); },
     chercheBoucles: lance, stopBoucles: () => { arretBoucle++; cherche = ''; garde(); App.rend(); }, fermeBoucles: () => { if (cherche) { arretBoucle++; cherche = ''; garde(); } ouvert = false; dessineB(); App.rend(); },
     prendBoucle: async b => { const o = boucles[+b.dataset.i]; arretBoucle++; cherche = ''; garde(); const a = o.c[0].slice(0, 2); await Trace.depuisLigne({ nom: 'Boucle de ' + km(o.L, 0), act: 'trail', segs: [{ c: o.c, t: o.t, ch: o.ch }], cp: [{ p: a }, { p: o.c.at(-1).slice(0, 2) }] }); }
   });
   App.glisse.bk = e => { km0 = +e.value; $('#bkv').textContent = nf(km0, 1) + ' km'; };
-  return { get seance() { return res; }, rendu, renduBoucles, recharge, dessineB, get visible() { return visible(); } };
+  return { get seance() { return res; }, rendu, renduBoucles, recharge, dessineB, get visible() { return visible(); }, get ouvert() { return ouvert; } };
 })();

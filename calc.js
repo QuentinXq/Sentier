@@ -169,7 +169,7 @@ const Calc = (() => {
     const base = long ? { min: S.longue.min, detail: S.longue.note, type: 'long', dp: S.longue.dp } : { ...S.jeudi, dp: 0 }; let { min, detail, type, dp } = base, k = 1;
     if (long && !min) { min = 30; type = 'ef'; detail = ''; }
     if (jourCourse > 0 && jourCourse <= 2) { min = Math.min(min, 25); type = 'ef'; detail = ''; dp = 0; raisons.push('Ta course est dans ' + jourCourse + ' jour' + (jourCourse > 1 ? 's' : '') + ' : juste de quoi te dérouiller.'); }
-    if (arret == null) raisons.push('Aucune course dans ton carnet : je suis le programme tel quel. Ajoute tes dernières sorties pour un conseil ajusté.');
+    if (arret == null) raisons.push('Aucune course enregistrée : je suis le programme tel quel. Ajoute tes dernières sorties pour un conseil ajusté.');
     else if (arret === 0) return { ...res, repos: true, titre: 'Déjà couru aujourd’hui', raisons: ['Récupère : c’est là que tu progresses.'] };
     else if (arret > 56) { k = 0; min = 25; detail = 'alterne 3 min de course et 1 min de marche'; type = 'reprise'; dp = 0; raisons.push(arret + ' jours sans courir : on reprend en alternant course et marche.'); }
     else if (arret > 28) { k = .5; raisons.push(arret + ' jours sans courir : durée divisée par deux, sans intensité.'); }

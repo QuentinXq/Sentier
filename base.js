@@ -5,6 +5,7 @@ const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&
 const nf = (v, d = 0) => Number(v).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }), km = (m, d = 1) => nf(m / 1000, d) + ' km', met = v => nf(Math.round(v)) + ' m';
 const jourISO = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), deISO = s => { const [a, m, j] = String(s).split('-').map(Number); return new Date(a, m - 1, j); };
 const dateFr = (d, o = { weekday: 'short', day: 'numeric', month: 'short' }) => new Date(d).toLocaleDateString('fr-FR', o), nid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const SPORT = { route: '🏃', trail: '⛰️', rando: '🥾', alpi: '🧗' };
 const ACT = { route: 'Course', trail: 'Trail', rando: 'Rando', alpi: 'Alpinisme' };
 const SAC = ['Non classé', 'T1 Randonnée', 'T2 Rando en montagne', 'T3 Rando exigeante', 'T4 Rando alpine', 'T5 Alpine exigeante', 'T6 Alpine difficile'];
 const SACC = ['#0071eb', '#2ea44f', '#e6b800', '#f08c00', '#e03131', '#9c36b5', '#1c1c1e'];
@@ -34,7 +35,7 @@ const DB = (() => {
 
 let ditT; function dit(t, dur = 4200) { const e = $('#dit'); e.textContent = t; e.hidden = false; clearTimeout(ditT); ditT = setTimeout(() => e.hidden = true, dur); }
 // question en bas d'écran : renvoie la valeur du bouton choisi, ou null
-function demande(titre, texte, choix) { return new Promise(ok => { const d = $('#dialogue'); d.innerHTML = `<div class="card"><h3>${esc(titre)}</h3>${texte ? `<p class="soft">${esc(texte)}</p>` : ''}<div class="pile">${choix.map(([v, l, c]) => `<button data-v="${esc(v)}" class="${c || ''}">${esc(l)}</button>`).join('')}<button data-v="">Annuler</button></div></div>`; d.hidden = false; d.onclick = e => { const b = e.target.closest('button'); if (!b && e.target !== d) return; d.hidden = true; ok(b && b.dataset.v || null); }; d.querySelector('button').focus({ preventScroll: true }); }); }
+function demande(titre, texte, choix) { return new Promise(ok => { const d = $('#dialogue'); d.innerHTML = `<div class="card"><h3>${esc(titre)}</h3>${texte ? `<p class="soft">${esc(texte)}</p>` : ''}<div class="pile">${choix.map(([v, l, c, e]) => `<button data-v="${esc(v)}" class="${c || ''}">${e ? `<i>${e}</i>` : ''}${esc(l)}</button>`).join('')}<button data-v="">Annuler</button></div></div>`; d.hidden = false; d.onclick = e => { const b = e.target.closest('button'); if (!b && e.target !== d) return; d.hidden = true; ok(b && b.dataset.v || null); }; d.querySelector('button').focus({ preventScroll: true }); }); }
 
 async function donneFichier(nom, texte, type) {
   const f = new File([texte], nom, { type });

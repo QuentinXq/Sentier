@@ -112,3 +112,12 @@ body:has(#maj:not([hidden])) #bous{top:calc(194px + env(safe-area-inset-top,0px)
 #vent{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cxq h2{font-size:23px;line-height:1.15;font-variant-numeric:tabular-nums}.cxg{min-width:0;position:relative}.cxg input{height:34px;display:block}.rep{position:relative;height:17px;font-size:12px;color:var(--soft);margin-top:-3px}.rep span{position:absolute;top:2px;white-space:nowrap;padding-left:3px}.rep i{position:absolute;top:-3px;width:1px;height:9px;background:var(--soft);opacity:.7}.rep .fin{right:0}.cxr{align-items:flex-start}
 @media(max-width:819px){#dock #feuille.petit:has(.cxr){--max:158px}}
+
+/* barre : deux rubriques, le bouton rouge au milieu, deux rubriques */
+#barre{position:relative}nav{grid-template-columns:1fr 1fr 68px 1fr 1fr}nav::before{width:calc((100% - 86px)/4);transform:translateX(calc(var(--i,0)*(100% + 2px) + var(--saut,0px)))}
+nav button:nth-child(3){grid-column:4}nav button:nth-child(4){grid-column:5}nav.vide::before{opacity:0}nav::before{transition:transform .42s cubic-bezier(.3,1.35,.5,1),opacity .2s}
+#rec{position:absolute;left:50%;top:50%;margin:-37px 0 0 -37px;width:74px;height:74px;z-index:1}#rec svg{width:36px;height:36px}
+.entete{flex-wrap:nowrap}.entete h2{min-width:0;overflow-wrap:anywhere}.entete .rondb{display:grid;place-items:center;flex:none}
+.menuc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.menuc button{display:flex;align-items:center;gap:10px;text-align:left;justify-content:flex-start;background:var(--solid);border-radius:20px;padding:10px 12px;min-height:58px;font-size:15px;line-height:1.2;box-shadow:inset 0 .5px .5px light-dark(#fff,#ffffff40),0 1px 3px #00000012}.menuc svg{flex:none;color:var(--redt)}.menuc button:last-child:nth-child(odd){grid-column:1/-1}
+.pile button.sport{display:flex;align-items:center;gap:14px;justify-content:flex-start;padding-left:20px;min-height:58px;font-size:18px}.sport i{font-style:normal;font-size:28px;line-height:1}
+.deuxp{margin:10px 0 2px;padding:4px;gap:4px;border-radius:99px;background:var(--fill)}.deuxp button{flex:1 1 0;background:none!important;box-shadow:none!important}.deuxp button[aria-pressed=true]{background:linear-gradient(180deg,#3d95f5,#0071eb 60%)!important}
