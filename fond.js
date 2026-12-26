@@ -4,6 +4,7 @@ const Fond = (() => {
   const PLANETE = 'https://tiles.openfreemap.org/planet', DEM = 'https://tiles.mapterhorn.com/{z}/{x}/{y}.webp';
   const courbes = new mlcontour.DemSource({ url: DEM, encoding: 'terrarium', maxzoom: 13, minzoom: 6, sparse: true, worker: navigator.onLine, cacheSize: 60, timeoutMs: 20000 }); courbes.setupMaplibre(maplibregl);
   const sources = {
+    ...Satellite.sources,
     monde: { type: 'vector', url: PLANETE, attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> © OpenMapTiles, © OpenStreetMap' },
     demOmbre: { type: 'raster-dem', tiles: [DEM], tileSize: 512, maxzoom: 13, encoding: 'terrarium', attribution: '<a href="https://mapterhorn.com/attribution">© Mapterhorn</a>' },
     courbes: { type: 'vector', tiles: [courbes.contourProtocolUrl({ thresholds: { 10: [200, 1000], 11: [100, 500], 12: [50, 250], 13: [20, 100], 14: [10, 50] }, elevationKey: 'ele', levelKey: 'level', contourLayer: 'courbes', overzoom: 1 })], minzoom: 10, maxzoom: 15 }
@@ -27,6 +28,7 @@ const Fond = (() => {
     fill('eau', 'water', ['!=', ['get', 'brunnel'], 'tunnel'], EAU), line('riviere', 'waterway', et(cl('river', 'canal'), TUN), EAU, zx(7, .5, 12, 1.8, 16, 6), {}, 7), line('ruisseau', 'waterway', et(['!', cl('river', 'canal')], TUN), EAU, z(12, .5, 16, 2.2), {}, 12),
     line('parc', 'park', cl('national_park', 'national park', 'parc_national'), '#5f9e4c', z(8, 1, 13, 2.5), { 'line-opacity': .45 }, 8),
     { id: 'bati', type: 'fill', source: 'monde', 'source-layer': 'building', minzoom: 14, paint: { 'fill-color': '#ddd3c4', 'fill-outline-color': '#c8bca8', 'fill-opacity': z(14, .4, 15.500, .95) } },
+    ...Satellite.couches,
     line('piste', 'transportation', cl('track'), '#b99a6b', zx(12, .6, 15, 1.8, 18, 5), { 'line-dasharray': [5, 1.2] }, 12),
     line('sentier-b', 'transportation', et(ligne, cl('path'), TUN), '#fffdf5', zx(12, 1.6, 15, 3.8, 18, 8), { 'line-opacity': .75 }, 12), line('sentier', 'transportation', et(ligne, cl('path'), TUN), '#a84e22', zx(12, .7, 15, 1.7, 18, 3.4), { 'line-dasharray': [3, 1.3] }, 12),
     ...ROUTES.map(r => line(r[0] + '-b', 'transportation', et(ligne, cl(...r[1])), r[5], plus(r[3], 1.4), { 'line-opacity': ['case', ['==', ['get', 'brunnel'], 'tunnel'], .15, 1] }, Math.max(r[2], 8))), ...ROUTES.map(r => line(r[0], 'transportation', et(ligne, cl(...r[1])), r[4], r[3], { 'line-opacity': ['case', ['==', ['get', 'brunnel'], 'tunnel'], .3, 1] }, r[2])),
@@ -43,6 +45,32 @@ const Fond = (() => {
     txt('n-petite', 'place', cl('town'), '#2a2a2d', z(7, 11, 13, 18), { 'text-font': F('Semibold'), 'symbol-sort-key': ['get', 'rank'] }, {}, 7), txt('n-ville', 'place', et(cl('city'), ['>=', ['zoom'], 4]), '#1c1c1e', z(4, 11, 8, 15, 12, 22), { 'text-font': F('Semibold'), 'symbol-sort-key': ['get', 'rank'] }, {}, 4),
     txt('n-region', 'place', cl('state', 'province'), '#8d7ba3', z(5, 10.500, 8, 14), { 'text-letter-spacing': .06 }, {}, 5.500), { ...txt('n-pays', 'place', cl('country'), '#7a4bb0', z(2, 11, 5, 17, 8, 24), { 'text-font': F('Bold'), 'symbol-sort-key': ['get', 'rank'] }, { 'text-halo-width': 1.8 }, 2), maxzoom: 9 }
   ];
+  /* ---------- les habits de la carte : mêmes données, mêmes noms, autre dessin ---------- */
+  const est = (id, ...l) => l.includes(id), NOMS = couches.filter(c => c.type === 'symbol' && c.id !== 'c-noms').map(c => c.id), SOL = ['foret', 'herbe', 'champ', 'roche', 'sable', 'marais', 'glacier', 'ville', 'activite', 'stade'];
+  const HABITS = {
+    sentier: { nom: 'Plan', f: id => id.startsWith('sat-') ? null : {} },
+    satellite: { nom: 'Satellite', f: id => {
+      if (id.startsWith('sat-')) return {}; if (est(id, ...SOL, 'terre', 'altitude', 'relief', 'glace-lignes', 'c-fines', 'c-fortes', 'c-noms', 'eau', 'riviere', 'ruisseau', 'parc', 'bati', 'n-route', 'n-hameau', 'n-region', 'cable', 'rail', 'sentier-b') || id.endsWith('-b') && id !== 'pays-b') return null;
+      if (NOMS.includes(id)) return { 'text-color': id === 'n-pays' ? '#eadcff' : /riviere|lac/.test(id) ? '#cdeaff' : '#ffffff', 'text-halo-color': '#0c1a10cc', 'text-halo-width': 1.4, 'text-halo-blur': .8 };
+      if (id === 'sentier') return { 'line-color': '#fff6dc', 'line-opacity': z(12.500, 0, 13.500, .75), 'line-width': zx(12, .6, 15, 1.4, 18, 3) }; if (id === 'piste') return { 'line-color': '#ffffff', 'line-opacity': z(12.500, 0, 13.500, .4) };
+      if (est(id, 'mineure', 'moyenne', 'grande', 'auto')) return { 'line-color': '#ffffff', 'line-opacity': id === 'mineure' ? .16 : .32, 'line-width': zx(7, .4, 12, 1, 16, 3) }; if (id === 'pays') return { 'line-color': '#ffffff', 'line-opacity': .75 }; if (id === 'pays-b') return { 'line-color': '#c9a8ff', 'line-opacity': .3 }; return {};
+    } },
+    relief: { nom: 'Relief', f: id => {
+      if (id.startsWith('sat-') || est(id, 'ville', 'activite', 'stade', 'champ', 'bati', 'herbe', 'mineure', 'mineure-b', 'n-route', 'n-hameau', 'sable')) return null;
+      if (id === 'altitude') return { 'color-relief-opacity': 1, 'color-relief-color': ['interpolate', ['linear'], ['elevation'], 0, '#8fbf8f', 250, '#b4cf94', 600, '#dfdfa2', 1100, '#eccb8a', 1700, '#d39f6b', 2300, '#ad7a63', 2900, '#bda6b0', 3600, '#f6f4fa'] };
+      if (id === 'relief') return { 'hillshade-exaggeration': z(4, .8, 9, .72, 14, .6) }; if (id === 'foret') return { 'fill-color': '#6fa262', 'fill-opacity': .22 }; if (id === 'c-fines') return { 'line-color': '#6b4326' }; if (id === 'c-fortes') return { 'line-color': '#5a3519' }; if (/^(moyenne|grande|auto)/.test(id)) return { 'line-opacity': .6 }; return {};
+    } },
+    nuit: { nom: 'Nuit', f: id => {
+      if (id.startsWith('sat-')) return null; const F2 = { terre: '#15191d', foret: '#1b3327', herbe: '#1d2c22', champ: '#1f2320', roche: '#2b2c30', sable: '#33301f', marais: '#1a3030', glacier: '#33495a', ville: '#262a31', activite: '#282b33', stade: '#203226', eau: '#123a55', bati: '#343a44' };
+      if (id === 'terre') return { 'background-color': F2.terre }; if (id === 'altitude') return { 'color-relief-opacity': .9, 'color-relief-color': ['interpolate', ['linear'], ['elevation'], 0, '#161c1e', 800, '#1b2122', 1600, '#24282b', 2400, '#30343a', 3300, '#4a525e'] };
+      if (id === 'relief') return { 'hillshade-highlight-color': ['#ffffff1f', '#ffffff18', '#ffffff14', '#ffffff10'], 'hillshade-shadow-color': ['#000000aa', '#00000088', '#00000077', '#00000066'] }; if (id === 'bati') return { 'fill-color': F2.bati, 'fill-outline-color': '#454c58' }; if (F2[id]) return { 'fill-color': F2[id] };
+      if (est(id, 'riviere', 'ruisseau')) return { 'line-color': '#1f5a80' }; if (id === 'c-fines') return { 'line-color': '#8f7a5f', 'line-opacity': z(11, .16, 14, .3) }; if (id === 'c-fortes') return { 'line-color': '#a88a64', 'line-opacity': z(10, .2, 14, .45) }; if (id === 'c-noms') return { 'text-color': '#c2a57d', 'text-halo-color': '#15191d' };
+      if (NOMS.includes(id)) return { 'text-color': id === 'n-pays' ? '#c3a1f2' : id === 'n-col' ? '#c9b3ee' : /riviere|lac/.test(id) ? '#7fc0ea' : id === 'n-sommet' ? '#f0c79b' : id === 'n-sentier' ? '#f2a578' : '#e9ebef', 'text-halo-color': '#101417e6' };
+      if (id === 'sentier') return { 'line-color': '#f08a55' }; if (id === 'sentier-b') return { 'line-color': '#15191d', 'line-opacity': .7 }; if (id === 'piste') return { 'line-color': '#8d7a5b' }; if (/^(mineure|moyenne)$/.test(id)) return { 'line-color': '#4b525e' }; if (id === 'grande') return { 'line-color': '#7a6d45' }; if (id === 'auto') return { 'line-color': '#93683d' }; if (/^(mineure|moyenne|grande|auto)-b$/.test(id)) return { 'line-color': '#1a1e23' }; if (id === 'pays') return { 'line-color': '#a67fdb' }; return {};
+    } }
+  };
+  // change l'habit sans recharger la carte ; courbes : choix de l'utilisateur
+  let porte = {}; function habille(map, nom, courbes) { const h = HABITS[nom] || HABITS.sentier; for (const c of couches) { const q = h.f(c.id), voir = !!q && (courbes || !c.id.startsWith('c-')); map.setLayoutProperty(c.id, 'visibility', voir ? 'visible' : 'none'); if (!q) continue; for (const k of new Set([...(porte[c.id] || []), ...Object.keys(q)])) map.setPaintProperty(c.id, k, q[k] ?? (c.paint || {})[k]); porte[c.id] = Object.keys(q); } }
   function images(map) { const dess = (id, c, f) => { const k = document.createElement('canvas'); k.width = k.height = 36; const g = k.getContext('2d'); g.lineJoin = 'round'; g.beginPath(); f(g); g.strokeStyle = '#fff'; g.lineWidth = 7; g.stroke(); g.fillStyle = c; g.fill(); if (!map.hasImage(id)) map.addImage(id, g.getImageData(0, 0, 36, 36), { pixelRatio: 3 }); }; dess('sommet', '#8a4b1f', g => { g.moveTo(18, 7); g.lineTo(30, 28); g.lineTo(6, 28); g.closePath(); }); dess('col', '#7a5bb0', g => { g.arc(18, 18, 8, 0, 7); }); }
-  return { PLANETE, DEM, sources, couches, images };
+  return { PLANETE, DEM, sources, couches, images, HABITS, habille };
 })();

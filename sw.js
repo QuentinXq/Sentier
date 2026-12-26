@@ -1,5 +1,5 @@
 // Appli disponible sans réseau. Les cartes téléchargées sont servies depuis le téléphone, le reste passe par le réseau.
-const V = 'sentier-appli-2', F = ['./', 'index.html', 'style.css', 'maplibre-gl.css', 'maplibre-gl.js', 'maplibre-worker.js', 'maplibre-contour.js', 'fond.js', 'calc.js', 'base.js', 'services.js', 'carte.js', 'trace.js', 'coach.js', 'course.js', 'sortie.js', 'app.js', 'pays.json', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png'];
+const V = 'sentier-appli-3', F = ['./', 'index.html', 'style.css', 'maplibre-gl.css', 'maplibre-gl.js', 'maplibre-worker.js', 'maplibre-contour.js', 'fond.js', 'satellite.js', 'vues.jpg', 'calc.js', 'base.js', 'services.js', 'carte.js', 'trace.js', 'coach.js', 'course.js', 'sortie.js', 'app.js', 'pays.json', 'manifest.webmanifest', 'icone-180.png', 'icone-192.png', 'icone-512.png'];
 const TUILES = /^(tiles\.openfreemap\.org|tiles\.mapterhorn\.com)$/, PLANETE = 'https://tiles.openfreemap.org/planet';
 const cle = u => u.replace(/\/planet\/[^/]+\/(\d+\/\d+\/\d+\.pbf)$/, '/planet/$1');
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));

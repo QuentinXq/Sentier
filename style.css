@@ -46,3 +46,4 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}dt{color:va
 @media(min-width:820px){#hud,#dock{right:auto;width:400px;padding:0 0 0 16px}#dock{bottom:16px}nav{margin:0}#panel{max-height:calc(100vh - 170px)}#zoom{right:16px;top:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .ligne .nu.grow{display:flex;gap:12px}.ligne .nu.grow .grow{display:grid}
+.vues{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.vues button{padding:5px 3px 7px;font-size:14px;background:none;display:grid;gap:6px;border:2px solid transparent;border-radius:14px}.vues i{display:block;height:64px;border-radius:10px;background-size:400% 100%}.vues button[aria-pressed=true]{border-color:var(--red);color:var(--redt)}

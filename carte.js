@@ -2,10 +2,10 @@
 'use strict';
 const Carte = (() => {
   const C_IGN = '© IGN', R = (tiles, minzoom, maxzoom, attribution, tileSize = 256) => ({ type: 'raster', tiles: [tiles], minzoom, maxzoom, tileSize, attribution });
-  const FONDS = { sentier: 'Sentier (Europe)', scan: 'IGN 1:25 000', plan: 'Plan IGN', photo: 'Photo aérienne', suisse: 'Swisstopo', espagne: 'IGN Espagne' }, OFFICIELS = ['scan', 'plan', 'photo', 'suisse', 'espagne'];
-  const FR = [-5.3, 41.2, 9.7, 51.2], CH = [5.9, 45.8, 10.6, 47.9], ES = [-9.5, 35.8, 4.5, 43.9]; if (!FONDS[Regl.base]) Regl.base = 'sentier';
+  const OFFICIELS = ['scan', 'plan', 'suisse', 'espagne'], NATIONALES = { scan: ['IGN 1:25 000', 'France'], plan: ['Plan IGN', 'France'], suisse: ['Swisstopo', 'Suisse'], espagne: ['IGN España', 'Espagne'] };
+  const FR = [-5.3, 41.2, 9.7, 51.2], CH = [5.9, 45.8, 10.6, 47.9], ES = [-9.5, 35.8, 4.5, 43.9]; if (Regl.base === 'photo') Regl.base = 'satellite'; if (!Fond.HABITS[Regl.base] && !NATIONALES[Regl.base]) Regl.base = 'sentier';
   const sources = {
-    ...Fond.sources, plan: { ...R(ADR.ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2'), 0, 18, C_IGN), bounds: FR }, scan: { ...R(ADR.scan, 6, 16, C_IGN), bounds: FR }, photo: { ...R(ADR.ign('ORTHOIMAGERY.ORTHOPHOTOS', 'jpeg'), 0, 19, C_IGN), bounds: FR }, suisse: { ...R(ADR.suisse, 0, 18, '© swisstopo'), bounds: CH }, espagne: { ...R(ADR.espagne, 5, 17, '© IGN España'), bounds: ES },
+    ...Fond.sources, plan: { ...R(ADR.ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2'), 0, 18, C_IGN), bounds: FR }, scan: { ...R(ADR.scan, 6, 16, C_IGN), bounds: FR }, suisse: { ...R(ADR.suisse, 0, 18, '© swisstopo'), bounds: CH }, espagne: { ...R(ADR.espagne, 5, 17, '© IGN España'), bounds: ES },
     sentiers: R(ADR.sentiers, 10, 17, '© Waymarked Trails'), pentes: { ...R(ADR.ign('GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN'), 0, 17, C_IGN), bounds: [-5.3, 41.2, 9.7, 51.2] }, pentesCH: { ...R(ADR.suissePentes, 0, 17, '© swisstopo'), bounds: [5.9, 45.8, 10.6, 47.9] },
     dem: { type: 'raster-dem', tiles: [ADR.dem], tileSize: 512, maxzoom: 13, encoding: 'terrarium' },
     trace: { type: 'geojson', data: vide() }, candidats: { type: 'geojson', data: vide() }, enreg: { type: 'geojson', data: vide() }, moi: { type: 'geojson', data: vide() }, curseur: { type: 'geojson', data: vide() }
@@ -28,10 +28,11 @@ const Carte = (() => {
   });
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-left'); map.touchZoomRotate.enableRotation();
   map.once('idle', () => { const a = $('.maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } });
-  const pret = new Promise(ok => map.once('styledata', () => { Fond.images(map); ok(); })); let actif = '', marques = new Map();
+  const pret = new Promise(ok => map.once('styledata', () => { Fond.images(map); ok(); })); let actif = '', vetu = '', marques = new Map();
   const vis = (id, v) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none');
   // la carte Sentier reste toujours dessous : une carte nationale s'arrête à sa frontière sans laisser de blanc
-  function applique() { const f = !navigator.onLine ? 'sentier' : Regl.base; if (f !== actif) { actif = f; OFFICIELS.forEach(k => vis(k, k === f)); } const c = Regl.couches; vis('sentiers', c.sentiers); vis('pentes', c.pentes); vis('pentesCH', c.pentes); ['c-fines', 'c-fortes', 'c-noms'].forEach(k => vis(k, c.courbes)); }
+  const habit = () => Fond.HABITS[Regl.base] && (navigator.onLine || Regl.base !== 'satellite') ? Regl.base : 'sentier';
+  function applique() { const f = navigator.onLine || !NATIONALES[Regl.base] ? Regl.base : 'sentier', h = habit(), cle = h + Regl.couches.courbes; if (f !== actif) { actif = f; OFFICIELS.forEach(k => vis(k, k === f)); } if (cle !== vetu) { vetu = cle; Fond.habille(map, h, Regl.couches.courbes); map.setPaintProperty('trace-b', 'line-color', h === 'satellite' || h === 'nuit' ? '#0b1a10' : '#ffffff'); map.setPaintProperty('trace-b', 'line-blur', h === 'satellite' ? 3 : 0); map.setPaintProperty('trace-b', 'line-opacity', h === 'satellite' ? .55 : 1); } const c = Regl.couches; vis('sentiers', c.sentiers); vis('pentes', c.pentes); vis('pentesCH', c.pentes); }
   function relief() { const on = Regl.relief3d; try { map.setTerrain(on ? { source: 'dem', exaggeration: 1.25 } : null); if (map.setSky) map.setSky(on ? { 'sky-color': '#7fb4e6', 'horizon-color': '#dfeaf2', 'fog-color': '#dfe6ea', 'sky-horizon-blend': .6, 'horizon-fog-blend': .5, 'fog-ground-blend': .75 } : undefined); } catch (e) {} map.easeTo({ pitch: on ? 62 : 0, bearing: on ? map.getBearing() : 0, duration: 900 }); $('#b3d').setAttribute('aria-pressed', on); }
   const pose = (s, f) => { const o = map.getSource(s); o && o.setData(f ? (Array.isArray(f) ? { type: 'FeatureCollection', features: f } : f) : vide()); };
   const pt = p => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: p } }), li = (c, properties = {}) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates: c } });
@@ -46,7 +47,7 @@ const Carte = (() => {
   pret.then(async () => { await chargePays; applique(); if (Regl.relief3d) relief(); }); addEventListener('online', () => applique()); addEventListener('offline', () => applique());
   // en 3D, MapLibre garde parfois une altitude de centre périmée (caméra sous le terrain) : on la recale à l'arrêt
   const recale = () => { if (!map.getTerrain() || map.isMoving()) return; const e = map.queryTerrainElevation(map.getCenter()); if (e != null && Math.abs(e - map.getCenterElevation()) > 8) map.setCenterElevation(e); }; map.on('idle', recale); map.on('moveend', () => setTimeout(recale)); map.on('sourcedata', e => { if (e.sourceId === 'dem') recale(); });
-  let nbErr = 0, dernErr = 0; map.on('error', e => { if ((e.sourceId === actif || actif === 'sentier' && e.sourceId === 'monde') && navigator.onLine && ++nbErr > 7 && Date.now() - dernErr > 6e4) { dernErr = Date.now(); nbErr = 0; dit(actif === 'sentier' ? 'La carte répond mal pour l’instant. Réessaie dans un moment.' : 'Cette carte ne répond pas. La carte Sentier reste disponible dans Couches.'); } });
+  let nbErr = 0, dernErr = 0; map.on('error', e => { if ((e.sourceId === actif || !NATIONALES[actif] && e.sourceId === 'monde') && navigator.onLine && ++nbErr > 7 && Date.now() - dernErr > 6e4) { dernErr = Date.now(); nbErr = 0; dit(!NATIONALES[actif] ? 'La carte répond mal pour l’instant. Réessaie dans un moment.' : 'Cette carte ne répond pas. Le plan Sentier reste disponible dans Couches.'); } });
 
   let posD = 0; function position(precis = true) { return new Promise((ok, ko) => { if (!navigator.geolocation) return ko(new Error('Ce navigateur ne donne pas la position.')); navigator.geolocation.getCurrentPosition(g => { const p = [g.coords.longitude, g.coords.latitude]; moi(p); ok(p); }, e => ko(new Error(e.code === 1 ? 'Accès à la position refusé. Autorise-le dans Réglages > Confidentialité > Service de localisation > Safari.' : 'Position introuvable pour l’instant. Réessaie à ciel ouvert.')), { enableHighAccuracy: precis, timeout: 15000, maximumAge: 20000 }); }); }
   const moi = p => { posD = p; pret.then(() => pose('moi', p ? [pt(p)] : null)); };
@@ -64,5 +65,5 @@ const Carte = (() => {
     await Promise.all(Array.from({ length: 6 }, async () => { while (i < urls.length) { const u = urls[i++]; try { if (!await c.match(u)) { const r = await va(vraie(u), { ms: 20000 }), b = await r.blob(); await c.put(u, new Response(b, { headers: { 'Content-Type': b.type || 'application/octet-stream' } })); } } catch (e) { if (e.name === 'QuotaExceededError') { i = urls.length; dit('Plus assez de place sur le téléphone.'); } if (e.statut !== 404) rate++; } n++; if (n % 8 === 0 || n === urls.length) suivi(n / urls.length); } }));
     try { navigator.storage && navigator.storage.persist && await navigator.storage.persist(); } catch (e) {} return { rate };
   }
-  return { map, pret, FONDS, applique, relief, pose, pt, li, cadre, icone, reperes, position, moi, tuiles, telecharge, get ici() { return posD; }, get fond() { return actif; }, ICO };
+  return { map, pret, NATIONALES, habit, applique, relief, pose, pt, li, cadre, icone, reperes, position, moi, tuiles, telecharge, get ici() { return posD; }, get fond() { return actif; }, ICO };
 })();
