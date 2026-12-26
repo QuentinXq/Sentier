@@ -39,7 +39,7 @@ const Trace = (() => {
   const temps = (t = T) => Calc.temps(t.prof.pts, t.act, Regl.profil()), pas = () => T.prof.pts.length > 1 ? T.prof.pts[1].d : 1;
   function dessine() {
     Carte.pret.then(() => {
-      if (!T) { Carte.pose('trace'); return; } const f = [];
+      Coach.dessineB(); if (!T) { Carte.pose('trace'); return; } const f = [];
       if (T.prof && T.prof.pts.length > 1) { const q = T.prof.pts, lib = []; let d = 0; T.segs.forEach(s => { const a = d; d += Calc.longueur(s.c); if (s.libre) lib.push([a, d]); }); let deb = 0, cle = null; const kc = i => { const j = Math.min(q.length - 1, i + 1), a = Math.max(0, i - 1), dd = q[j].d - q[a].d, c = col() === 'uni' ? UNI() : col() === 'pente' ? couleurPente(dd ? (q[j].z - q[a].z) / dd : 0) : SACC[q[i].t]; return c + '|' + (lib.some(l => q[i].d >= l[0] && q[i].d < l[1] - 1) ? 1 : 0); }; for (let i = 0; i < q.length; i++) { const k = i < q.length - 1 ? kc(i) : null; if (k !== cle) { if (cle != null && i > deb) { const [c, l] = cle.split('|'); f.push(Carte.li(q.slice(deb, i + 1).map(x => x.p), { c, libre: l === '1' })); } deb = i; cle = k; } } }
       else T.segs.forEach(s => f.push(Carte.li(s.c.map(p => p.slice(0, 2)), { c: UNI(), libre: !!s.libre }))); Carte.pose('trace', f); poignees();
     });
@@ -49,9 +49,9 @@ const Trace = (() => {
 
   /* ---------- actions ---------- */
   function nouveau(act = 'trail') { ferme(false); T = vide(act); edition = true; annule.length = 0; dessine(); App.va('carte'); }
-  async function depuisLigne(o) { ferme(false); T = { ...vide(o.act || 'trail'), nom: o.nom || '' }; T.segs = o.segs; T.cp = o.cp; if (o.ravitos) T.ravitos = o.ravitos; edition = false; dessine(); App.va('carte'); Carte.cadre(ligne().c); await profil(); return T; }
+  async function depuisLigne(o) { ferme(false); T = { ...vide(o.act || 'trail'), nom: o.nom || '' }; T.segs = o.segs; T.cp = o.cp; if (o.ravitos) T.ravitos = o.ravitos; edition = false; dessine(); App.va('carte'); Carte.cadre(ligne().c); const t = T; await profil(); if (t === T && !edition) Carte.cadre(t.prof.pts.map(q => q.p)); return T; }
   function ouvre(t) { ferme(false); T = structuredClone(t); T.garde = true; lieux = T.lieux; edition = false; annule.length = 0; dessine(); if (lieux) marque(); App.va('carte'); Carte.cadre(T.prof ? T.prof.pts.map(q => q.p) : ligne().c); }
-  function ferme(rend = true) { calcN++; T = null; edition = false; occupe = 0; lieux = null; wx = null; etatLieux = ''; dl = null; Carte.pose('trace'); Carte.pose('curseur'); Carte.reperes('nuits', [], () => {}); Carte.reperes('trace', [], () => {}); poignees(); if (rend) App.rend(); }
+  function ferme(rend = true) { calcN++; T = null; edition = false; occupe = 0; lieux = null; wx = null; etatLieux = ''; dl = null; Carte.pose('trace'); Carte.pose('curseur'); Carte.reperes('nuits', [], () => {}); Carte.reperes('trace', [], () => {}); poignees(); Coach.dessineB(); if (rend) App.rend(); }
   async function sauve(muet) { if (!T || !T.segs.length) return; if (!T.nom) T.nom = ACT[T.act] + ' du ' + dateFr(new Date(), { day: 'numeric', month: 'long' }); T.garde = true; T.maj = Date.now(); T.lieux = lieux; const { garde, ...o } = T; try { await DB.met('traces', structuredClone(o)); if (!muet) { edition = false; poignees(); dit('Tracé enregistré.'); App.rend(); } } catch (e) { dit('Enregistrement impossible : ' + e.message); } }
   async function boucle(mode) {
     if (!T.segs.length || occupe) return; if (mode === 'retour') { memorise(); const L = ligne(), r = { c: [...L.c].reverse(), t: [...L.t].reverse(), ch: [...L.ch].reverse() }; if (T.segs.every(s => s.libre)) r.libre = true; T.segs.push(r); T.cp.push({ p: T.cp[0].p, libre: !!r.libre }); T.nuits = []; dessine(); await profil(); }

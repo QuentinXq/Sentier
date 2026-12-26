@@ -3,15 +3,15 @@
 
 Object.assign(App, (() => {
   let dernier = '', fiche = null, couches = false, liste = [];
-  const onglets = { carte: 'Carte', traces: 'Tracés', coach: 'Coach', course: 'Course', carnet: 'Carnet' };
+  const onglets = { carte: ['Carte', 'M9 4 3.500 6.500v13L9 17l6 3 5.500-2.500v-13L15 7 9 4ZM9 4v13M15 7v13'], traces: ['Tracés', 'M8 18.500h7.500a3.500 3.500 0 0 0 0-7h-7a3.500 3.500 0 0 1 0-7H16M5.500 21a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5ZM18.500 7a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5Z'], coach: ['Coach', 'M3.500 11.500C2 7.500 4.500 4 8 4c1.800 0 3.200 1 4 2.300C12.800 5 14.200 4 16 4c3.500 0 6 3.500 4.500 7.500M3 14h4.500l2-3.500 3.500 6 2-2.500h6M6 17.300c1.700 1.700 3.800 3 6 4.200 2.200-1.200 4.300-2.500 6-4.200'], course: ['Mode course', 'M5 21.500V3.500M5 4.500c5-2.500 8 2.500 14 0v9.500c-6 2.500-9-2.500-14 0'], carnet: ['Carnet', 'M6.500 3H19v18H6.500A2.500 2.500 0 0 1 4 18.500v-13A2.500 2.500 0 0 1 6.500 3ZM4 18.500A2.500 2.500 0 0 1 6.500 16H19M9 7.500h6'] };
   function vueCourante() {
     if (fiche) return renduFiche(); if (couches) return renduCouches(); if (!Regl.pret) return renduAccueil();
-    if (App.onglet === 'carte') return Sortie.active ? Sortie.rendu() : Trace.t ? Trace.rendu() : null;
+    if (App.onglet === 'carte') return Sortie.active ? Sortie.rendu() : Trace.t ? Trace.rendu() : Coach.visible ? Coach.renduBoucles() : null;
     return App.onglet === 'traces' ? renduTraces() : App.onglet === 'coach' ? Coach.rendu() : App.onglet === 'course' ? Course.rendu() : Carnet.rendu();
   }
   function rend(garde) {
     const p = $('#panel'), v = vueCourante(), cle = App.onglet + !!fiche + couches, y = garde || cle === dernier && p.dataset.t === (Trace.t ? Trace.t.id : '') ? p.scrollTop : 0, act = document.activeElement && p.contains(document.activeElement) ? document.activeElement.id : ''; const neuf = cle !== dernier || p.hidden; dernier = cle; p.dataset.t = Trace.t ? Trace.t.id : '';
-    document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.t === App.onglet)); $('#lance').hidden = !(App.onglet === 'carte' && !v && Regl.pret); $('#hud').hidden = !!(Trace.edition && App.onglet === 'carte') || !Regl.pret || Sortie.active && App.onglet === 'carte'; $('#dock').classList.toggle('bas', !!(v && v.bas)); $('#dock').classList.toggle('ouv', !!v); if (cle !== p.dataset.cle) p.classList.remove('petit'); p.dataset.cle = cle;
+    document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.t === App.onglet)); $('#rec').classList.toggle('actif', Sortie.active); $('#rec').setAttribute('aria-label', Sortie.active ? 'Voir l’activité en cours' : 'Enregistrer une activité'); $('#lance').hidden = !(App.onglet === 'carte' && !v && Regl.pret); $('#hud').hidden = !!(Trace.edition && App.onglet === 'carte') || !Regl.pret || Sortie.active && App.onglet === 'carte'; $('#dock').classList.toggle('bas', !!(v && v.bas)); $('#dock').classList.toggle('ouv', !!v); if (cle !== p.dataset.cle) p.classList.remove('petit'); p.dataset.cle = cle;
     if (!v) { p.hidden = true; p.innerHTML = ''; return; } p.hidden = false; p.innerHTML = v.h; p.scrollTop = y; if (neuf) { p.classList.remove('entre'); void p.offsetWidth; p.classList.add('entre'); } if (act) { const e = document.getElementById(act); e && e.focus({ preventScroll: true }); } if (v.apres) v.apres();
   }
   async function va(o) { App.onglet = o; fiche = null; couches = false; if (o === 'traces') liste = (await DB.tout('traces')).sort((a, b) => (b.maj || 0) - (a.maj || 0)); if (o === 'course') await Course.charge(); if (o === 'carnet') Carnet.raz(); rend(); }
@@ -51,14 +51,14 @@ Object.assign(App, (() => {
   SR.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const r = resu[b.dataset.r]; SR.hidden = true; S.value = r.nom; S.blur(); Carte.map.flyTo({ center: r.p, zoom: /peak|saddle|alpine_hut|wilderness_hut/.test(r.genre) ? 14 : 12.5, duration: 1200 }); }); S.addEventListener('search', () => { if (!S.value) SR.hidden = true; });
 
   function demarre() {
-    $('#nav').innerHTML = Object.entries(onglets).map(([k, v]) => `<button data-t="${k}">${v}</button>`).join('');
+    $('#nav').innerHTML = Object.entries(onglets).map(([k, v]) => `<button data-t="${k}" aria-label="${v[0]}" title="${v[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${v[1]}"/></svg></button>`).join('');
     $('#nav').onclick = e => { const b = e.target.closest('button'); if (b) va(b.dataset.t).catch(x => dit('Stockage indisponible : ' + x.message)); };
     document.addEventListener('click', async e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; const f = App.actions[b.dataset.a]; if (f) try { await f(b); } catch (x) { console.error(x); dit('Quelque chose a échoué : ' + x.message); } });
     $('#panel').addEventListener('change', e => { const f = e.target.dataset.c && App.changements[e.target.dataset.c]; if (f) f(e.target); }); $('#panel').addEventListener('input', e => { const f = e.target.dataset.i && App.glisse[e.target.dataset.i]; if (f) f(e.target); }); $('#panel').addEventListener('toggle', e => { const f = e.target.dataset && App.plis[e.target.dataset.d]; if (f) f(e.target.open); }, true);
     $('#poi').onclick = () => $('#panel').classList.toggle('petit'); { let y0 = null; const h = $('#poi'); h.style.touchAction = 'none'; h.onpointerdown = e => { y0 = e.clientY; h.setPointerCapture(e.pointerId); }; h.onpointerup = e => { const d = e.clientY - y0; y0 = null; if (Math.abs(d) > 14) { $('#panel').classList.toggle('petit', d > 0); h.onclick = null; setTimeout(() => h.onclick = () => $('#panel').classList.toggle('petit'), 60); } }; }
     Carte.map.on('moveend', refugesVue); Carte.pret.then(() => { $('#load').hidden = true; refugesVue(); }); setTimeout(() => $('#load').hidden = true, 6000);
     const reseau = () => $('#hl').hidden = navigator.onLine; addEventListener('online', reseau); addEventListener('offline', reseau); reseau();
-    Carnet.charge().catch(() => {}).then(() => { rend(); Sortie.reprend(); }); if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+    Carnet.charge().catch(() => {}).then(() => { rend(); Sortie.reprend(); }); Coach.recharge(); if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
   }
   return { rend, va, formulaire, saisie, demarre, fiche: l => { fiche = l; couches = false; App.onglet = 'carte'; rend(); Carte.map.easeTo({ center: l.p, padding: { bottom: innerWidth < 820 ? innerHeight * .4 : 0 }, duration: 500 }); setTimeout(() => Carte.map.setPadding({ bottom: 0, top: 0, left: 0, right: 0 }), 600); } };
 })());

@@ -7,7 +7,7 @@ const Sortie = (() => {
   const ecran = async () => { try { verrou = await navigator.wakeLock.request('screen'); } catch (e) { verrou = null; } }; document.addEventListener('visibilitychange', () => { if (S && document.visibilityState === 'visible') { ecran(); if (S.vu && Date.now() - S.vu > 3e4 && !S.pause) dit('L’enregistrement s’est arrêté pendant que l’écran était verrouillé. Je reprends ici.', 7000); } });
   const ecoule = () => S ? (S.pause || Date.now()) - S.debut - S.arrets : 0;
   async function pars() {
-    if (S) return App.va('carte'); const t = Trace.t && Trace.t.prof ? Trace.t : null; let act = t ? t.act : null; if (!act) { act = await demande('Que vas-tu faire ?', '', Object.entries(ACT)); if (!act) return; }
+    if (S) return App.onglet === 'carte' ? arrete() : App.va('carte'); const t = Trace.t && Trace.t.prof ? Trace.t : null; let act = t ? t.act : null; if (!act) { act = await demande('Que vas-tu faire ?', '', Object.entries(ACT)); if (!act) return; }
     if (!navigator.geolocation) return dit('Ce téléphone ne donne pas la position.'); bip();
     S = { id: nid(), act, debut: Date.now(), arrets: 0, pause: 0, pts: [], d: 0, trace: t ? t.id : null, nom: t && t.nom || '', faits: 0, i: null, ecart: null, hors: 0 }; suivi = t; plan = null;
     if (t) try { plan = Course.plan(t); } catch (e) {} if (t && t.edition) App.actions.finTrace(); demarre();
