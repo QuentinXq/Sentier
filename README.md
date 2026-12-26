@@ -8,7 +8,7 @@ Assistant de trail, course à pied, randonnée et montagne. Page web installable
 - **Forme** : temps appris sur les sorties, charge, chaussures, séances guidées à la voix
 - **Sécurité** : message de départ pour un proche, risque d'avalanche officiel
 - **Préparation** : suis-je prêt, meilleur créneau météo, échappatoires, étapes sur plusieurs jours
-- **Cartes météo** : vent, rafales, température, neige, pluie, nuages, UV, radar et danger d'avalanche par massif (`cieux.js`)
+- **Cartes météo** : vent, rafales, température, neige, pluie, nuages, UV, radar et danger d'avalanche par massif (`cieux.js`), vent animé (`vent.js`)
 - **Course** : temps visé, arrivée recalculée en direct, barrières horaires, plan de ravitaillement
 - **Carnet** : sorties, fiche d'activité, montées chronométrées, carte des passages, enregistreur, sauvegarde
 
