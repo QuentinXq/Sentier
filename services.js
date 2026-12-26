@@ -90,13 +90,12 @@ const Lieux = {
 
 /* ---------- météo ---------- */
 const TEMPS = c => c === 0 ? 'Ciel clair' : c <= 2 ? 'Peu nuageux' : c === 3 ? 'Couvert' : c <= 48 ? 'Brouillard' : c <= 57 ? 'Bruine' : c <= 67 ? 'Pluie' : c <= 77 ? 'Neige' : c <= 82 ? 'Averses' : c <= 86 ? 'Averses de neige' : 'Orage';
+const ciel = c => c.code == null ? '' : c.code >= 95 && c.or && c.or / c.nor < .4 ? 'Orage possible' : TEMPS(c.code);
 // sept jours heure par heure, au point le plus haut
 const EMO = (c, nuit) => c === 0 ? (nuit ? '🌙' : '☀️') : c === 1 ? (nuit ? '🌙' : '🌤️') : c === 2 ? (nuit ? '☁️' : '⛅') : c === 3 ? '☁️' : c <= 48 ? '🌫️' : c <= 57 ? '🌦️' : c <= 67 ? '🌧️' : c <= 77 ? '🌨️' : c <= 82 ? '🌦️' : c <= 86 ? '🌨️' : '⛈️', emo = (c, nuit) => `<span class="emo" aria-hidden="true">${EMO(c, nuit)}</span>`;
-async function meteo7(p, z) { const j = await (await va(ADR.meteo + '?' + params({ latitude: p[1].toFixed(4), longitude: p[0].toFixed(4), elevation: Math.round(z), hourly: 'precipitation,weather_code,wind_gusts_10m,apparent_temperature,snowfall', forecast_days: 8, timezone: 'auto' }))).json(), h = j.hourly; return h.time.map((t, i) => ({ jour: t.slice(0, 10), pluie: h.precipitation[i], code: h.weather_code[i], raf: h.wind_gusts_10m[i], res: h.apparent_temperature[i], neige: h.snowfall[i] })); }
+async function meteo7(p, z) { const f = new Date(); f.setDate(f.getDate() + 7); const x = await Croise.point(p, z, jourISO(), jourISO(f)); return x.heures.map((t, i) => { const c = Croise.heure(x, i); return { jour: t.slice(0, 10), pluie: c.mm == null ? 0 : (c.mm + c.mmMax) / 2, code: c.code, raf: c.raf, res: c.r ?? c.t, neige: c.neigeMax, or: c.or, nor: c.nor, div: c.div, n: c.n }; }); }
 async function meteo(l, jour, jours = 1) {
   const f = deISO(jour); f.setDate(f.getDate() + jours);
-  const q = { latitude: l.map(x => x.p[1].toFixed(4)).join(','), longitude: l.map(x => x.p[0].toFixed(4)).join(','), hourly: 'temperature_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,wind_speed_10m,wind_gusts_10m,weather_code,freezing_level_height', timezone: 'auto', start_date: jour, end_date: jourISO(f) };
-  if (l.every(x => x.z != null)) q.elevation = l.map(x => Math.round(x.z)).join(',');
-  const j = await (await va(ADR.meteo + '?' + params(q))).json(), a = Array.isArray(j) ? j : [j];
-  return l.map((x, i) => { const h = a[i].hourly, k = Math.min(h.time.length - 1, Math.max(0, Math.round(x.min / 60))); const g = n => h[n] && h[n][k]; return { ...x, t: g('temperature_2m'), r: g('apparent_temperature'), pp: g('precipitation_probability'), mm: g('precipitation'), neige: g('snowfall'), v: g('wind_speed_10m'), raf: g('wind_gusts_10m'), code: g('weather_code'), iso: g('freezing_level_height') }; });
+  const a = await Croise.modeles(l, jour, jourISO(f));
+  return l.map((x, i) => { const k = Math.min(a[i].heures.length - 1, Math.max(0, Math.round(x.min / 60))), c = Croise.heure(a[i], k); return { ...x, t: c.t, r: c.r, mm: c.mm, mmMax: c.mmMax, neige: c.neigeMax, v: c.v, raf: c.raf, code: c.code, or: c.or, nor: c.nor, iso: c.iso, div: c.div, n: c.n }; });
 }
