@@ -1,0 +1,5 @@
+<!doctype html><meta charset=utf-8><pre id=o></pre><script>
+const o=document.getElementById('o'),B='https://static-assets.open-meteo.com/map-assets/native-grids/v1/',W='https://fr.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=geosearch&ggscoord=45.9237%7C6.8694&ggsradius=2000&ggslimit=3',S='https://openmeteo.s3.amazonaws.com/data_spatial/';
+const T={meshHEAD:[B+'icon-mesh-0062.bin',{method:'HEAD'}],meshGET:[B+'icon-mesh-0062.bin'],meshNoRef:[B+'icon-mesh-0062.bin',{referrerPolicy:'no-referrer'}],geoGET:[B+'icon-grid-0062.bin'],wiki:[W],ch1:[S+'meteoswiss_icon_ch1/latest.json'],ch2:[S+'meteoswiss_icon_ch2/latest.json'],d2:[S+'dwd_icon_d2/latest.json'],seamless:[S+'italia_meteo_arpae_icon_2i/latest.json']};
+for(const k in T)fetch(...T[k]).then(async r=>{const b=await r.arrayBuffer();o.textContent+=k+' '+r.status+' '+b.byteLength+' '+(/latest|api/.test(T[k][0])?new TextDecoder().decode(b).slice(0,700):'')+'\n'}).catch(e=>o.textContent+=k+' ECHEC '+e.message+'\n')
+</script>
