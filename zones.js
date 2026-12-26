@@ -36,7 +36,7 @@ const Zones = (() => {
   /* ---------- dessin ---------- */
   const calque = () => $('#dessin'); let trait = null;
   function pose() { Carte.pret.then(() => { Carte.pose('zones', mode ? l.map(z => ({ type: 'Feature', properties: { c: '#0071eb' }, geometry: { type: 'Polygon', coordinates: [[...z.poly, z.poly[0]]] } })) : null); Carte.pose('zone', !mode ? null : trait && trait.length > 1 ? [Carte.li(trait, { c: '#ff3b30' })] : poly ? [{ type: 'Feature', properties: { c: '#ff3b30' }, geometry: { type: 'Polygon', coordinates: [[...poly, poly[0]]] } }] : null); calque().hidden = !(mode === 'dessin' && main && !poly); }); }
-  function commence() { mode = 'dessin'; poly = trait = est = null; main = true; if (Regl.relief3d) App.actions.relief(); Carte.map.easeTo({ pitch: 0, bearing: 0, duration: 300 }); pose(); App.rend(); }
+  function commence() { mode = 'dessin'; poly = trait = est = null; main = true; if (Regl.relief3d) App.actions.relief(); Carte.boussole.arrete(); Carte.map.easeTo({ pitch: 0, bearing: 0, duration: 300 }); pose(); App.rend(); }
   function brancheDessin() {
     const c = calque(); let id = null, der = null; const pt = e => { const b = $('#stage').getBoundingClientRect(), q = Carte.map.unproject([e.clientX - b.left, e.clientY - b.top]); return [+q.lng.toFixed(5), +q.lat.toFixed(5)]; };
     c.onpointerdown = e => { if (id !== null) return; id = e.pointerId; try { c.setPointerCapture(id); } catch (x) {} trait = [pt(e)]; der = [e.clientX, e.clientY]; };
