@@ -13,6 +13,8 @@ const ADR = {
 };
 async function va(url, { ms = 15000, ...o } = {}) { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { const r = await fetch(url, { ...o, signal: c.signal }); if (!r.ok) { const e = new Error('Réponse ' + r.status); e.statut = r.status; try { e.texte = (await r.text()).slice(0, 200); } catch (x) {} throw e; } return r; } finally { clearTimeout(t); } }
 const params = o => new URLSearchParams(o).toString();
+// Wikipédia répond parfois sans résultat ou « trop de demandes » : un second essai, puis la vraie raison
+async function wikipedia(o) { let j; for (let i = 0; i < 2; i++) { if (i) await new Promise(k => setTimeout(k, 1500)); j = await (await va('https://fr.wikipedia.org/w/api.php?' + params({ action: 'query', format: 'json', origin: '*', ...(i ? { maxage: 0 } : {}), ...o }), i ? { cache: 'reload' } : {})).json(); if (j.query) return j; } if (j.error) throw new Error(j.error.code || 'refus'); return j; }
 
 let Pays = null; const chargePays = fetch('pays.json').then(r => r.json()).then(j => Pays = j).catch(() => {});
 const paysDe = p => { if (!Pays) return p[0] > -5.3 && p[0] < 9.7 && p[1] > 41.2 && p[1] < 51.2 ? 'FR' : ''; for (const k in Pays) if (Calc.dansPoly(p, Pays[k])) return k; return ''; };
