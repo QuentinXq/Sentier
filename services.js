@@ -86,6 +86,7 @@ const Lieux = {
 /* ---------- météo ---------- */
 const TEMPS = c => c === 0 ? 'Ciel clair' : c <= 2 ? 'Peu nuageux' : c === 3 ? 'Couvert' : c <= 48 ? 'Brouillard' : c <= 57 ? 'Bruine' : c <= 67 ? 'Pluie' : c <= 77 ? 'Neige' : c <= 82 ? 'Averses' : c <= 86 ? 'Averses de neige' : 'Orage';
 // sept jours heure par heure, au point le plus haut
+const EMO = (c, nuit) => c === 0 ? (nuit ? '🌙' : '☀️') : c === 1 ? (nuit ? '🌙' : '🌤️') : c === 2 ? (nuit ? '☁️' : '⛅') : c === 3 ? '☁️' : c <= 48 ? '🌫️' : c <= 57 ? '🌦️' : c <= 67 ? '🌧️' : c <= 77 ? '🌨️' : c <= 82 ? '🌦️' : c <= 86 ? '🌨️' : '⛈️', emo = (c, nuit) => `<span class="emo" aria-hidden="true">${EMO(c, nuit)}</span>`;
 async function meteo7(p, z) { const j = await (await va(ADR.meteo + '?' + params({ latitude: p[1].toFixed(4), longitude: p[0].toFixed(4), elevation: Math.round(z), hourly: 'precipitation,weather_code,wind_gusts_10m,apparent_temperature,snowfall', forecast_days: 8, timezone: 'auto' }))).json(), h = j.hourly; return h.time.map((t, i) => ({ jour: t.slice(0, 10), pluie: h.precipitation[i], code: h.weather_code[i], raf: h.wind_gusts_10m[i], res: h.apparent_temperature[i], neige: h.snowfall[i] })); }
 async function meteo(l, jour, jours = 1) {
   const f = deISO(jour); f.setDate(f.getDate() + jours);
