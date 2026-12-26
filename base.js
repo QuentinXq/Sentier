@@ -12,7 +12,7 @@ const couleurPente = g => { const a = Math.abs(g); return a < .05 ? '#34a853' : 
 
 const Regl = (() => {
   const K = 'sentier.reglages', def = {
-    pret: false, facile: 390, refKm: 26, refDp: 1500, refMin: 284, marche: 1, debut: '2026-11-09', course: { nom: '', date: '' }, habitue: 'regulier', base: 'auto', couches: { sentiers: true, pentes: false, refuges: true, ombre: false }, relief3d: false, voix: true,
+    pret: false, facile: 390, refKm: 26, refDp: 1500, refMin: 284, marche: 1, debut: '2026-11-09', course: { nom: '', date: '' }, habitue: 'regulier', base: 'sentier', couches: { sentiers: true, pentes: false, refuges: true, courbes: true }, relief3d: false, voix: true,
     produits: [{ id: 'gel', nom: 'Gel', type: 'gel', g: 25, na: 50, ml: 0 }, { id: 'barre', nom: 'Barre', type: 'barre', g: 25, na: 60, ml: 0 }, { id: 'iso', nom: 'Boisson d’effort', type: 'boisson', g: 30, na: 300, ml: 500 }, { id: 'sel', nom: 'Pastille d’électrolytes', type: 'sel', g: 0, na: 250, ml: 0 }]
   };
   let v; try { v = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { v = {}; }

@@ -2,21 +2,23 @@
 'use strict';
 const Carte = (() => {
   const C_IGN = '© IGN', R = (tiles, minzoom, maxzoom, attribution, tileSize = 256) => ({ type: 'raster', tiles: [tiles], minzoom, maxzoom, tileSize, attribution });
-  const FONDS = { auto: 'Automatique', plan: 'Plan IGN', scan: 'IGN 1:25 000', photo: 'Photo aérienne', suisse: 'Swisstopo', espagne: 'IGN Espagne', topo: 'OpenTopoMap' };
+  const FONDS = { sentier: 'Sentier (Europe)', scan: 'IGN 1:25 000', plan: 'Plan IGN', photo: 'Photo aérienne', suisse: 'Swisstopo', espagne: 'IGN Espagne' }, OFFICIELS = ['scan', 'plan', 'photo', 'suisse', 'espagne'];
+  const FR = [-5.3, 41.2, 9.7, 51.2], CH = [5.9, 45.8, 10.6, 47.9], ES = [-9.5, 35.8, 4.5, 43.9]; if (!FONDS[Regl.base]) Regl.base = 'sentier';
   const sources = {
-    plan: R(ADR.ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2'), 0, 18, C_IGN), scan: R(ADR.scan, 6, 16, C_IGN), photo: R(ADR.ign('ORTHOIMAGERY.ORTHOPHOTOS', 'jpeg'), 0, 19, C_IGN), suisse: R(ADR.suisse, 0, 18, '© swisstopo'), espagne: R(ADR.espagne, 5, 17, '© IGN España'), topo: R(ADR.topo, 0, 16, '© OpenTopoMap (CC-BY-SA), © OpenStreetMap'),
-    sentiers: R(ADR.sentiers, 0, 17, '© Waymarked Trails'), pentes: { ...R(ADR.ign('GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN'), 0, 17, C_IGN), bounds: [-5.3, 41.2, 9.7, 51.2] }, pentesCH: { ...R(ADR.suissePentes, 0, 17, '© swisstopo'), bounds: [5.9, 45.8, 10.6, 47.9] },
-    dem: { type: 'raster-dem', tiles: [ADR.dem], tileSize: 512, maxzoom: 14, encoding: 'terrarium', attribution: '<a href="https://mapterhorn.com/attribution">© Mapterhorn</a>' }, demOmbre: { type: 'raster-dem', tiles: [ADR.dem], tileSize: 512, maxzoom: 14, encoding: 'terrarium' },
+    ...Fond.sources, plan: { ...R(ADR.ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2'), 0, 18, C_IGN), bounds: FR }, scan: { ...R(ADR.scan, 6, 16, C_IGN), bounds: FR }, photo: { ...R(ADR.ign('ORTHOIMAGERY.ORTHOPHOTOS', 'jpeg'), 0, 19, C_IGN), bounds: FR }, suisse: { ...R(ADR.suisse, 0, 18, '© swisstopo'), bounds: CH }, espagne: { ...R(ADR.espagne, 5, 17, '© IGN España'), bounds: ES },
+    sentiers: R(ADR.sentiers, 10, 17, '© Waymarked Trails'), pentes: { ...R(ADR.ign('GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN'), 0, 17, C_IGN), bounds: [-5.3, 41.2, 9.7, 51.2] }, pentesCH: { ...R(ADR.suissePentes, 0, 17, '© swisstopo'), bounds: [5.9, 45.8, 10.6, 47.9] },
+    dem: { type: 'raster-dem', tiles: [ADR.dem], tileSize: 512, maxzoom: 13, encoding: 'terrarium' },
     trace: { type: 'geojson', data: vide() }, candidats: { type: 'geojson', data: vide() }, enreg: { type: 'geojson', data: vide() }, moi: { type: 'geojson', data: vide() }, curseur: { type: 'geojson', data: vide() }
   };
   function vide() { return { type: 'FeatureCollection', features: [] }; }
   const ras = (id, v = 'none', o = 1) => ({ id, type: 'raster', source: id, layout: { visibility: v }, paint: { 'raster-opacity': o, 'raster-fade-duration': 150 } }), larg = (a, b) => ['interpolate', ['linear'], ['zoom'], 8, a, 16, b], rond = { 'line-cap': 'round', 'line-join': 'round' };
   let vue; try { vue = JSON.parse(localStorage.getItem('sentier.vue')); } catch (e) {}
+  maplibregl.setWorkerUrl('maplibre-worker.js');
   const map = new maplibregl.Map({
-    container: 'stage', attributionControl: false, center: vue ? vue.c : [6.6, 45.6], zoom: vue ? vue.z : 7.2, maxPitch: 78, maxZoom: 18.4, minZoom: 3, dragRotate: true, pitchWithRotate: true, fadeDuration: 0,
+    container: 'stage', attributionControl: false, center: vue ? vue.c : [6.6, 45.6], zoom: vue ? vue.z : 7.2, maxPitch: 78, maxZoom: 18.4, minZoom: 3, renderWorldCopies: false, dragRotate: true, pitchWithRotate: true, fadeDuration: 0,
     style: { version: 8, sources, layers: [
-      { id: 'fond', type: 'background', paint: { 'background-color': '#e8ebe4' } }, ...['topo', 'plan', 'scan', 'photo', 'suisse', 'espagne'].map(i => ras(i)),
-      { id: 'ombre', type: 'hillshade', source: 'demOmbre', layout: { visibility: 'none' }, paint: { 'hillshade-exaggeration': .45, 'hillshade-shadow-color': '#2b3350' } }, ras('pentes', 'none', .55), ras('pentesCH', 'none', .55), ras('sentiers', 'none', .8),
+      ...Fond.couches, ...OFFICIELS.map(i => ras(i)),
+      ras('pentes', 'none', .55), ras('pentesCH', 'none', .55), { ...ras('sentiers', 'none', .62), minzoom: 10 },
       { id: 'cand-b', type: 'line', source: 'candidats', layout: rond, paint: { 'line-color': '#fff', 'line-width': larg(5, 10) } }, { id: 'cand', type: 'line', source: 'candidats', layout: rond, paint: { 'line-color': ['get', 'c'], 'line-width': larg(3, 6), 'line-opacity': ['get', 'o'] } },
       { id: 'trace-b', type: 'line', source: 'trace', layout: rond, paint: { 'line-color': '#fff', 'line-width': larg(6, 12) } }, { id: 'trace-l', type: 'line', source: 'trace', filter: ['!', ['get', 'libre']], layout: rond, paint: { 'line-color': ['get', 'c'], 'line-width': larg(3.5, 7) } }, { id: 'trace-p', type: 'line', source: 'trace', filter: ['get', 'libre'], paint: { 'line-color': ['get', 'c'], 'line-width': larg(3.5, 7), 'line-dasharray': [1.6, 1] } },
       { id: 'enreg-l', type: 'line', source: 'enreg', layout: rond, paint: { 'line-color': '#ff2d92', 'line-width': larg(3, 6) } },
@@ -25,10 +27,11 @@ const Carte = (() => {
     ] }
   });
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-left'); map.touchZoomRotate.enableRotation();
-  const pret = new Promise(ok => map.once('load', ok)); let actif = '', marques = new Map();
+  map.once('idle', () => { const a = $('.maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } });
+  const pret = new Promise(ok => map.once('styledata', () => { Fond.images(map); ok(); })); let actif = '', marques = new Map();
   const vis = (id, v) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none');
-  function choix() { if (Regl.base !== 'auto') return !navigator.onLine && Regl.base === 'scan' ? 'plan' : Regl.base; const c = map.getCenter(), p = paysDe([c.lng, c.lat]); return p === 'FR' || p === 'MC' ? 'plan' : p === 'CH' ? 'suisse' : p === 'ES' ? 'espagne' : 'topo'; }
-  function applique() { const f = choix(); if (f !== actif) { actif = f; for (const k in FONDS) if (k !== 'auto') vis(k, k === f); } const c = Regl.couches; vis('sentiers', c.sentiers); vis('pentes', c.pentes); vis('pentesCH', c.pentes); vis('ombre', c.ombre); }
+  // la carte Sentier reste toujours dessous : une carte nationale s'arrête à sa frontière sans laisser de blanc
+  function applique() { const f = !navigator.onLine ? 'sentier' : Regl.base; if (f !== actif) { actif = f; OFFICIELS.forEach(k => vis(k, k === f)); } const c = Regl.couches; vis('sentiers', c.sentiers); vis('pentes', c.pentes); vis('pentesCH', c.pentes); ['c-fines', 'c-fortes', 'c-noms'].forEach(k => vis(k, c.courbes)); }
   function relief() { const on = Regl.relief3d; try { map.setTerrain(on ? { source: 'dem', exaggeration: 1.25 } : null); if (map.setSky) map.setSky(on ? { 'sky-color': '#7fb4e6', 'horizon-color': '#dfeaf2', 'fog-color': '#dfe6ea', 'sky-horizon-blend': .6, 'horizon-fog-blend': .5, 'fog-ground-blend': .75 } : undefined); } catch (e) {} map.easeTo({ pitch: on ? 62 : 0, bearing: on ? map.getBearing() : 0, duration: 900 }); $('#b3d').setAttribute('aria-pressed', on); }
   const pose = (s, f) => { const o = map.getSource(s); o && o.setData(f ? (Array.isArray(f) ? { type: 'FeatureCollection', features: f } : f) : vide()); };
   const pt = p => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: p } }), li = (c, properties = {}) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates: c } });
@@ -39,26 +42,27 @@ const Carte = (() => {
   const icone = (g, t = 18) => { const i = ICO[g] || ICO.village; return `<span class="rond" style="background:${i[0]}"><svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${i[1]}"/></svg></span>`; };
   // repères cliquables par groupe ; ne recrée que ceux qui changent
   function reperes(groupe, liste, clic) { const g = marques.get(groupe) || new Map(), ids = new Set(liste.map(l => l.id)); for (const [id, m] of g) if (!ids.has(id)) { m.remove(); g.delete(id); } for (const l of liste) if (!g.has(l.id)) { const e = document.createElement('button'); e.className = 'repere'; e.innerHTML = icone(l.genre); e.setAttribute('aria-label', l.nom); e.title = l.nom; e.onclick = ev => { ev.stopPropagation(); clic(l); }; g.set(l.id, new maplibregl.Marker({ element: e }).setLngLat(l.p).addTo(map)); } marques.set(groupe, g); }
-  map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('sentier.vue', JSON.stringify({ c: [+c.lng.toFixed(5), +c.lat.toFixed(5)], z: +map.getZoom().toFixed(2) })); } catch (e) {} applique(); });
-  pret.then(async () => { const at = $('.maplibregl-ctrl-attrib'); at && (at.classList.remove('maplibregl-compact-show'), at.removeAttribute('open')); await chargePays; applique(); if (Regl.relief3d) relief(); }); addEventListener('online', () => applique()); addEventListener('offline', () => applique());
+  map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('sentier.vue', JSON.stringify({ c: [+c.lng.toFixed(5), +c.lat.toFixed(5)], z: +map.getZoom().toFixed(2) })); } catch (e) {} });
+  pret.then(async () => { await chargePays; applique(); if (Regl.relief3d) relief(); }); addEventListener('online', () => applique()); addEventListener('offline', () => applique());
   // en 3D, MapLibre garde parfois une altitude de centre périmée (caméra sous le terrain) : on la recale à l'arrêt
-  map.on('idle', () => { if (!map.getTerrain() || map.isMoving()) return; const e = map.queryTerrainElevation(map.getCenter()); if (e != null && Math.abs(e - map.getCenterElevation()) > 8) map.setCenterElevation(e); });
-  let nbErr = 0, dernErr = 0; map.on('error', e => { if (e.sourceId === actif && navigator.onLine && ++nbErr > 7 && Date.now() - dernErr > 6e4) { dernErr = Date.now(); nbErr = 0; dit(Regl.base === 'scan' ? 'La carte IGN 1:25 000 ne répond pas. Le Plan IGN reste disponible dans Couches.' : 'Le fond de carte répond mal. Essaie un autre fond dans Couches.'); } });
+  const recale = () => { if (!map.getTerrain() || map.isMoving()) return; const e = map.queryTerrainElevation(map.getCenter()); if (e != null && Math.abs(e - map.getCenterElevation()) > 8) map.setCenterElevation(e); }; map.on('idle', recale); map.on('moveend', () => setTimeout(recale)); map.on('sourcedata', e => { if (e.sourceId === 'dem') recale(); });
+  let nbErr = 0, dernErr = 0; map.on('error', e => { if ((e.sourceId === actif || actif === 'sentier' && e.sourceId === 'monde') && navigator.onLine && ++nbErr > 7 && Date.now() - dernErr > 6e4) { dernErr = Date.now(); nbErr = 0; dit(actif === 'sentier' ? 'La carte répond mal pour l’instant. Réessaie dans un moment.' : 'Cette carte ne répond pas. La carte Sentier reste disponible dans Couches.'); } });
 
   let posD = 0; function position(precis = true) { return new Promise((ok, ko) => { if (!navigator.geolocation) return ko(new Error('Ce navigateur ne donne pas la position.')); navigator.geolocation.getCurrentPosition(g => { const p = [g.coords.longitude, g.coords.latitude]; moi(p); ok(p); }, e => ko(new Error(e.code === 1 ? 'Accès à la position refusé. Autorise-le dans Réglages > Confidentialité > Service de localisation > Safari.' : 'Position introuvable pour l’instant. Réessaie à ciel ouvert.')), { enableHighAccuracy: precis, timeout: 15000, maximumAge: 20000 }); }); }
   const moi = p => { posD = p; pret.then(() => pose('moi', p ? [pt(p)] : null)); };
 
   /* ---------- hors ligne : tuiles d'un couloir autour de la trace ---------- */
-  function tuiles(ligne, zmax = 16) {
+  function tuiles(ligne, zmax = 14) {
     const s = new Set(), pts = Calc.echantillonne(ligne, 250).map(q => q.p), T = (p, z) => { const n = 2 ** z, si = Math.sin(p[1] * Math.PI / 180); return [(p[0] + 180) / 360 * n, (.5 - Math.log((1 + si) / (1 - si)) / (4 * Math.PI)) * n]; };
-    const pays = new Set(pts.filter((_, i) => i % 4 === 0).map(paysDe)), fonds = new Set([...pays].map(p => p === 'CH' ? 'suisse' : p === 'ES' ? 'espagne' : 'plan')), autres = [...pays].some(p => !['FR', 'CH', 'ES', 'MC'].includes(p));
-    for (let z = 7; z <= zmax; z++) { const r = z < 12 ? 2500 : z < 15 ? 1200 : 700; for (const p of pts) { const a = T(Calc.vers(p, r * 1.41, 315), z), b = T(Calc.vers(p, r * 1.41, 135), z); for (let x = Math.floor(a[0]); x <= Math.floor(b[0]); x++) for (let y = Math.floor(a[1]); y <= Math.floor(b[1]); y++) { for (const f of fonds) s.add(sources[f].tiles[0].replace('{z}', z).replace('{x}', x).replace('{y}', y)); if (z <= 13) s.add(ADR.dem.replace('{z}', z).replace('{x}', x).replace('{y}', y)); } } }
-    return { urls: [...s], autres };
+    for (let z = 5; z <= zmax; z++) { const r = z < 11 ? 9000 : 3000; for (const p of pts) { const a = T(Calc.vers(p, r * 1.41, 315), z), b = T(Calc.vers(p, r * 1.41, 135), z); for (let x = Math.floor(a[0]); x <= Math.floor(b[0]); x++) for (let y = Math.floor(a[1]); y <= Math.floor(b[1]); y++) { s.add(`${Fond.PLANETE}/${z}/${x}/${y}.pbf`); if (z <= 13) s.add(ADR.dem.replace('{z}', z).replace('{x}', x).replace('{y}', y)); } } }
+    return { urls: [...s] };
   }
   async function telecharge(urls, suivi) {
-    const c = await caches.open('sentier-cartes'); let n = 0, rate = 0, oct = 0, i = 0;
-    await Promise.all(Array.from({ length: 5 }, async () => { while (i < urls.length) { const u = urls[i++]; try { if (!await c.match(u)) { const r = await va(u, { ms: 20000 }), b = await r.blob(); oct += b.size; await c.put(u, new Response(b, { headers: { 'Content-Type': b.type || 'image/png' } })); } } catch (e) { if (e.name === 'QuotaExceededError') { i = urls.length; dit('Plus assez de place sur le téléphone.'); } rate++; } n++; if (n % 8 === 0 || n === urls.length) suivi(n / urls.length); } }));
-    try { navigator.storage && navigator.storage.persist && await navigator.storage.persist(); } catch (e) {} return { rate, oct };
+    const c = await caches.open('sentier-cartes'); let n = 0, rate = 0, i = 0; const tj = await (await va(Fond.PLANETE)).json(), gab = tj.tiles[0]; await c.put(Fond.PLANETE, new Response(JSON.stringify(tj), { headers: { 'Content-Type': 'application/json' } }));
+    // les tuiles sont rangées sans leur numéro de version, pour rester valables après une mise à jour des données
+    const vraie = u => { const m = /planet\/(\d+)\/(\d+)\/(\d+)\.pbf$/.exec(u); return m ? gab.replace('{z}', m[1]).replace('{x}', m[2]).replace('{y}', m[3]) : u; };
+    await Promise.all(Array.from({ length: 6 }, async () => { while (i < urls.length) { const u = urls[i++]; try { if (!await c.match(u)) { const r = await va(vraie(u), { ms: 20000 }), b = await r.blob(); await c.put(u, new Response(b, { headers: { 'Content-Type': b.type || 'application/octet-stream' } })); } } catch (e) { if (e.name === 'QuotaExceededError') { i = urls.length; dit('Plus assez de place sur le téléphone.'); } if (e.statut !== 404) rate++; } n++; if (n % 8 === 0 || n === urls.length) suivi(n / urls.length); } }));
+    try { navigator.storage && navigator.storage.persist && await navigator.storage.persist(); } catch (e) {} return { rate };
   }
   return { map, pret, FONDS, applique, relief, pose, pt, li, cadre, icone, reperes, position, moi, tuiles, telecharge, get ici() { return posD; }, get fond() { return actif; }, ICO };
 })();
