@@ -77,7 +77,7 @@ const Lieu = (() => {
   async function vers() {
     const l = App.lieu, i = Carte.ici, d = i && Calc.dist(i, l.p); let r = 'carte'; if (i && d > 60 && d < 80000) { r = await demande('Aller à ' + l.nom, 'D’où pars-tu ?', [['moi', `De ma position, à ${km(d)}`, 'go'], ['carte', 'Choisir le départ sur la carte']]); if (!r) return; } if (!await libere()) return;
     finListe(); Trace.nouveau('rando'); Trace.t.nom = l.genre === 'parking' ? '' : l.nom; if (r === 'moi') { Carte.cadre([i, l.p]); await Trace.ajoute(i.map(v => +v.toFixed(6))); await Trace.ajoute(l.p); const t = Trace.t; if (t && t.prof) Carte.cadre(t.prof.pts.map(q => q.p)); return; }
-    but = l; Carte.map.easeTo({ center: l.p, zoom: Math.min(13, Math.max(12, Carte.map.getZoom())), offset: haut(), duration: 500 }); marque(l); dit('Touche ton point de départ : je trace jusqu’à ' + l.nom + '.', 8000);
+    but = l; Carte.map.easeTo({ center: l.p, zoom: Math.min(13, Math.max(12, Carte.map.getZoom())), offset: haut(), duration: 500 }); App.rend();
   }
   async function depuis() { const l = App.lieu; if (!await libere()) return; finListe(); Trace.nouveau('rando'); await Trace.ajoute(l.p); Carte.map.easeTo({ center: l.p, zoom: Math.max(12.5, Carte.map.getZoom()), offset: haut(), duration: 500 }); dit('Départ : ' + l.nom + '. Touche la suite du parcours.', 7000); }
   // ajoute un point au tracé ; si une arrivée est déjà choisie, ce point est le départ et le tracé se fait d'un coup
