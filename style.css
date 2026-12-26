@@ -103,3 +103,9 @@ body:has(#maj:not([hidden])) #bous{top:calc(194px + env(safe-area-inset-top,0px)
 .mnow{display:flex;gap:14px;align-items:center}.mnow>b{flex:none;font-size:40px;line-height:1;font-weight:700;letter-spacing:-.03em}.mnow>div{display:grid;gap:2px}.mnow small{color:var(--soft);font-size:14px}
 .emo{font-size:24px;line-height:1;flex:none;width:28px;text-align:center}.mnow .emo{font-size:44px;width:auto}
 .alerte.vig2{background:color-mix(in srgb,#f5c400 30%,var(--solid))}.alerte.vig3{background:color-mix(in srgb,#f57c00 32%,var(--solid))}.alerte.vig4{background:color-mix(in srgb,#e02020 32%,var(--solid))}
+
+/* cartes météo */
+.grcx{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:8px}.grcx button{justify-content:flex-start;text-align:left;background:var(--solid);border-radius:18px;padding:10px 12px}
+.cxr{flex-wrap:nowrap}.lgd i{display:block;height:10px;border-radius:5px;box-shadow:inset 0 0 0 .5px #0004}.lgd div{display:flex;justify-content:space-between;font-size:12px;color:var(--soft);font-variant-numeric:tabular-nums;margin-top:3px}
+.bulle{background:var(--card);-webkit-backdrop-filter:var(--flou);backdrop-filter:var(--flou);padding:6px 12px;border-radius:99px;box-shadow:var(--bord),0 4px 14px #0004;font-size:16px;white-space:nowrap;pointer-events:none}
+.defile button[aria-pressed=true]{background:linear-gradient(180deg,#3d95f5,#0071eb 60%);color:#fff}

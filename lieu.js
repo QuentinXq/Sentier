@@ -84,7 +84,7 @@ const Lieu = (() => {
   async function place(p) { const b = but; but = null; if (b && !Trace.t.cp.length) { if (Calc.dist(p, b.p) < 30) { but = b; return dit('C’est déjà ton arrivée. Choisis un autre point de départ.'); } await Trace.ajoute(p); await Trace.ajoute(b.p); marque(null); const t = Trace.t; if (t && t.prof) Carte.cadre(t.prof.pts.map(q => q.p)); return; } return Trace.ajoute(p); }
   // en dessin : un appui sur un sommet ou un col s'accroche au point exact
   async function touche(e) {
-    if (Zones.mode) return; if (Trace.edition && Trace.t) { const s = sous(e, 12), p = s && s.d < 18 && /sommet|col/.test(s.genre) ? s.p : [+e.lngLat.lng.toFixed(6), +e.lngLat.lat.toFixed(6)]; return place(p); }
+    if (Zones.mode) return; if (Cieux.mode && !App.lieu) return Cieux.touche(e); if (Trace.edition && Trace.t) { const s = sous(e, 12), p = s && s.d < 18 && /sommet|col/.test(s.genre) ? s.p : [+e.lngLat.lng.toFixed(6), +e.lngLat.lat.toFixed(6)]; return place(p); }
     const l = sous(e); if (l) App.fiche(l); else if (App.lieu) App.actions.fermeFiche();
   }
   function marque(l) { if (l === vu) return; vu = l; Carte.pret.then(() => Carte.pose('lieu', vu ? [Carte.pt(vu.p)] : null)); }

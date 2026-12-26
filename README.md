@@ -8,9 +8,14 @@ Assistant de trail, course à pied, randonnée et montagne. Page web installable
 - **Forme** : temps appris sur les sorties, charge, chaussures, séances guidées à la voix
 - **Sécurité** : message de départ pour un proche, risque d'avalanche officiel
 - **Préparation** : suis-je prêt, meilleur créneau météo, échappatoires, étapes sur plusieurs jours
+- **Cartes météo** : vent, rafales, température, neige, pluie, nuages, UV, radar et danger d'avalanche par massif (`cieux.js`)
 - **Course** : temps visé, arrivée recalculée en direct, barrières horaires, plan de ravitaillement
 - **Carnet** : sorties, fiche d'activité, montées chronométrées, carte des passages, enregistreur, sauvegarde
 
 À chaque modification, changer `version` dans `version.json` : l'appli ouverte le voit en moins d'une minute et propose un bouton de mise à jour.
 
 MapLibre GL JS et maplibre-contour (BSD-3-Clause). Les sources de données sont citées dans l'appli, Carnet > Réglages > Sources.
+
+## Licence
+
+Sentier est distribué sous licence GNU GPL version 2 (fichier `LICENSE`), parce qu'il intègre `@openmeteo/weather-map-layer` 0.4.0 (GPL-2.0, https://github.com/open-meteo/weather-map-layer). Fichiers repris de cette bibliothèque : `om-carte.mjs` (`index.mjs` d'origine), `om-protocol.mjs`, `browser.mjs`, `worker.js`, `om_file_format.wasm`. MapLibre GL JS et maplibre-contour gardent leur licence BSD-3-Clause.
