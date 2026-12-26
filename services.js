@@ -75,6 +75,8 @@ const Lieux = {
     let j, err; for (const u of ADR.overpass) try { j = await (await va(u, { ms: 45000, method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) })).json(); break; } catch (e) { err = e; } if (!j) throw err;
     return j.elements.map(this.osm).filter(Boolean);
   },
+  // villages, refuges et abris où quitter un parcours
+  async secours(ligne) { const L = Calc.longueur(ligne), s = Calc.echantillonne(ligne, Math.max(400, L / 60)).map(q => q.p), l = s.map(p => p[1].toFixed(5) + ',' + p[0].toFixed(5)).join(','), q = `[out:json][timeout:40];(node[place~"^(town|village|hamlet)$"][name](around:6000,${l});nwr[tourism=alpine_hut](around:3000,${l}););out center tags 200;`; let j, err; for (const u of ADR.overpass) try { j = await (await va(u, { ms: 45000, method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) })).json(); break; } catch (e) { err = e; } if (!j) throw err; return j.elements.map(this.osm).filter(Boolean); },
   async eaux(b) { const z = `(${b[1]},${b[0]},${b[3]},${b[2]})`, q = `[out:json][timeout:40];(nwr[amenity=drinking_water]${z};node[natural=spring]${z};);out center tags 1500;`; let j, err; for (const u of ADR.overpass) try { j = await (await va(u, { ms: 45000, method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(q) })).json(); break; } catch (e) { err = e; } if (!j) throw err; return j.elements.map(this.osm).filter(Boolean); },
   // un même refuge présent dans les deux bases n'apparaît qu'une fois, avec les informations réunies
   fusion(ri, osm) { const out = osm.map(o => ({ ...o })), abri = g => /refuge|cabane|gite/.test(g); for (const r of ri) { const o = out.find(q => abri(q.genre) && Calc.dist(q.p, r.p) < 150); if (o) { for (const k in r) if (!['id', 'p', 'nom', 'src'].includes(k) && r[k] && !o[k]) o[k] = r[k]; if (o.nom === 'Refuge' || o.nom === 'Cabane') o.nom = r.nom; o.src = 'refuges.info et OpenStreetMap'; } else out.push(r); } return out; },
@@ -83,6 +85,8 @@ const Lieux = {
 
 /* ---------- météo ---------- */
 const TEMPS = c => c === 0 ? 'Ciel clair' : c <= 2 ? 'Peu nuageux' : c === 3 ? 'Couvert' : c <= 48 ? 'Brouillard' : c <= 57 ? 'Bruine' : c <= 67 ? 'Pluie' : c <= 77 ? 'Neige' : c <= 82 ? 'Averses' : c <= 86 ? 'Averses de neige' : 'Orage';
+// sept jours heure par heure, au point le plus haut
+async function meteo7(p, z) { const j = await (await va(ADR.meteo + '?' + params({ latitude: p[1].toFixed(4), longitude: p[0].toFixed(4), elevation: Math.round(z), hourly: 'precipitation,weather_code,wind_gusts_10m,apparent_temperature,snowfall', forecast_days: 8, timezone: 'auto' }))).json(), h = j.hourly; return h.time.map((t, i) => ({ jour: t.slice(0, 10), pluie: h.precipitation[i], code: h.weather_code[i], raf: h.wind_gusts_10m[i], res: h.apparent_temperature[i], neige: h.snowfall[i] })); }
 async function meteo(l, jour, jours = 1) {
   const f = deISO(jour); f.setDate(f.getDate() + jours);
   const q = { latitude: l.map(x => x.p[1].toFixed(4)).join(','), longitude: l.map(x => x.p[0].toFixed(4)).join(','), hourly: 'temperature_2m,apparent_temperature,precipitation_probability,precipitation,snowfall,wind_speed_10m,wind_gusts_10m,weather_code,freezing_level_height', timezone: 'auto', start_date: jour, end_date: jourISO(f) };

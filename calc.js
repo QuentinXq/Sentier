@@ -160,7 +160,58 @@ const Calc = (() => {
     let m = Infinity, k = 0; for (let i = 0; i < pts.length; i++) { let d = dist(pts[i].p, p); if (avant != null) d += Math.abs(i - avant) > 0 ? Math.min(60, Math.abs(pts[i].d - pts[avant].d) * .02) : 0; if (d < m) { m = d; k = i; } }
     return { i: k, ecart: dist(pts[k].p, p) };
   }
+  /* ---------- lecture d'une activité enregistrée ---------- */
+  // points nettoyés : distance cumulée, altitude lissée, temps en mouvement (les arrêts de plus de 20 s sont retirés)
+  function activite(pts) {
+    const q = pts.filter(p => p.h), o = []; if (q.length < 3) return null; const zb = q.every(p => p.z != null) ? lisse(q.map(p => p.z), 4) : null; let d = 0, mv = 0;
+    q.forEach((p, i) => { if (i) { const m = dist(q[i - 1].p, p.p), t = Math.max(0, (p.h - q[i - 1].h) / 1000); d += m; if (!(t > 20 && m / t < .35)) mv += t; } o.push({ p: p.p, d, t: (p.h - q[0].h) / 1000, mv, z: zb ? zb[i] : null }); }); return o;
+  }
+  const lit = (o, k, v, r) => { let a = 0, b = o.length - 1; if (v <= o[0][k]) return o[0][r]; if (v >= o[b][k]) return o[b][r]; while (b - a > 1) { const m = (a + b) >> 1; o[m][k] <= v ? a = m : b = m; } const e = o[b][k] - o[a][k]; return e ? o[a][r] + (o[b][r] - o[a][r]) * (v - o[a][k]) / e : o[a][r]; };
+  // un bloc par kilomètre : temps, dénivelé, allure ramenée au plat
+  function kilometres(o) {
+    const D = o.at(-1).d, l = []; for (let k = 0; k * 1000 < D - 50; k++) { const a = k * 1000, b = Math.min(D, a + 1000), sec = lit(o, 'd', b, 'mv') - lit(o, 'd', a, 'mv'); let dp = 0, dm = 0, eq = 0; if (o[0].z != null) { const e = []; for (let x = a; x < b; x += 50) e.push(lit(o, 'd', x, 'z')); e.push(lit(o, 'd', b, 'z')); const n = denivele(e, 3); dp = n.dp; dm = n.dm; const pas = (b - a) / (e.length - 1); for (let i = 1; i < e.length; i++) eq += pas * facteurCourse((e[i] - e[i - 1]) / pas); } else eq = b - a; l.push({ n: k + 1, m: b - a, sec, dp, dm, al: sec / (b - a) * 1000, plat: sec / eq * 1000 }); } return l;
+  }
+  // meilleur temps sur chaque distance, départ n'importe où
+  function records(o, dists = [400, 1000, 5000, 10000, 21097, 42195]) { const r = {}; for (const L of dists) { if (o.at(-1).d < L) continue; let j = 0, m = Infinity, w = 0; for (let i = 0; i < o.length; i++) { while (j < o.length && o[j].d - o[i].d < L) j++; if (j >= o.length) break; const x = o[j].d - o[j - 1].d, t = o[j].t - (x ? (o[j].d - o[i].d - L) / x * (o[j].t - o[j - 1].t) : 0) - o[i].t; if (t < m) { m = t; w = i; } } if (isFinite(m) && L / m < 9) r[L] = { sec: m, de: o[w].d }; } return r; }
+  // montées franches : au moins 25 m de gain et 3 % de moyenne ; un petit replat ne les coupe pas
+  function montees(o) {
+    if (!o || o[0].z == null) return []; const pas = 25, D = o.at(-1).d, z = [], l = []; for (let x = 0; x <= D; x += pas) z.push(lit(o, 'd', x, 'z')); let i0 = 0, hi = 0;
+    const clot = () => { let a = i0; while (a < hi - 4 && z[a + 4] - z[a] < 1.8) a++; const g = z[hi] - z[a], L = (hi - a) * pas; if (g >= 25 && L >= 200 && g / L >= .03) { l.push({ a: a * pas, b: hi * pas, L: (hi - a) * pas, dp: z[hi] - z[a] }); } };
+    for (let i = 1; i < z.length; i++) { if (z[i] > z[hi]) hi = i; const g = z[hi] - z[i0], chute = z[hi] - z[i]; if (z[i] <= z[i0] && g < 25) { i0 = hi = i; } else if (chute > Math.max(10, g * .18)) { clot(); i0 = hi = i; } else if ((i - hi) * pas > 500) { clot(); i0 = hi = i; } } clot(); return l;
+  }
+  // temps mis par une activité sur une montée repérée ailleurs, ou null si elle n'y passe pas dans le bon sens
+  function passage(o, m) { const pr = (p, de) => { let k = -1, e = 45; for (let i = de; i < o.length; i++) { const x = dist(o[i].p, p); if (x < e) { e = x; k = i; } else if (k >= 0 && x > 150) break; } return k; }; let a = pr(m.p0, 0), best = null; for (let essai = 0; a >= 0 && essai < 6; essai++) { const c = pr(m.pm, a), b = c > 0 ? pr(m.p1, c) : -1; if (b > a) { const L = o[b].d - o[a].d; if (Math.abs(L - m.L) < Math.max(80, m.L * .18)) { const s = o[b].t - o[a].t; if (s > 0 && (best == null || s < best)) best = s; } } let n = a + 1; while (n < o.length && dist(o[n].p, m.p0) < 90) n++; a = n < o.length ? pr(m.p0, n) : -1; } return best; }
+
+  /* ---------- pendant la sortie : heure d'arrivée recalculée ---------- */
+  // est : secondes estimées en chaque point. L'allure du jour prend le dessus à mesure qu'on avance.
+  function projette(est, i, ecoule, but) { const tot = est.at(-1), fait = est[i]; if (!(tot > 0)) return null; const base = but ? but / tot : 1, reel = fait > 300 ? borne(ecoule / fait, .5, 3) : base, w = fait < 300 ? 0 : borne(fait / (tot * .3), .25, 1), k = base * (1 - w) + reel * w; return { k, reste: (tot - fait) * k, a: j => ecoule + (est[j] - fait) * k, avance: but ? fait * base - ecoule : null }; }
+
+  /* ---------- « suis-je prêt ? » : l'objectif comparé aux six dernières semaines ---------- */
+  function pret({ min, dp, km, histo, date, jour }) {
+    const poids = h => h.act === 'rando' || h.act === 'alpi' ? .6 : 1, l = histo.map(h => ({ ...h, j: jours(new Date(h.date), date) })).filter(h => h.j >= 0 && h.j < 42 && h.min >= 15), sem = Array.from({ length: 6 }, (_, i) => l.filter(h => Math.floor(h.j / 7) === i));
+    const long = Math.max(0, ...l.map(h => h.min * poids(h))), dmax = Math.max(0, ...l.map(h => h.dp || 0)), vol = sem.slice(0, 4).reduce((s, x) => s + x.reduce((a, h) => a + h.min * poids(h), 0), 0) / 4, dvol = sem.slice(0, 4).reduce((s, x) => s + x.reduce((a, h) => a + (h.dp || 0), 0), 0) / 4, reg = sem.filter(x => x.length >= 2).length;
+    const but = { long: min < 90 ? min * .8 : borne(min * .62, 75, 300), dmax: dp * .55, vol: borne(min * (min < 180 ? 1.1 : .85), 60, 540), dvol: dp * .5, reg: 5 };
+    const c = [{ k: 'long', nom: 'Plus longue sortie', a: long, b: but.long, u: 'min', p: .32 }, { k: 'dmax', nom: 'Plus gros dénivelé d’un coup', a: dmax, b: but.dmax, u: 'm', p: dp > km * 12 ? .22 : 0 }, { k: 'vol', nom: 'Volume par semaine', a: vol, b: but.vol, u: 'min', p: .22 }, { k: 'dvol', nom: 'Dénivelé par semaine', a: dvol, b: but.dvol, u: 'm', p: dp > km * 12 ? .12 : 0 }, { k: 'reg', nom: 'Semaines avec 2 sorties', a: reg, b: 5, u: 'sur 6', p: .12 }].filter(x => x.p).map(x => ({ ...x, r: x.b > 0 ? Math.min(1, x.a / x.b) : 1 }));
+    const P = c.reduce((s, x) => s + x.p, 0), score = c.reduce((s, x) => s + x.r * x.p, 0) / P, mini = Math.min(...c.filter(x => x.k === 'long' || x.k === 'dmax').map(x => x.r)), reste = jour ? jours(date, jour) : null, manque = [...c].sort((a, b) => (1 - b.r) * b.p - (1 - a.r) * a.p)[0];
+    // durée de sortie longue atteignable d'ici là : +10 % par semaine, une semaine sur quatre allégée, deux semaines d'affûtage
+    const sems = reste != null ? Math.max(0, Math.floor(reste / 7) - 2) : null, att = sems != null ? Math.max(long, 40) * Math.pow(1.1, sems * .75) : null;
+    return { score, niveau: !l.length ? 'vide' : score >= .85 && mini >= .8 ? 'oui' : score >= .62 && mini >= .5 ? 'presque' : 'non', c, manque, reste, faisable: att == null ? null : score >= .85 || att >= but.long, n: l.length };
+  }
+
+  /* ---------- meilleur créneau : chaque départ possible est noté sur toute sa durée ---------- */
+  // h : heures {pluie, code, raf, res, neige} au point haut ; rend le meilleur départ du jour
+  function creneau(h, jour, duree, sol) {
+    let best = null; const n = Math.max(1, Math.ceil(Math.min(duree, 14 * 60) / 60)); for (let d = 5; d <= 16; d++) {
+      const f = h.slice(jour * 24 + d, jour * 24 + d + n + 1); if (f.length < n) break; const mx = k => Math.max(...f.map(x => x[k] ?? 0)), mn = k => Math.min(...f.map(x => x[k] ?? 99)), pl = f.reduce((s, x) => s + (x.pluie || 0), 0), fin = d * 60 + duree, r = []; let p = 0; const aj = (v, t, g) => { p += v; r.push({ t, g }); };
+      if (f.some(x => x.code >= 95)) aj(60, 'orage prévu', 2); const raf = mx('raf'); if (raf >= 70) aj(45, `rafales à ${Math.round(raf)} km/h`, 2); else if (raf >= 45) aj(18, `rafales à ${Math.round(raf)} km/h`, 1); if (pl >= 8) aj(30, `${Math.round(pl)} mm de pluie`, 2); else if (pl >= 1.5) aj(8 + pl * 2, `${Math.round(pl)} mm de pluie`, 1);
+      const fr = mn('res'), ch = mx('res'); if (fr <= -15) aj(35, `ressenti ${Math.round(fr)} °C`, 2); else if (fr <= -7) aj(12, `ressenti ${Math.round(fr)} °C`, 1); if (ch >= 33) aj(35, `ressenti ${Math.round(ch)} °C`, 2); else if (ch >= 28) aj(14, `ressenti ${Math.round(ch)} °C`, 1); if (f.some(x => x.code === 45 || x.code === 48)) aj(12, 'brouillard', 1);
+      if (sol && duree < 14 * 60) { if (fin > sol.coucher) aj(fin > sol.coucher + 60 ? 40 : 22, `arrivée de nuit (${heure(fin)})`, fin > sol.coucher + 60 ? 2 : 1); if (d * 60 < sol.lever - 20) aj(6 + (sol.lever - d * 60) / 20, 'départ à la frontale', 1); } p += Math.abs(d - 9) * .6; if (!best || p < best.p) best = { p, d: d * 60, fin, r: r.sort((a, b) => b.g - a.g) }; }
+    if (best) best.feu = best.r.some(x => x.g === 2) || best.p > 45 ? 'rouge' : best.r.length ? 'orange' : 'vert'; return best;
+  }
+
+  /* ---------- plusieurs jours : coupe le parcours en étapes de durée voisine, si possible à un refuge ---------- */
+  function decoupe(cum, D, minJour, refuges) { const T = cum.at(-1), n = Math.max(1, Math.ceil(T / 60 / minJour - .15)), a = d => cum[borne(Math.round(d / D * (cum.length - 1)), 0, cum.length - 1)], dist_ = t => { let i = cum.findIndex(x => x >= t); return i / (cum.length - 1) * D; }, o = []; let deb = 0; for (let k = 1; k < n; k++) { const ideal = deb + (T - deb) / (n - k + 1), tol = (T / n) * .4, c = refuges.map(r => ({ r, t: a(r.d) })).filter(x => x.t > deb + T / n * .35 && Math.abs(x.t - ideal) < tol).sort((x, y) => Math.abs(x.t - ideal) - Math.abs(y.t - ideal))[0]; const d = c ? c.r.d : dist_(ideal); o.push({ d: Math.round(d), refuge: !!c }); deb = a(d); } return o; }
   const dansPoly = (p, polys) => polys.some(po => { let d = false; for (const r of po) for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) d = !d; return d; });
-  return { dist, cap, vers, longueur, echantillonne, lisse, denivele, facteurCourse, secMarche, temps, equiv, hm, heure, allure, besoins, planRavito, soleil, calendrier, conseil, surTrace, dansPoly, borne, jours, lundi, P };
+  return { dist, cap, vers, longueur, echantillonne, lisse, denivele, facteurCourse, secMarche, temps, equiv, hm, heure, allure, besoins, planRavito, soleil, calendrier, conseil, surTrace, dansPoly, activite, lit, kilometres, records, montees, passage, projette, pret, creneau, decoupe, borne, jours, lundi, P };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;
