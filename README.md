@@ -8,6 +8,6 @@ Assistant de trail, course à pied, randonnée et montagne. Page web installable
 - **Course** : temps visé, barrières horaires, plan de ravitaillement
 - **Carnet** : sorties, enregistreur, sauvegarde
 
-À chaque modification, changer le numéro de `V` dans `sw.js` pour que les téléphones prennent la nouvelle version.
+À chaque modification, changer `version` dans `version.json` : l'appli ouverte le voit en moins d'une minute et propose un bouton de mise à jour.
 
 MapLibre GL JS et maplibre-contour (BSD-3-Clause). Les sources de données sont citées dans l'appli, Carnet > Réglages > Sources.
