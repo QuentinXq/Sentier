@@ -1,0 +1,64 @@
+// Carte : fonds, couches, relief 3D, position, repères.
+'use strict';
+const Carte = (() => {
+  const C_IGN = '© IGN', R = (tiles, minzoom, maxzoom, attribution, tileSize = 256) => ({ type: 'raster', tiles: [tiles], minzoom, maxzoom, tileSize, attribution });
+  const FONDS = { auto: 'Automatique', plan: 'Plan IGN', scan: 'IGN 1:25 000', photo: 'Photo aérienne', suisse: 'Swisstopo', espagne: 'IGN Espagne', topo: 'OpenTopoMap' };
+  const sources = {
+    plan: R(ADR.ign('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2'), 0, 18, C_IGN), scan: R(ADR.scan, 6, 16, C_IGN), photo: R(ADR.ign('ORTHOIMAGERY.ORTHOPHOTOS', 'jpeg'), 0, 19, C_IGN), suisse: R(ADR.suisse, 0, 18, '© swisstopo'), espagne: R(ADR.espagne, 5, 17, '© IGN España'), topo: R(ADR.topo, 0, 16, '© OpenTopoMap (CC-BY-SA), © OpenStreetMap'),
+    sentiers: R(ADR.sentiers, 0, 17, '© Waymarked Trails'), pentes: { ...R(ADR.ign('GEOGRAPHICALGRIDSYSTEMS.SLOPES.MOUNTAIN'), 0, 17, C_IGN), bounds: [-5.3, 41.2, 9.7, 51.2] }, pentesCH: { ...R(ADR.suissePentes, 0, 17, '© swisstopo'), bounds: [5.9, 45.8, 10.6, 47.9] },
+    dem: { type: 'raster-dem', tiles: [ADR.dem], tileSize: 512, maxzoom: 14, encoding: 'terrarium', attribution: '<a href="https://mapterhorn.com/attribution">© Mapterhorn</a>' }, demOmbre: { type: 'raster-dem', tiles: [ADR.dem], tileSize: 512, maxzoom: 14, encoding: 'terrarium' },
+    trace: { type: 'geojson', data: vide() }, candidats: { type: 'geojson', data: vide() }, enreg: { type: 'geojson', data: vide() }, moi: { type: 'geojson', data: vide() }, curseur: { type: 'geojson', data: vide() }
+  };
+  function vide() { return { type: 'FeatureCollection', features: [] }; }
+  const ras = (id, v = 'none', o = 1) => ({ id, type: 'raster', source: id, layout: { visibility: v }, paint: { 'raster-opacity': o, 'raster-fade-duration': 150 } }), larg = (a, b) => ['interpolate', ['linear'], ['zoom'], 8, a, 16, b], rond = { 'line-cap': 'round', 'line-join': 'round' };
+  let vue; try { vue = JSON.parse(localStorage.getItem('sentier.vue')); } catch (e) {}
+  const map = new maplibregl.Map({
+    container: 'stage', attributionControl: false, center: vue ? vue.c : [6.6, 45.6], zoom: vue ? vue.z : 7.2, maxPitch: 78, maxZoom: 18.4, minZoom: 3, dragRotate: true, pitchWithRotate: true, fadeDuration: 0,
+    style: { version: 8, sources, layers: [
+      { id: 'fond', type: 'background', paint: { 'background-color': '#e8ebe4' } }, ...['topo', 'plan', 'scan', 'photo', 'suisse', 'espagne'].map(i => ras(i)),
+      { id: 'ombre', type: 'hillshade', source: 'demOmbre', layout: { visibility: 'none' }, paint: { 'hillshade-exaggeration': .45, 'hillshade-shadow-color': '#2b3350' } }, ras('pentes', 'none', .55), ras('pentesCH', 'none', .55), ras('sentiers', 'none', .8),
+      { id: 'cand-b', type: 'line', source: 'candidats', layout: rond, paint: { 'line-color': '#fff', 'line-width': larg(5, 10) } }, { id: 'cand', type: 'line', source: 'candidats', layout: rond, paint: { 'line-color': ['get', 'c'], 'line-width': larg(3, 6), 'line-opacity': ['get', 'o'] } },
+      { id: 'trace-b', type: 'line', source: 'trace', layout: rond, paint: { 'line-color': '#fff', 'line-width': larg(6, 12) } }, { id: 'trace-l', type: 'line', source: 'trace', filter: ['!', ['get', 'libre']], layout: rond, paint: { 'line-color': ['get', 'c'], 'line-width': larg(3.5, 7) } }, { id: 'trace-p', type: 'line', source: 'trace', filter: ['get', 'libre'], paint: { 'line-color': ['get', 'c'], 'line-width': larg(3.5, 7), 'line-dasharray': [1.6, 1] } },
+      { id: 'enreg-l', type: 'line', source: 'enreg', layout: rond, paint: { 'line-color': '#ff2d92', 'line-width': larg(3, 6) } },
+      { id: 'cur', type: 'circle', source: 'curseur', paint: { 'circle-radius': 8, 'circle-color': '#1c1c1e', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } },
+      { id: 'moi-h', type: 'circle', source: 'moi', paint: { 'circle-radius': 22, 'circle-color': '#0a7aff', 'circle-opacity': .18, 'circle-pitch-alignment': 'map' } }, { id: 'moi-p', type: 'circle', source: 'moi', paint: { 'circle-radius': 8, 'circle-color': '#0a7aff', 'circle-stroke-color': '#fff', 'circle-stroke-width': 3 } }
+    ] }
+  });
+  map.addControl(new maplibregl.AttributionControl({ compact: true }), 'top-left'); map.touchZoomRotate.enableRotation();
+  const pret = new Promise(ok => map.once('load', ok)); let actif = '', marques = new Map();
+  const vis = (id, v) => map.getLayer(id) && map.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none');
+  function choix() { if (Regl.base !== 'auto') return !navigator.onLine && Regl.base === 'scan' ? 'plan' : Regl.base; const c = map.getCenter(), p = paysDe([c.lng, c.lat]); return p === 'FR' || p === 'MC' ? 'plan' : p === 'CH' ? 'suisse' : p === 'ES' ? 'espagne' : 'topo'; }
+  function applique() { const f = choix(); if (f !== actif) { actif = f; for (const k in FONDS) if (k !== 'auto') vis(k, k === f); } const c = Regl.couches; vis('sentiers', c.sentiers); vis('pentes', c.pentes); vis('pentesCH', c.pentes); vis('ombre', c.ombre); }
+  function relief() { const on = Regl.relief3d; try { map.setTerrain(on ? { source: 'dem', exaggeration: 1.25 } : null); if (map.setSky) map.setSky(on ? { 'sky-color': '#7fb4e6', 'horizon-color': '#dfeaf2', 'fog-color': '#dfe6ea', 'sky-horizon-blend': .6, 'horizon-fog-blend': .5, 'fog-ground-blend': .75 } : undefined); } catch (e) {} map.easeTo({ pitch: on ? 62 : 0, bearing: on ? map.getBearing() : 0, duration: 900 }); $('#b3d').setAttribute('aria-pressed', on); }
+  const pose = (s, f) => { const o = map.getSource(s); o && o.setData(f ? (Array.isArray(f) ? { type: 'FeatureCollection', features: f } : f) : vide()); };
+  const pt = p => ({ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: p } }), li = (c, properties = {}) => ({ type: 'Feature', properties, geometry: { type: 'LineString', coordinates: c } });
+  // cadre la vue en tenant compte du panneau
+  function marge() { const t = innerWidth >= 820, d = $('#dock').getBoundingClientRect(), h = $('#hud').getBoundingClientRect(); return t ? { left: 420, right: 70, top: 50, bottom: 50 } : { left: 34, right: 64, top: Math.min(h.bottom + 24, innerHeight * .17), bottom: Math.min(innerHeight - d.top + 26, innerHeight * .7) }; }
+  function cadre(l) { if (!l.length) return; const b = new maplibregl.LngLatBounds(l[0], l[0]); l.forEach(p => b.extend([p[0], p[1]])); map.fitBounds(b, { padding: marge(), maxZoom: 15.5, duration: 900, pitch: map.getPitch(), bearing: map.getBearing() }); }
+  const ICO = { refuge: ['#a5522f', 'M4 13 12 5l8 8M6.5 11.500V19h11v-7.500M10 19v-4h4v4'], cabane: ['#7d6148', 'M4 13 12 5l8 8M6.500 11.500V19h11v-7.500'], gite: ['#b8431a', 'M4 13 12 5l8 8M6.500 11.500V19h11v-7.500M10 19v-4h4v4'], abri: ['#7d6148', 'M4 12 12 6l8 6M7 11v8M17 11v8'], eau: ['#0a84d6', 'M12 4c3.500 4.500 5.500 7.300 5.500 10a5.500 5.500 0 0 1-11 0c0-2.700 2-5.500 5.500-10Z'], source: ['#2b9fc4', 'M12 4c3.500 4.500 5.500 7.300 5.500 10a5.500 5.500 0 0 1-11 0c0-2.700 2-5.500 5.500-10Z'], village: ['#5d5d63', 'M4 19V11l4-3 4 3v8M12 19v-6h8v6M4 19h16'], magasin: ['#1b7a36', 'M5 9h14l-1 10H6ZM9 9a3 3 0 0 1 6 0'], col: ['#6b5ca5', 'M3 18c4 0 4-9 9-3 5-6 5 3 9 3'], sommet: ['#6b5ca5', 'm3 19 6-11 4 6 2-3 6 8Z'], ravito: ['#e8590c', 'M7 4v7a2 2 0 0 0 4 0V4M9 11v9M16 4c-2 2-2 7 0 8v8'], nuit: ['#40407f', 'M18 14A7 7 0 0 1 10 5a7.500 7.500 0 1 0 8 9Z'] };
+  const icone = (g, t = 18) => { const i = ICO[g] || ICO.village; return `<span class="rond" style="background:${i[0]}"><svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${i[1]}"/></svg></span>`; };
+  // repères cliquables par groupe ; ne recrée que ceux qui changent
+  function reperes(groupe, liste, clic) { const g = marques.get(groupe) || new Map(), ids = new Set(liste.map(l => l.id)); for (const [id, m] of g) if (!ids.has(id)) { m.remove(); g.delete(id); } for (const l of liste) if (!g.has(l.id)) { const e = document.createElement('button'); e.className = 'repere'; e.innerHTML = icone(l.genre); e.setAttribute('aria-label', l.nom); e.title = l.nom; e.onclick = ev => { ev.stopPropagation(); clic(l); }; g.set(l.id, new maplibregl.Marker({ element: e }).setLngLat(l.p).addTo(map)); } marques.set(groupe, g); }
+  map.on('moveend', () => { const c = map.getCenter(); try { localStorage.setItem('sentier.vue', JSON.stringify({ c: [+c.lng.toFixed(5), +c.lat.toFixed(5)], z: +map.getZoom().toFixed(2) })); } catch (e) {} applique(); });
+  pret.then(async () => { const at = $('.maplibregl-ctrl-attrib'); at && (at.classList.remove('maplibregl-compact-show'), at.removeAttribute('open')); await chargePays; applique(); if (Regl.relief3d) relief(); }); addEventListener('online', () => applique()); addEventListener('offline', () => applique());
+  // en 3D, MapLibre garde parfois une altitude de centre périmée (caméra sous le terrain) : on la recale à l'arrêt
+  map.on('idle', () => { if (!map.getTerrain() || map.isMoving()) return; const e = map.queryTerrainElevation(map.getCenter()); if (e != null && Math.abs(e - map.getCenterElevation()) > 8) map.setCenterElevation(e); });
+  let nbErr = 0, dernErr = 0; map.on('error', e => { if (e.sourceId === actif && navigator.onLine && ++nbErr > 7 && Date.now() - dernErr > 6e4) { dernErr = Date.now(); nbErr = 0; dit(Regl.base === 'scan' ? 'La carte IGN 1:25 000 ne répond pas. Le Plan IGN reste disponible dans Couches.' : 'Le fond de carte répond mal. Essaie un autre fond dans Couches.'); } });
+
+  let posD = 0; function position(precis = true) { return new Promise((ok, ko) => { if (!navigator.geolocation) return ko(new Error('Ce navigateur ne donne pas la position.')); navigator.geolocation.getCurrentPosition(g => { const p = [g.coords.longitude, g.coords.latitude]; moi(p); ok(p); }, e => ko(new Error(e.code === 1 ? 'Accès à la position refusé. Autorise-le dans Réglages > Confidentialité > Service de localisation > Safari.' : 'Position introuvable pour l’instant. Réessaie à ciel ouvert.')), { enableHighAccuracy: precis, timeout: 15000, maximumAge: 20000 }); }); }
+  const moi = p => { posD = p; pret.then(() => pose('moi', p ? [pt(p)] : null)); };
+
+  /* ---------- hors ligne : tuiles d'un couloir autour de la trace ---------- */
+  function tuiles(ligne, zmax = 16) {
+    const s = new Set(), pts = Calc.echantillonne(ligne, 250).map(q => q.p), T = (p, z) => { const n = 2 ** z, si = Math.sin(p[1] * Math.PI / 180); return [(p[0] + 180) / 360 * n, (.5 - Math.log((1 + si) / (1 - si)) / (4 * Math.PI)) * n]; };
+    const pays = new Set(pts.filter((_, i) => i % 4 === 0).map(paysDe)), fonds = new Set([...pays].map(p => p === 'CH' ? 'suisse' : p === 'ES' ? 'espagne' : 'plan')), autres = [...pays].some(p => !['FR', 'CH', 'ES', 'MC'].includes(p));
+    for (let z = 7; z <= zmax; z++) { const r = z < 12 ? 2500 : z < 15 ? 1200 : 700; for (const p of pts) { const a = T(Calc.vers(p, r * 1.41, 315), z), b = T(Calc.vers(p, r * 1.41, 135), z); for (let x = Math.floor(a[0]); x <= Math.floor(b[0]); x++) for (let y = Math.floor(a[1]); y <= Math.floor(b[1]); y++) { for (const f of fonds) s.add(sources[f].tiles[0].replace('{z}', z).replace('{x}', x).replace('{y}', y)); if (z <= 13) s.add(ADR.dem.replace('{z}', z).replace('{x}', x).replace('{y}', y)); } } }
+    return { urls: [...s], autres };
+  }
+  async function telecharge(urls, suivi) {
+    const c = await caches.open('sentier-cartes'); let n = 0, rate = 0, oct = 0, i = 0;
+    await Promise.all(Array.from({ length: 5 }, async () => { while (i < urls.length) { const u = urls[i++]; try { if (!await c.match(u)) { const r = await va(u, { ms: 20000 }), b = await r.blob(); oct += b.size; await c.put(u, new Response(b, { headers: { 'Content-Type': b.type || 'image/png' } })); } } catch (e) { if (e.name === 'QuotaExceededError') { i = urls.length; dit('Plus assez de place sur le téléphone.'); } rate++; } n++; if (n % 8 === 0 || n === urls.length) suivi(n / urls.length); } }));
+    try { navigator.storage && navigator.storage.persist && await navigator.storage.persist(); } catch (e) {} return { rate, oct };
+  }
+  return { map, pret, FONDS, applique, relief, pose, pt, li, cadre, icone, reperes, position, moi, tuiles, telecharge, get ici() { return posD; }, get fond() { return actif; }, ICO };
+})();

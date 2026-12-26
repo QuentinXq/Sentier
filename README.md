@@ -1,0 +1,13 @@
+# Sentier
+
+Assistant de trail, course à pied, randonnée et montagne. Page web installable, sans compte ni serveur : les tracés, les sorties et les réglages restent sur le téléphone.
+
+- **Carte** : IGN, swisstopo, IGN Espagne, OpenTopoMap, relief 3D, refuges, pentes, sentiers balisés
+- **Tracés** : dessin le long des sentiers, GPX, profil, étapes en refuge, météo, cartes hors ligne
+- **Coach** : programme trail ajusté à la forme et aux arrêts, boucles autour de soi
+- **Course** : temps visé, barrières horaires, plan de ravitaillement
+- **Carnet** : sorties, enregistreur, sauvegarde
+
+À chaque modification, changer le numéro de `V` dans `sw.js` pour que les téléphones prennent la nouvelle version.
+
+MapLibre GL JS (BSD-3-Clause). Les sources de données sont citées dans l'appli, Carnet > Réglages > Sources.

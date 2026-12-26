@@ -1,0 +1,166 @@
+// Calculs purs de Sentier : distances, dénivelé, temps, ravitaillement, programme et coach. Aucun accès à la page ni au réseau.
+'use strict';
+const Calc = (() => {
+  const R = 6371008.8, rad = Math.PI / 180, borne = (v, a, b) => Math.max(a, Math.min(b, v));
+  const dist = (a, b) => { const s = Math.sin((b[1] - a[1]) * rad / 2), t = Math.sin((b[0] - a[0]) * rad / 2); return 2 * R * Math.asin(Math.min(1, Math.sqrt(s * s + Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * t * t))); };
+  const cap = (a, b) => { const y = Math.sin((b[0] - a[0]) * rad) * Math.cos(b[1] * rad), x = Math.cos(a[1] * rad) * Math.sin(b[1] * rad) - Math.sin(a[1] * rad) * Math.cos(b[1] * rad) * Math.cos((b[0] - a[0]) * rad); return (Math.atan2(y, x) / rad + 360) % 360; };
+  const vers = (p, m, deg) => { const d = m / R, b = deg * rad, la = p[1] * rad, lb = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b)); return [p[0] + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(lb)) / rad, lb / rad]; };
+  const longueur = l => { let s = 0; for (let i = 1; i < l.length; i++) s += dist(l[i - 1], l[i]); return s; };
+  // points régulièrement espacés le long d'une ligne ; garde l'altitude interpolée et l'indice du segment d'origine
+  function echantillonne(l, pas) {
+    if (l.length < 2) return l.map(p => ({ p, d: 0, i: 0 }));
+    const L = longueur(l), n = Math.max(2, Math.ceil(L / pas) + 1), out = []; let i = 1, d0 = 0, seg = dist(l[0], l[1]);
+    for (let k = 0; k < n; k++) {
+      const d = L * k / (n - 1);
+      while (d0 + seg < d - 1e-6 && i < l.length - 1) { d0 += seg; i++; seg = dist(l[i - 1], l[i]); }
+      const t = seg ? borne((d - d0) / seg, 0, 1) : 0, a = l[i - 1], b = l[i];
+      out.push({ p: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], z: a[2] != null && b[2] != null ? a[2] + (b[2] - a[2]) * t : null, d, i: i - 1 });
+    }
+    return out;
+  }
+  // lissage léger puis seuil : évite de compter le bruit de l'altitude comme du dénivelé
+  function lisse(z, r = 1) { return z.map((_, i) => { let s = 0, n = 0; for (let k = -r; k <= r; k++) if (z[i + k] != null) { s += z[i + k]; n++; } return n ? s / n : 0; }); }
+  function denivele(z, seuil = 4) {
+    let dp = 0, dm = 0, ref = z[0]; const cp = [0], cm = [0];
+    for (let i = 1; i < z.length; i++) { const e = z[i] - ref; if (e >= seuil) { dp += e; ref = z[i]; } else if (e <= -seuil) { dm -= e; ref = z[i]; } cp.push(dp); cm.push(dm); }
+    const reste = z[z.length - 1] - ref; if (reste > 0) dp += reste; else dm -= reste; cp[cp.length - 1] = dp; cm[cm.length - 1] = dm;
+    return { dp, dm, cp, cm };
+  }
+  // Coût de la course selon la pente (Minetti et al., 2002), rapporté au plat. En descente le terrain limite : on ne descend pas sous 0,9.
+  function facteurCourse(g) {
+    const i = borne(g, -.45, .45), c = (((((155.4 * i - 30.4) * i - 43.3) * i + 46.3) * i + 19.5) * i + 3.6) / 3.6;
+    if (g >= 0) return c;
+    return g > -.12 ? Math.max(.9, c) : Math.max(.9 + (-g - .12) * 3.2, c);
+  }
+  // Marche : 4 km/h à plat, 300 m/h en montée, 500 m/h en descente ; on ajoute la moitié du plus petit des deux temps (règle des panneaux de randonnée)
+  function secMarche(dx, dz) { const h = dx / 4000, v = dz > 0 ? dz / 300 : -dz / 500; return 3600 * (Math.max(h, v) + Math.min(h, v) / 2); }
+  const TECH = [1, 1, 1.05, 1.15, 1.35, 1.65, 2];
+  // Distance « à plat » équivalente d'une sortie de référence : moitié en montée, moitié en descente
+  const equiv = (km, dp) => { const g = km > 0 ? borne(dp / (km * 500), 0, .45) : 0; return km / 2 * (facteurCourse(g) + facteurCourse(-g)); };
+  /* temps cumulé (secondes) en chaque point. pts : {d, z, t:niveau de difficulté 0-6}
+     profil : { facile: s/km à plat, refKm, refDp, refMin, marche: multiplicateur } */
+  function temps(pts, act, profil) {
+    const cum = [0]; let eq = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const dx = pts[i].d - pts[i - 1].d, dz = pts[i].z - pts[i - 1].z, k = TECH[pts[i].t || 0];
+      if (act === 'rando' || act === 'alpi') cum.push(cum[i - 1] + secMarche(dx, dz) * k * (profil.marche || 1) * (act === 'alpi' ? 1.25 : 1));
+      else { const e = dx / 1000 * facteurCourse(dx ? dz / dx : 0) * k; eq += e; cum.push(cum[i - 1] + e); }
+    }
+    if (act === 'rando' || act === 'alpi') return cum;
+    let total;
+    if (act === 'trail' && profil.refKm > 0 && profil.refMin > 0) { const er = equiv(profil.refKm, profil.refDp || 0); total = Math.max(eq * profil.facile, profil.refMin * 60 * Math.pow(eq / er, eq > er ? 1.08 : 1.03)); }
+    else total = eq * profil.facile * (eq > 12 ? Math.pow(eq / 12, .06) : 1);
+    return cum.map(v => eq ? v / eq * total : 0);
+  }
+  const hm = s => { s = Math.round(s / 60); const h = Math.floor(s / 60), m = s % 60; return h ? h + ' h ' + String(m).padStart(2, '0') : m + ' min'; };
+  const heure = m => { m = Math.round(m); const j = Math.floor(m / 1440); m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0') + (j > 0 ? ' (J+' + j + ')' : ''); };
+  const allure = s => { s = Math.round(s); return Math.floor(s / 60) + "'" + String(s % 60).padStart(2, '0'); };
+
+  /* ---------- ravitaillement ---------- */
+  // Repères : 30-50 g de glucides/h et 450-750 ml/h en course très longue, sodium autour de 575 mg/L (ISSN, 2019) ; 30-60 g/h sur 2-3 h d'effort.
+  function besoins({ min, act, temp = 15, habitue = 'regulier', course = false }) {
+    let g = 0;
+    if (act === 'rando' || act === 'alpi') g = min < 90 ? 0 : 30;
+    else if (min < 75) g = 0; else if (min < 150) g = 35; else g = 45;
+    if (g && course && min >= 150) g += 5;
+    if (habitue === 'jamais') g = Math.min(g, 30); else if (habitue === 'mal') g = Math.min(g, 35);
+    let eau = min < 45 ? 0 : temp < 8 ? 400 : temp < 18 ? 500 : temp < 25 ? 600 : 750;
+    if (act === 'rando' && eau) eau = Math.max(400, eau - 100);
+    return { g, eau, sel: min >= 120 || temp >= 25 ? 575 : 0 };
+  }
+  /* Plan : gorgées régulières, puis gels et barres pour compléter les glucides de la boisson.
+     stops : [{min, nom, eau}] où l'on peut remplir. produits : [{id, nom, type:'gel|barre|boisson|sel', g, na, ml}] */
+  function planRavito({ min, g, eau, sel, produits, stops = [], partBoisson = .5 }) {
+    const ev = [], total = {}, aj = (p, n) => { total[p.id] = (total[p.id] || 0) + n; };
+    const boisson = produits.find(p => p.type === 'boisson' && p.ml > 0), solides = produits.filter(p => (p.type === 'gel' || p.type === 'barre') && p.g > 0), sels = produits.find(p => p.type === 'sel' && p.na > 0);
+    const h = min / 60, gB = boisson && g ? eau * partBoisson / boisson.ml * boisson.g : 0, naB = boisson ? eau * (g ? partBoisson : 0) / boisson.ml * boisson.na : 0;
+    const pasEau = 20, gorgee = Math.round(eau / 3 / 10) * 10;
+    if (eau) for (let t = pasEau; t <= min - 8; t += pasEau) ev.push({ t, type: 'boire', txt: 'Bois environ ' + gorgee + ' ml', ml: gorgee });
+    const reste = Math.max(0, g - gB); let pris = 0, na = 0, pas = 0;
+    if (reste > 4 && solides.length) {
+      const moy = solides.reduce((s, p) => s + p.g, 0) / solides.length; pas = borne(Math.round(moy / reste * 60 / 5) * 5, 20, 75);
+      let k = 0;
+      for (let t = Math.min(30, pas); t <= min - 15; t += pas) {
+        const gels = solides.filter(p => p.type === 'gel'), barres = solides.filter(p => p.type === 'barre'), tard = t > min * .7;
+        const p = tard && gels.length ? gels[k % gels.length] : k % 2 && gels.length || !barres.length ? gels[(k >> 1) % (gels.length || 1)] : barres[(k >> 1) % barres.length]; k++;
+        ev.push({ t, type: 'manger', p: p.id, txt: p.nom, g: p.g, avecEau: p.type === 'gel' }); aj(p, 1); pris += p.g; na += p.na;
+      }
+    }
+    const litres = eau * h / 1000, flasques = boisson && gB ? litres * 1000 * partBoisson / boisson.ml : 0; if (flasques) aj(boisson, Math.ceil(flasques - .15)); na += naB * h;
+    const cible = sel * litres; let nSel = 0;
+    if (sels && cible > na + sels.na * .5) { nSel = Math.round((cible - na) / sels.na); const pasSel = min / (nSel + 1); for (let i = 1; i <= nSel; i++) ev.push({ t: Math.round(pasSel * i / 5) * 5, type: 'sel', p: sels.id, txt: sels.nom }); if (nSel) aj(sels, nSel); }
+    for (const s of stops) if (s.min > 0 && s.min < min) ev.push({ t: s.min, type: 'stop', txt: s.nom, stop: s });
+    ev.sort((a, b) => a.t - b.t || (a.type === 'stop' ? -1 : 1));
+    // eau à porter entre deux points de remplissage
+    const pleins = [{ min: 0, nom: 'Départ' }, ...stops.filter(s => s.eau && s.min > 0 && s.min < min).sort((a, b) => a.min - b.min), { min, nom: 'Arrivée' }], portions = [];
+    for (let i = 1; i < pleins.length; i++) portions.push({ de: pleins[i - 1].nom, a: pleins[i].nom, min: pleins[i].min - pleins[i - 1].min, ml: Math.round(eau * (pleins[i].min - pleins[i - 1].min) / 60 / 50) * 50 });
+    return { ev, total, portions, gH: h ? Math.round(pris / h + gB) : 0, eauTot: litres, naL: litres ? Math.round((na + nSel * (sels ? sels.na : 0)) / litres) : 0, pas };
+  }
+
+  /* ---------- soleil : lever et coucher (minutes locales), précision de l'ordre de deux minutes ---------- */
+  function soleil(date, lat, lon) {
+    const j = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5 - 10957.5 + .5, n = j - lon / 360, M = (357.5291 + .98560028 * n) % 360, C = 1.9148 * Math.sin(M * rad) + .02 * Math.sin(2 * M * rad) + .0003 * Math.sin(3 * M * rad), L = (M + C + 282.9372) % 360;
+    const midi = n + .0053 * Math.sin(M * rad) - .0069 * Math.sin(2 * L * rad), dec = Math.asin(Math.sin(L * rad) * Math.sin(23.44 * rad)), c = (Math.sin(-.833 * rad) - Math.sin(lat * rad) * Math.sin(dec)) / (Math.cos(lat * rad) * Math.cos(dec));
+    if (Math.abs(c) > 1) return null; const w = Math.acos(c) / rad / 360, loc = x => { const d = new Date((x + 10957.5) * 864e5); return d.getHours() * 60 + d.getMinutes(); };
+    return { lever: loc(midi - w), coucher: loc(midi + w) };
+  }
+
+  /* ---------- programme trail de 34 semaines : [jeudi min, détail, type, sortie longue min, D+] ---------- */
+  const P = [
+    [35, '', 'ef', 50], [40, '', 'ef', 55], [40, '', 'ef', 60], [30, '', 'ef', 45, 0, 1], [40, '4 lignes droites', 'ef', 65], [45, '4 lignes droites', 'ef', 70], [45, '6 lignes droites', 'ef', 75], [35, '', 'ef', 50, 0, 1],
+    [45, 'fartlek 6 × 1 min', 'vite', 75], [45, 'fartlek 8 × 1 min', 'vite', 80], [50, '6 montées de 1 min', 'cote', 90], [40, '', 'ef', 60, 0, 1], [50, '3 × 6 min au seuil', 'vite', 90, 200], [50, '8 × 1 min 30 en montée', 'cote', 100], [55, '3 × 8 min au seuil', 'vite', 105], [40, '', 'ef', 70, 0, 1],
+    [55, '8 × 2 min en montée', 'cote', 105, 300], [60, '3 × 10 min au seuil', 'vite', 120, 400], [60, '10 × 2 min en montée', 'cote', 135, 500], [45, '', 'ef', 90, 0, 1], [60, '4 × 8 min au seuil', 'vite', 150, 600], [60, '6 × 4 min en montée', 'cote', 150, 650], [60, '2 × 15 min au seuil', 'vite', 165, 700], [45, '', 'ef', 105, 0, 1],
+    [60, '8 × 3 min en montée', 'cote', 180, 800], [60, '3 × 12 min au seuil', 'vite', 180, 800, 0, 'Trail test de 20 à 25 km'], [45, '', 'ef', 90, 0, 1], [60, '10 × 2 min en montée', 'cote', 195, 950], [60, '3 × 12 min au seuil', 'vite', 210, 1000, 0, 'Simulation complète : sac, tenue, ravitos'], [60, '6 × 4 min en montée', 'cote', 150], [45, '', 'ef', 120, 0, 1], [50, '2 × 10 min au seuil', 'vite', 120], [40, '4 lignes droites', 'ef', 75], [30, '4 lignes droites', 'ef', 0, 0, 0, 'Course']
+  ].map((l, i) => ({ s: i + 1, jeudi: { min: l[0], detail: l[1], type: l[2] }, longue: { min: l[3], dp: l[4] || 0, note: l[6] || '' }, allegee: !!l[5], phase: i < 8 ? 'Base' : i < 16 ? 'Développement' : i < 24 ? 'Spécifique trail' : 'Préparation course' }));
+  const jour0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), jours = (a, b) => Math.round((jour0(b) - jour0(a)) / 864e5), lundi = d => { const x = jour0(d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
+  // Course plus tard : on répète des blocs S21-S24. Course plus tôt : on raccourcit la phase 2, puis la phase 1.
+  function calendrier(debut, course) {
+    let l = P.map(x => ({ ...x }));
+    if (course) {
+      const n = Math.round(jours(lundi(debut), lundi(course)) / 7) + 1; let plus = n - l.length;
+      if (plus > 0) { const bloc = P.slice(20, 24), ins = []; while (plus >= 4) { ins.push(...bloc); plus -= 4; } if (plus) ins.push(...bloc.slice(4 - plus)); l.splice(24, 0, ...ins.map(x => ({ ...x, bis: true }))); }
+      else if (plus < 0 && n >= 10) { let m = -plus; const a = Math.min(m, 8); l.splice(16 - a, a); m -= a; if (m) { const b = Math.min(m, 7); l.splice(8 - b, b); m -= b; } if (m) l.splice(1, m); }
+    }
+    return l.map((x, i) => ({ ...x, n: i + 1 }));
+  }
+  /* Le coach : part de la séance prévue et l'allège selon l'arrêt, la forme et la plus longue sortie récente.
+     forme : {sommeil:1-3, jambes:1-3, douleur:0-3, malade:bool} */
+  function conseil({ date, debut, course, histo, forme, facile, long }) {
+    const cal = calendrier(debut, course), n = Math.floor(jours(lundi(debut), lundi(date)) / 7), raisons = [];
+    const S = cal[borne(n, 0, cal.length - 1)], avant = n < 0, fini = n >= cal.length, passe = histo.filter(h => h.act !== 'rando' && h.act !== 'alpi' && h.min >= 8 && jours(new Date(h.date), date) >= 0).sort((a, b) => b.date - a.date);
+    const arret = passe.length ? jours(new Date(passe[0].date), date) : null, ef = [facile + 30, facile + 75];
+    const jourCourse = course && jours(date, course); 
+    const res = { semaine: S, n, total: cal.length, avant, fini, arret, raisons, ef, type: 'ef', repos: false, cal, seuil: false };
+    if (forme.malade) return { ...res, repos: true, titre: 'Repos', raisons: ['Tu te sens malade : pas de course aujourd’hui. Reprends en douceur une fois les symptômes passés, et vois un médecin si ça dure ou si tu as de la fièvre.'] };
+    if (forme.douleur >= 2) return { ...res, repos: true, titre: 'Pas de course', raisons: [forme.douleur >= 3 ? 'Une douleur qui te fait boiter impose l’arrêt. Consulte si elle ne passe pas en 2 ou 3 jours.' : 'La douleur gêne ta foulée : repos aujourd’hui. Consulte si elle persiste plus de 2 ou 3 jours.'] };
+    if (jourCourse === 0) return { ...res, repos: false, course: true, titre: 'Jour de course', type: 'course', min: 0, raisons: ['Suis ton plan du mode course.'] };
+    const base = long ? { min: S.longue.min, detail: S.longue.note, type: 'long', dp: S.longue.dp } : { ...S.jeudi, dp: 0 }; let { min, detail, type, dp } = base, k = 1;
+    if (long && !min) { min = 30; type = 'ef'; detail = ''; }
+    if (jourCourse > 0 && jourCourse <= 2) { min = Math.min(min, 25); type = 'ef'; detail = ''; dp = 0; raisons.push('Ta course est dans ' + jourCourse + ' jour' + (jourCourse > 1 ? 's' : '') + ' : juste de quoi te dérouiller.'); }
+    if (arret == null) raisons.push('Aucune course dans ton carnet : je suis le programme tel quel. Ajoute tes dernières sorties pour un conseil ajusté.');
+    else if (arret === 0) return { ...res, repos: true, titre: 'Déjà couru aujourd’hui', raisons: ['Récupère : c’est là que tu progresses.'] };
+    else if (arret > 56) { k = 0; min = 25; detail = 'alterne 3 min de course et 1 min de marche'; type = 'reprise'; dp = 0; raisons.push(arret + ' jours sans courir : on reprend en alternant course et marche.'); }
+    else if (arret > 28) { k = .5; raisons.push(arret + ' jours sans courir : durée divisée par deux, sans intensité.'); }
+    else if (arret > 14) { k = .65; raisons.push(arret + ' jours sans courir : un tiers de moins, sans intensité.'); }
+    else if (arret > 9) { k = .8; raisons.push(arret + ' jours sans courir : un peu plus court, sans intensité.'); }
+    if (arret > 9 && arret <= 56) { min *= k; detail = ''; type = 'ef'; dp = Math.round(dp * k / 50) * 50; }
+    if (arret > 0 && arret <= 3 && passe[0].min >= 150) { min = 30; type = 'ef'; detail = ''; dp = 0; raisons.push('Tu as fait ' + hm(passe[0].min * 60) + ' il y a ' + arret + ' jour' + (arret > 1 ? 's' : '') + ' : un footing très court, ou du repos si les jambes sont lourdes.'); }
+    if (arret === 1 && (type === 'vite' || type === 'cote')) { type = 'ef'; detail = ''; raisons.push('Tu as couru hier : l’intensité attendra.'); }
+    const fatigue = (forme.sommeil === 1) + (forme.jambes === 1) + (forme.douleur === 1);
+    if (fatigue && type !== 'reprise') { if (type === 'vite' || type === 'cote') { type = 'ef'; detail = ''; } min *= fatigue > 1 ? .6 : .8; const q = []; if (forme.sommeil === 1) q.push('mauvaise nuit'); if (forme.jambes === 1) q.push('jambes lourdes'); if (forme.douleur === 1) q.push('petite gêne'); raisons.push(q.join(', ').replace(/^./, c => c.toUpperCase()) + ' : plus court et tout en aisance.'); }
+    const mois = passe.filter(h => jours(new Date(h.date), date) <= 30 && h.min > 0), maxi = mois.length >= 2 ? Math.max(...mois.map(h => h.min)) : 0;
+    if (maxi && min > Math.max(30, maxi * 1.15)) { min = Math.max(30, maxi * 1.15); raisons.push('Ta plus longue sortie du mois fait ' + Math.round(maxi) + ' min : je ne dépasse pas 15 % de plus.'); }
+    min = Math.max(20, Math.round(min / 5) * 5); if (!raisons.length) raisons.push('Tu es dans le rythme : séance prévue par le programme.');
+    const lent = arret > 14 || fatigue > 1; if (lent) { ef[0] += 15; ef[1] += 25; }
+    const titre = type === 'reprise' ? 'Reprise douce' : type === 'long' ? 'Sortie longue' : type === 'vite' || type === 'cote' ? 'Séance qualité' : 'Footing facile';
+    return { ...res, titre, type, min, detail, dp, seuilA: [Math.round(facile * .88), Math.round(facile * .93)], km: min * 60 / ((ef[0] + ef[1]) / 2) };
+  }
+  // projection d'un point sur une trace échantillonnée ; « vers » favorise la suite quand la trace repasse au même endroit
+  function surTrace(pts, p, avant = null) {
+    let m = Infinity, k = 0; for (let i = 0; i < pts.length; i++) { let d = dist(pts[i].p, p); if (avant != null) d += Math.abs(i - avant) > 0 ? Math.min(60, Math.abs(pts[i].d - pts[avant].d) * .02) : 0; if (d < m) { m = d; k = i; } }
+    return { i: k, ecart: dist(pts[k].p, p) };
+  }
+  const dansPoly = (p, polys) => polys.some(po => { let d = false; for (const r of po) for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) d = !d; return d; });
+  return { dist, cap, vers, longueur, echantillonne, lisse, denivele, facteurCourse, secMarche, temps, equiv, hm, heure, allure, besoins, planRavito, soleil, calendrier, conseil, surTrace, dansPoly, borne, jours, lundi, P };
+})();
+if (typeof module !== 'undefined') module.exports = Calc;

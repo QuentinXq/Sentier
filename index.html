@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Sentier</title>
+<meta name="description" content="Assistant de trail, course à pied, randonnée et montagne : tracés, relief, refuges, coach et ravitaillement.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#123c33"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Sentier">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png"><link rel="stylesheet" href="maplibre-gl.css"><link rel="stylesheet" href="style.css"></head><body>
+<div id="stage"></div>
+<div id="hud"><div id="find"><input id="s" type="search" placeholder="Chercher un sommet, un refuge, un village…" autocomplete="off" aria-label="Chercher un lieu"><div id="sr" class="card sug" hidden></div></div><div id="hl" hidden>Hors ligne</div></div>
+<div id="zoom"><button data-a="couches" aria-label="Choisir la carte et les couches"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5ZM3 12.500l9 5 9-5M3 16.800l9 5 9-5"/></svg></button><button id="b3d" data-a="relief" aria-pressed="false" aria-label="Relief en 3D">3D</button><button data-a="moi" aria-label="Ma position"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 4 3 11l7.500 2.500L13 21Z"/></svg></button><button data-a="zp" aria-label="Zoomer">+</button><button data-a="zm" aria-label="Dézoomer">−</button></div>
+<div id="dock"><div id="lance" hidden><button class="go" data-a="nouveau">Nouveau tracé</button><button data-a="partir">Partir</button></div><button id="poi" aria-label="Réduire ou agrandir le panneau"></button><div id="panel" class="card" hidden></div><nav id="nav"></nav></div>
+<div id="dit" role="status" hidden></div><div id="dialogue" role="dialog" aria-modal="true" hidden></div>
+<button id="noir" data-a="sombre" hidden aria-label="Rallumer l’écran"><span>Temps</span><b id="nsT"></b><span>Distance</span><b id="nsD"></b><span id="nsR"></span><span id="nsP"></span><span>Touche l’écran pour revenir</span></button>
+<div id="load"><h1>Sentier</h1><p>Chargement de la carte</p></div>
+<script src="maplibre-gl.js"></script><script src="calc.js"></script><script src="base.js"></script><script src="services.js"></script><script src="carte.js"></script><script src="trace.js"></script><script src="coach.js"></script><script src="course.js"></script><script src="sortie.js"></script><script src="app.js"></script><script>App.demarre();</script>
+</body></html>
