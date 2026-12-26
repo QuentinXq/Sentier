@@ -39,16 +39,30 @@ const Calc = (() => {
   const equiv = (km, dp) => { const g = km > 0 ? borne(dp / (km * 500), 0, .45) : 0; return km / 2 * (facteurCourse(g) + facteurCourse(-g)); };
   /* temps cumulé (secondes) en chaque point. pts : {d, z, t:niveau de difficulté 0-6}
      profil : { facile: s/km à plat, refKm, refDp, refMin, marche: multiplicateur } */
+  // corrections personnelles du modèle de pente, apprises sur les sorties enregistrées
+  const PENTES = [-.25, -.1, 0, .1, .25], corr = (m, g) => { if (!m) return 1; if (g <= PENTES[0]) return m[0]; for (let i = 1; i < 5; i++) if (g <= PENTES[i]) return m[i - 1] + (m[i] - m[i - 1]) * (g - PENTES[i - 1]) / (PENTES[i] - PENTES[i - 1]); return m[4]; };
+  const ancien = (eq, act, p) => { if (act === 'trail' && p.refKm > 0 && p.refMin > 0) { const er = equiv(p.refKm, p.refDp || 0); return Math.max(eq * p.facile, p.refMin * 60 * Math.pow(eq / er, eq > er ? 1.08 : 1.03)); } return eq * p.facile * (eq > 12 ? Math.pow(eq / 12, .06) : 1); };
+  // moyenne des sorties, ramenées à la longueur voulue ; les récentes et les plus proches en effort comptent le plus. L'ancienne formule sert de garde-fou.
+  function predit(eq, act, p, sauf = -1) { let s = .5 * Math.log(ancien(eq, act, p)), w = .5; p.appris.a.forEach((x, i) => { if (i === sauf) return; const r = Math.log(eq / x.eq), k = x.w * (x.act === act ? 1 : .35) * Math.exp(-r * r / .98); s += k * Math.log(x.sec * Math.pow(eq / x.eq, 1.06)); w += k; }); return Math.exp(s / w); }
+  // l : [{act, date, o: activite()}]
+  function apprend(l, profil, date) {
+    const S = [], M = []; for (const x of l) { const o = x.o; if (!o || o[0].z == null || o.at(-1).d < 2000) continue; const age = jours(new Date(x.date), date), w = Math.pow(.5, Math.max(0, age) / 75), D = o.at(-1).d, n = Math.max(8, Math.round(D / 60)), t = []; if (age < 0 || age > 400) continue; let a = [lit(o, 'd', 0, 'z'), lit(o, 'd', 0, 'mv')]; for (let i = 1; i <= n; i++) { const b = [lit(o, 'd', D * i / n, 'z'), lit(o, 'd', D * i / n, 'mv')]; t.push({ dx: D / n, dz: b[0] - a[0], g: (b[0] - a[0]) / (D / n), sec: b[1] - a[1] }); a = b; }
+      if (x.act === 'rando' || x.act === 'alpi') { const r = o.at(-1).mv / t.reduce((s, q) => s + secMarche(q.dx, q.dz), 0) / (x.act === 'alpi' ? 1.25 : 1); if (r > .25 && r < 3) M.push({ r, w }); } else { const al = o.at(-1).mv / (D / 1000); if (al > 150 && al < 1500) S.push({ t, w, act: x.act, sec: o.at(-1).mv }); } }
+    const res = { n: S.length, nm: M.length, m: [1, 1, 1, 1, 1], a: [], marche: null }; if (M.length >= 2) { let s = 0, w = 0; M.forEach(x => { s += x.w * Math.log(x.r); w += x.w; }); s += Math.log(profil.marche || 1); res.marche = borne(Math.exp(s / (w + 1)), .45, 1.8); }
+    if (S.length < 3) return { ...res, n: S.length, pret: false }; const bac = g => { let k = 0; PENTES.forEach((p, i) => { if (Math.abs(g - p) < Math.abs(g - PENTES[k])) k = i; }); return k; }, E = (x, m) => x.t.reduce((s, q) => s + q.dx / 1000 * facteurCourse(q.g) * corr(m, q.g), 0);
+    for (let k = 0; k < 4; k++) { const u = [0, 0, 0, 0, 0], v = [0, 0, 0, 0, 0]; for (const x of S) { const al = x.sec / E(x, res.m); for (const q of x.t) { const b = bac(q.g); u[b] += x.w * q.sec; v[b] += x.w * q.dx / 1000 * facteurCourse(q.g) * al; } } const N = 1500, r = u.map((q, i) => (q + N) / (v[i] + N)); res.m = r.map((q, i) => i === 2 ? 1 : borne(q / r[2], .65, 1.6)); }
+    res.a = S.map(x => ({ act: x.act, w: x.w, sec: x.sec, eq: E(x, res.m) })); res.pret = true; const p = { ...profil, appris: res }, er = res.a.map((x, i) => [Math.abs(predit(x.eq, x.act, p, i) / x.sec - 1), Math.abs(ancien(E(S[i], null), x.act, profil) / x.sec - 1)]).slice(0, 12), med = k => { const q = er.map(e => e[k]).sort((a, b) => a - b); return q[q.length >> 1]; }; res.err = med(0); res.err0 = med(1); return res;
+  }
   function temps(pts, act, profil) {
-    const cum = [0]; let eq = 0;
+    const cum = [0], ap = profil.appris && profil.appris.pret ? profil.appris : null; let eq = 0;
     for (let i = 1; i < pts.length; i++) {
       const dx = pts[i].d - pts[i - 1].d, dz = pts[i].z - pts[i - 1].z, k = TECH[pts[i].t || 0];
       if (act === 'rando' || act === 'alpi') cum.push(cum[i - 1] + secMarche(dx, dz) * k * (profil.marche || 1) * (act === 'alpi' ? 1.25 : 1));
-      else { const e = dx / 1000 * facteurCourse(dx ? dz / dx : 0) * k; eq += e; cum.push(cum[i - 1] + e); }
+      else { const e = dx / 1000 * facteurCourse(dx ? dz / dx : 0) * k * (ap ? corr(ap.m, dx ? dz / dx : 0) : 1); eq += e; cum.push(cum[i - 1] + e); }
     }
     if (act === 'rando' || act === 'alpi') return cum;
-    let total;
-    if (act === 'trail' && profil.refKm > 0 && profil.refMin > 0) { const er = equiv(profil.refKm, profil.refDp || 0); total = Math.max(eq * profil.facile, profil.refMin * 60 * Math.pow(eq / er, eq > er ? 1.08 : 1.03)); }
+    let total; if (ap && eq) total = predit(eq, act, profil);
+    else if (act === 'trail' && profil.refKm > 0 && profil.refMin > 0) { const er = equiv(profil.refKm, profil.refDp || 0); total = Math.max(eq * profil.facile, profil.refMin * 60 * Math.pow(eq / er, eq > er ? 1.08 : 1.03)); }
     else total = eq * profil.facile * (eq > 12 ? Math.pow(eq / 12, .06) : 1);
     return cum.map(v => eq ? v / eq * total : 0);
   }
@@ -125,7 +139,25 @@ const Calc = (() => {
   }
   /* Le coach : part de la séance prévue et l'allège selon l'arrêt, la forme et la plus longue sortie récente.
      forme : {sommeil:1-3, jambes:1-3, douleur:0-3, malade:bool} */
-  function conseil({ date, debut, course, histo, forme, facile, long }) {
+  /* ---------- charge : durée × effort ressenti (0 à 10), 7 derniers jours contre la moyenne des 4 semaines d'avant ---------- */
+  const EFFORT = { route: 4, trail: 4, rando: 3, alpi: 4 }, poids = h => h.min * (h.rpe || EFFORT[h.act] || 4);
+  function charge(histo, date) {
+    const l = histo.map(h => ({ j: jours(new Date(h.date), date), c: poids(h) })).filter(h => h.j >= 0 && h.j < 35), som = (a, b) => l.filter(h => h.j >= a && h.j < b).reduce((s, h) => s + h.c, 0), sem = som(0, 7), av = [1, 2, 3, 4].map(i => som(i * 7, i * 7 + 7)), hab = av.reduce((a, b) => a + b, 0) / 4, actives = av.filter(x => x > 0).length, r = hab ? sem / hab : null;
+    const jrs = Array.from({ length: 28 }, (_, i) => l.filter(h => h.j === 27 - i).reduce((s, h) => s + h.c, 0)); return { sem, hab, r, jrs, etat: actives < 2 || hab < 80 ? 'peu' : r > 1.5 ? 'vite' : r > 1.3 ? 'haut' : r < .7 ? 'bas' : 'ok' };
+  }
+  /* ---------- séance guidée : le texte du programme devient une suite d'étapes ---------- */
+  function seance({ detail = '', type, min }) {
+    const s = String(detail), r = { genre: 'plat', ech: 15, n: 0, eff: 0, rec: 0, ret: 5 }; let m;
+    if ((m = /alterne (\d+) min de course et (\d+) min de marche/.exec(s))) return { genre: 'reprise', ech: 0, n: Math.max(3, Math.round(min / (+m[1] + +m[2]))), eff: +m[1], rec: +m[2], ret: 0 };
+    if ((m = /(\d+) lignes droites/.exec(s))) return { ...r, genre: 'vif', n: +m[1], eff: 1 / 3, rec: 1, ech: Math.max(10, Math.round(min - +m[1] * 4 / 3 - 5)) };
+    if ((m = /(\d+)\s*(?:×|montées de)\s*(\d+)\s*min(?:\s*(\d+))?/.exec(s))) { r.n = +m[1]; r.eff = +m[2] + (+m[3] || 0) / 60; r.genre = /mont/.test(s) ? 'cote' : /seuil/.test(s) ? 'seuil' : 'vif'; r.rec = r.genre === 'seuil' ? (r.eff >= 10 ? 3 : 2) : r.genre === 'cote' ? (r.eff >= 3 ? r.eff : Math.round(r.eff * 1.25 * 2) / 2) : r.eff; r.ret = Math.max(5, Math.round((min || 0) - 15 - r.n * r.eff - (r.n - 1) * r.rec)); return r; }
+    return null;
+  }
+  function etapesSeance(x) {
+    const N = { cote: ['Montée', 'Redescends en trottinant'], seuil: ['Au seuil', 'Trottine'], vif: ['Vite', 'Trottine'], reprise: ['Cours', 'Marche'], plat: ['Vite', 'Trottine'] }[x.genre] || ['Effort', 'Récupère'], l = []; if (x.ech > 0) l.push({ t: 'ech', nom: 'Échauffement', sec: Math.round(x.ech * 60) });
+    for (let i = 1; i <= x.n; i++) { l.push({ t: 'eff', nom: N[0], k: i, n: x.n, sec: Math.round(x.eff * 60) }); if (i < x.n && x.rec > 0) l.push({ t: 'rec', nom: N[1], sec: Math.round(x.rec * 60) }); } if (x.ret > 0) l.push({ t: 'ret', nom: 'Retour au calme', sec: Math.round(x.ret * 60) }); let d = 0; for (const e of l) { e.de = d; d += e.sec; } return l;
+  }
+  function conseil({ date, debut, course, histo, forme, facile, long, charge: ch }) {
     const cal = calendrier(debut, course), n = Math.floor(jours(lundi(debut), lundi(date)) / 7), raisons = [];
     const S = cal[borne(n, 0, cal.length - 1)], avant = n < 0, fini = n >= cal.length, passe = histo.filter(h => h.act !== 'rando' && h.act !== 'alpi' && h.min >= 8 && jours(new Date(h.date), date) >= 0).sort((a, b) => b.date - a.date);
     const arret = passe.length ? jours(new Date(passe[0].date), date) : null, ef = [facile + 30, facile + 75];
@@ -150,6 +182,7 @@ const Calc = (() => {
     if (fatigue && type !== 'reprise') { if (type === 'vite' || type === 'cote') { type = 'ef'; detail = ''; } min *= fatigue > 1 ? .6 : .8; const q = []; if (forme.sommeil === 1) q.push('mauvaise nuit'); if (forme.jambes === 1) q.push('jambes lourdes'); if (forme.douleur === 1) q.push('petite gêne'); raisons.push(q.join(', ').replace(/^./, c => c.toUpperCase()) + ' : plus court et tout en aisance.'); }
     const mois = passe.filter(h => jours(new Date(h.date), date) <= 30 && h.min > 0), maxi = mois.length >= 2 ? Math.max(...mois.map(h => h.min)) : 0;
     if (maxi && min > Math.max(30, maxi * 1.15)) { min = Math.max(30, maxi * 1.15); raisons.push('Ta plus longue sortie du mois fait ' + Math.round(maxi) + ' min : je ne dépasse pas 15 % de plus.'); }
+    if (ch && ch.etat === 'vite' && type !== 'reprise') { type = 'ef'; detail = ''; min *= .7; dp = Math.round(dp * .7 / 50) * 50; raisons.push(`Ta charge des 7 derniers jours est ${Math.round((ch.r - 1) * 100)} % au-dessus de ton habitude : on allège.`); }
     min = Math.max(20, Math.round(min / 5) * 5); if (!raisons.length) raisons.push('Tu es dans le rythme : séance prévue par le programme.');
     const lent = arret > 14 || fatigue > 1; if (lent) { ef[0] += 15; ef[1] += 25; }
     const titre = type === 'reprise' ? 'Reprise douce' : type === 'long' ? 'Sortie longue' : type === 'vite' || type === 'cote' ? 'Séance qualité' : 'Footing facile';
@@ -212,6 +245,6 @@ const Calc = (() => {
   /* ---------- plusieurs jours : coupe le parcours en étapes de durée voisine, si possible à un refuge ---------- */
   function decoupe(cum, D, minJour, refuges) { const T = cum.at(-1), n = Math.max(1, Math.ceil(T / 60 / minJour - .15)), a = d => cum[borne(Math.round(d / D * (cum.length - 1)), 0, cum.length - 1)], dist_ = t => { let i = cum.findIndex(x => x >= t); return i / (cum.length - 1) * D; }, o = []; let deb = 0; for (let k = 1; k < n; k++) { const ideal = deb + (T - deb) / (n - k + 1), tol = (T / n) * .4, c = refuges.map(r => ({ r, t: a(r.d) })).filter(x => x.t > deb + T / n * .35 && Math.abs(x.t - ideal) < tol).sort((x, y) => Math.abs(x.t - ideal) - Math.abs(y.t - ideal))[0]; const d = c ? c.r.d : dist_(ideal); o.push({ d: Math.round(d), refuge: !!c }); deb = a(d); } return o; }
   const dansPoly = (p, polys) => polys.some(po => { let d = false; for (const r of po) for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) d = !d; return d; });
-  return { dist, cap, vers, longueur, echantillonne, lisse, denivele, facteurCourse, secMarche, temps, equiv, hm, heure, allure, besoins, planRavito, soleil, calendrier, conseil, surTrace, dansPoly, activite, lit, kilometres, records, montees, passage, projette, pret, creneau, decoupe, borne, jours, lundi, P };
+  return { dist, cap, vers, longueur, echantillonne, lisse, denivele, facteurCourse, secMarche, temps, equiv, apprend, charge, poids, seance, etapesSeance, hm, heure, allure, besoins, planRavito, soleil, calendrier, conseil, surTrace, dansPoly, activite, lit, kilometres, records, montees, passage, projette, pret, creneau, decoupe, borne, jours, lundi, P };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

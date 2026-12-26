@@ -4,14 +4,14 @@ const Coach = (() => {
   let forme = { sommeil: 2, jambes: 2, douleur: 0, malade: false }, long = null, res = null, voir = '', boucles = null, km0 = null, pref = 'chemins', cherche = '', arretBoucle = 0, ouvert = false;
   const auj = () => new Date(), PREF = { chemins: 'Chemins', denivele: 'Dénivelé', simple: 'Peu importe' };
   const RENFO = { A: ['Renfo A, bas du corps', ['Squats lents 3 × 12, descente en 3 s', 'Fentes avant 3 × 10 par jambe', 'Pont fessier une jambe 3 × 10', 'Descente de marche 3 × 8 par jambe', 'Mollets excentriques 3 × 12']], B: ['Renfo B, gainage', ['Planche 3 × 30 à 45 s', 'Planche latérale 3 × 30 s par côté', 'Dead bug 3 × 10 par côté', 'Équilibre sur une jambe 3 × 30 s', 'Superman 3 × 12']] };
-  function calcule() { if (long === null) long = [0, 6].includes(auj().getDay()); const c = Regl.course.date ? deISO(Regl.course.date) : null; return Calc.conseil({ date: auj(), debut: deISO(Regl.debut), course: c && Calc.jours(auj(), c) >= 0 ? c : null, histo: Carnet.l, forme, facile: Regl.facile, long }); }
+  function calcule() { if (long === null) long = [0, 6].includes(auj().getDay()); const c = Regl.course.date ? deISO(Regl.course.date) : null; return Calc.conseil({ date: auj(), debut: deISO(Regl.debut), course: c && Calc.jours(auj(), c) >= 0 ? c : null, histo: Carnet.l, forme, facile: Regl.facile, long, charge: Forme.charge() }); }
   const choix = (n, l) => `<div class="opt trois">${l.map(([v, t]) => `<button data-a="forme" data-n="${n}" data-v="${v}" aria-pressed="${forme[n] === v}">${t}</button>`).join('')}</div>`;
   function seance(r) {
     if (r.repos || r.course) return `<div class="hero ${r.repos ? 'nuit' : 'jour'}"><small>Aujourd’hui</small><b>${esc(r.titre)}</b></div>${r.raisons.map(x => `<p>${esc(x)}</p>`).join('')}`;
     const f = Calc.allure; return `<div class="hero jour"><small>Aujourd’hui</small><b>${Calc.hm(r.min * 60)}</b><span>${esc(r.titre)}${r.detail ? ' : ' + esc(r.detail) : ''}</span></div>
       <div class="tuiles"><div><span>Allure facile</span><b>${f(r.ef[0])}</b><small>à ${f(r.ef[1])}/km</small></div>${r.type === 'vite' ? `<div><span>Au seuil</span><b>${f(r.seuilA[0])}</b><small>à ${f(r.seuilA[1])}/km</small></div>` : ''}<div><span>Distance</span><b>${nf(r.km, 1)}</b><small>km environ</small></div>${r.dp ? `<div><span>Dénivelé</span><b>+${r.dp}</b><small>m si possible</small></div>` : ''}</div>
       ${r.raisons.map(x => `<p>${esc(x)}</p>`).join('')}<p class="soft">${r.type === 'cote' ? 'En montée, cours à l’effort et pas à l’allure ; redescends en trottinant.' : r.type === 'vite' ? 'Échauffe-toi 15 min en aisance avant les blocs, et finis par 5 à 10 min tranquilles.' : 'Tu dois pouvoir parler en phrases complètes. Si tu ne peux pas, ralentis ou marche.'}</p>
-      <button class="go" data-a="boucleSeance">Me trouver un parcours de ${nf(r.km, 1)} km</button>`;
+      <button class="go" data-a="boucleSeance">Me trouver un parcours de ${nf(r.km, 1)} km</button><button data-a="seance">${Calc.seance(r) ? 'Lancer la séance guidée' : 'Créer une séance guidée'}</button>`;
   }
   function programme(r) {
     const c = r.cal; return `<h3>Programme</h3><div class="bloc prog">${c.map((s, i) => `<div class="ligne ${i === r.n ? 'ici' : ''}"><span class="num">${s.n}</span><span class="grow"><b>${s.jeudi.min} min${s.jeudi.detail ? ' · ' + esc(s.jeudi.detail) : ' faciles'}</b><small>${s.longue.min ? 'Longue ' + Calc.hm(s.longue.min * 60) + (s.longue.dp ? ` · +${s.longue.dp} m` : '') : ''}${s.longue.note ? (s.longue.min ? ' · ' : '') + esc(s.longue.note) : ''}${s.allegee ? ' · semaine allégée' : ''}</small></span><small>${esc(s.phase)}</small></div>`).join('')}</div>`;
@@ -22,7 +22,7 @@ const Coach = (() => {
     return { h: `<div><h2>Coach</h2><p class="soft">${esc(ph)}${c.date ? `<br>${esc(c.nom || 'Ta course')} : ${Calc.jours(auj(), deISO(c.date)) >= 0 ? 'dans ' + Calc.jours(auj(), deISO(c.date)) + ' jours' : 'passée'}` : ''}</p></div>
       ${seance(r)}
       <h3>Ta forme aujourd’hui</h3><div class="grille"><span>Type</span><div class="opt trois"><button data-a="long" data-v="" aria-pressed="${!long}">Semaine</button><button data-a="long" data-v="1" aria-pressed="${long}">Longue</button></div><span>Sommeil</span>${choix('sommeil', [[1, 'Mauvais'], [2, 'Correct'], [3, 'Bon']])}<span>Jambes</span>${choix('jambes', [[1, 'Lourdes'], [2, 'Normales'], [3, 'Fraîches']])}<span>Douleur</span>${choix('douleur', [[0, 'Non'], [1, 'Légère'], [2, 'Gênante'], [3, 'Je boite']])}<span>Malade</span><div class="opt trois"><button data-a="forme" data-n="malade" data-v="0" aria-pressed="${!forme.malade}">Non</button><button data-a="forme" data-n="malade" data-v="1" aria-pressed="${!!forme.malade}">Oui</button></div></div>
-      ${Prepa.pretObjectif()}
+      ${Forme.chargeH()}${Prepa.pretObjectif()}
       ${jour ? `<div class="note"><b>${RENFO[jour][0]}, 15 à 20 min</b><ul>${RENFO[jour][1].map(x => `<li>${x}</li>`).join('')}</ul></div>` : d === 2 ? '<div class="note"><b>Mardi : escalade</b><p>Si tu cours aussi, garde ça court et facile.</p></div>' : ''}
       <button data-a="ouvreBoucles">${boucles && boucles.length ? `Revoir ${boucles.length > 1 ? 'les ' + boucles.length + ' boucles proposées' : 'la boucle proposée'}` : 'Parcours autour de moi'}</button>${voir === 'prog' ? programme(r) : '<button data-a="voirProg">Voir tout le programme</button>'}
       <p class="soft">Repères d’entraînement généraux, pas un avis médical. Douleur à la poitrine, malaise ou essoufflement anormal : arrête-toi et appelle le 15 ou le 112.</p>` };
@@ -66,5 +66,5 @@ const Coach = (() => {
     prendBoucle: async b => { const o = boucles[+b.dataset.i]; arretBoucle++; cherche = ''; garde(); const a = o.c[0].slice(0, 2); await Trace.depuisLigne({ nom: 'Boucle de ' + km(o.L, 0), act: 'trail', segs: [{ c: o.c, t: o.t, ch: o.ch }], cp: [{ p: a }, { p: o.c.at(-1).slice(0, 2) }] }); }
   });
   App.glisse.bk = e => { km0 = +e.value; $('#bkv').textContent = nf(km0, 1) + ' km'; };
-  return { rendu, renduBoucles, recharge, dessineB, get visible() { return visible(); } };
+  return { get seance() { return res; }, rendu, renduBoucles, recharge, dessineB, get visible() { return visible(); } };
 })();

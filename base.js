@@ -12,13 +12,15 @@ const couleurPente = g => { const a = Math.abs(g); return a < .05 ? '#34a853' : 
 
 const Regl = (() => {
   const K = 'sentier.reglages', def = {
-    pret: false, facile: 390, refKm: 26, refDp: 1500, refMin: 284, marche: 1, debut: '2026-11-09', course: { nom: '', date: '', km: 0, dp: 0 }, habitue: 'regulier', base: 'sentier', couches: { sentiers: true, pentes: false, refuges: true, courbes: true, passages: false }, relief3d: false, voix: true,
+    pret: false, facile: 390, refKm: 26, refDp: 1500, refMin: 284, marche: 1, debut: '2026-11-09', course: { nom: '', date: '', km: 0, dp: 0 }, habitue: 'regulier', base: 'sentier', couches: { sentiers: true, pentes: false, refuges: true, courbes: true, passages: false }, relief3d: false, voix: true, apprend: true, chaussures: [], seance: null,
     produits: [{ id: 'gel', nom: 'Gel', type: 'gel', g: 25, na: 50, ml: 0 }, { id: 'barre', nom: 'Barre', type: 'barre', g: 25, na: 60, ml: 0 }, { id: 'iso', nom: 'Boisson d’effort', type: 'boisson', g: 30, na: 300, ml: 500 }, { id: 'sel', nom: 'Pastille d’électrolytes', type: 'sel', g: 0, na: 250, ml: 0 }]
   };
   let v; try { v = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { v = {}; }
   const o = { ...structuredClone(def), ...v, couches: { ...def.couches, ...v.couches }, course: { ...def.course, ...v.course } };
   o.sauve = () => { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) { dit('Impossible d’enregistrer : la mémoire du téléphone est pleine.'); } };
-  o.profil = () => ({ facile: o.facile, refKm: o.refKm, refDp: o.refDp, refMin: o.refMin, marche: o.marche });
+  o.base0 = () => ({ facile: o.facile, refKm: o.refKm, refDp: o.refDp, refMin: o.refMin, marche: o.marche });
+  // ce que tes sorties ont appris à l'appli passe avant les réglages
+  o.profil = () => { const p = o.base0(), a = Forme.appris(); return a ? { ...p, marche: a.marche || p.marche, appris: a.pret ? a : null } : p; };
   o.cle = K; return o;
 })();
 

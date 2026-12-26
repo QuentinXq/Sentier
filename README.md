@@ -5,6 +5,8 @@ Assistant de trail, course à pied, randonnée et montagne. Page web installable
 - **Carte** : carte unique pour l'Europe en quatre vues : plan, satellite, relief, nuit (`fond.js`, `satellite.js`), cartes nationales en option, relief 3D, refuges, pentes, sentiers balisés
 - **Tracés** : dessin le long des sentiers, GPX, profil, étapes en refuge, météo, cartes hors ligne
 - **Coach** : programme trail ajusté à la forme et aux arrêts, boucles autour de soi
+- **Forme** : temps appris sur les sorties, charge, chaussures, séances guidées à la voix
+- **Sécurité** : message de départ pour un proche, risque d'avalanche officiel
 - **Préparation** : suis-je prêt, meilleur créneau météo, échappatoires, étapes sur plusieurs jours
 - **Course** : temps visé, arrivée recalculée en direct, barrières horaires, plan de ravitaillement
 - **Carnet** : sorties, fiche d'activité, montées chronométrées, carte des passages, enregistreur, sauvegarde
