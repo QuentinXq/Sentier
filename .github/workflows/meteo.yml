@@ -2,7 +2,7 @@
 name: Cartes météo
 on:
   schedule:
-    - cron: '23 * * * *'  # chaque heure ; rien n'est refait s'il n'y a pas de nouveau calcul
+    - cron: '37 * * * *'  # chaque heure ; rien n'est refait s'il n'y a pas de nouveau calcul
   workflow_dispatch:
   push:
     branches: [main]
