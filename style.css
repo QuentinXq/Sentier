@@ -171,3 +171,4 @@ h4{margin:4px 0 -4px;font-size:14px;font-weight:600;color:var(--soft)}
 .ctl{color:var(--ink);font-size:16px}.ctl b{font-size:16px}.ctr{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff}.ctr.ok{background:#2a9d50}.ctr.or{background:#c77700}.ctr.no{background:#d3281d}.ctr.at{background:#7c818b}
 .tete .jn{display:inline-grid;vertical-align:-3px;font-size:18px}.refj{background:var(--solid);border-radius:22px;padding:12px 14px;display:grid;gap:10px}.refj small{display:block;color:var(--soft);font-size:13px}.sauv{background:color-mix(in srgb,#f5a301 14%,var(--solid))}
 #plusm button{width:50px}
+.profil .fond{opacity:.9}.profil .som{font-weight:700;fill:var(--ink);paint-order:stroke;stroke:light-dark(#ffffffd9,#16181dd9);stroke-width:3px}#plu,#bplu{min-height:2.900em}.tete .jn{vertical-align:2px}
