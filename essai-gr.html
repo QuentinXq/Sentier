@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><pre id=o style="white-space:pre-wrap"></pre><script>
+const o=document.getElementById('o'),W='https://hiking.waymarkedtrails.org/api/v1/',log=t=>o.textContent+=t+'\n';
+(async()=>{for(const q of ['GR 20','GR 10','HRP Haute Route Pyrénéenne','GR 5','GR 34','Tour du Mont Blanc','GR 54','Mare a Mare','GR 11'])try{const r=await fetch(W+'list/search?query='+encodeURIComponent(q)+'&limit=8');const j=await r.json();log(q+' => '+(j.results||[]).map(x=>[x.id,x.ref,x.name,x.group].join('/')).join(' ; '))}catch(e){log(q+' ECHEC '+e.message)}
+ try{const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent('[out:json][timeout:60];relation[route=hiking][ref~"^GR ?(20|10|11|54|34|5|70|58|30|3|65|52|36|400|738|221)$"][network~"^[in]wn$"];out tags;relation[route=hiking][name~"Haute Route Pyr|Tour du Mont[- ]Blanc|Walker.s Haute|Alta Via 1|Mare a Mare|Mare e Monti",i];out tags;')});const j=await r.json();log('OVERPASS '+j.elements.length+'\n'+j.elements.map(e=>[e.id,e.tags.type,e.tags.ref,e.tags.name,e.tags.network,e.tags.distance].join(' / ')).join('\n'))}catch(e){log('OVERPASS ECHEC '+e.message)}
+ log('FIN')})()
+</script>
