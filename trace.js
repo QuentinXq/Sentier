@@ -107,8 +107,8 @@ const Trace = (() => {
     else if (mode === 'inverse') { memorise(); T.segs = T.segs.reverse().map(s => ({ ...s, c: [...s.c].reverse(), t: s.t && [...s.t].reverse(), ch: s.ch && [...s.ch].reverse() })); T.cp.reverse(); T.nuits = []; T.marche = null; T.ravitos.forEach(r => r.km = Math.max(0, T.prof.pts.at(-1).d / 1000 - r.km)); T.ravitos.sort((a, b) => a.km - b.km); dessine(); await profil(); }
     else await ajoute(T.cp[0].p);
   }
-  async function importe() {
-    const f = await choisitFichier('.gpx,application/gpx+xml,text/xml,application/xml'); if (!f) return; const g = Gpx.lit(f.texte); if (!g) return dit('Ce fichier ne contient pas de trace GPX lisible.');
+  async function importe(recu) {
+    const f = recu && recu.texte ? recu : await choisitFichier('.gpx,application/gpx+xml,text/xml,application/xml'); if (!f) return; const g = Gpx.lit(f.texte); if (!g) return dit('Ce fichier ne contient pas de trace GPX lisible.');
     const c = g.pts.map(q => q.z != null ? [...q.p, q.z] : q.p); await depuisLigne({ nom: g.nom || f.nom.replace(/\.gpx$/i, ''), act: 'trail', segs: [{ c, t: c.map(() => 0), ch: c.map(() => 0) }], cp: [{ p: c[0].slice(0, 2) }, { p: c.at(-1).slice(0, 2) }], ravitos: g.points.map(w => { const e = Calc.echantillonne(c, 40), k = Calc.surTrace(e, w.p); return k.ecart < 400 ? { id: nid(), nom: w.nom, km: +(e[k.i].d / 1000).toFixed(1), eau: true, manger: true, barriere: '' } : null; }).filter(Boolean).sort((a, b) => a.km - b.km) }); dit('Trace importée.');
   }
   const exporte = () => donneFichier(nomFichier(T.nom) + '.gpx', Gpx.ecrit(T.nom || 'Tracé Sentier', T.prof.pts, [...T.ravitos.map(r => ({ nom: r.nom, p: ptKm(r.km).p })), ...(lieux || []).filter(l => /refuge|cabane|gite|eau|source/.test(l.genre)).slice(0, 60)]), 'application/gpx+xml');

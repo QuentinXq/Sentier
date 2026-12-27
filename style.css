@@ -4,6 +4,7 @@
 *{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
 /* iOS 26 : une appli installée perd la hauteur de la barre d'état tant que la page est plus courte que l'écran */
 @media(display-mode:standalone),(display-mode:fullscreen){html,body{height:100vh}}
+html.natif,html.natif body{height:100vh}
 body{background:var(--sky);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}button,.bt{min-height:44px;border:0;border-radius:12px;background:var(--fill);padding:8px 14px;font-weight:600;cursor:pointer;transition:transform .15s,background .2s}.bt{display:grid;place-items:center;text-decoration:none;color:inherit}button:active,.bt:active{transform:scale(.97)}
 button.go,.bt.go{background:var(--red);color:#fff}button:disabled{opacity:.45;cursor:default}button.rouge,.stopb{color:var(--no)}

@@ -2,7 +2,7 @@
 'use strict';
 const Fond = (() => {
   const PLANETE = 'https://tiles.openfreemap.org/planet', DEM = 'https://tiles.mapterhorn.com/{z}/{x}/{y}.webp';
-  const courbes = new mlcontour.DemSource({ url: DEM, encoding: 'terrarium', maxzoom: 13, minzoom: 6, sparse: true, worker: navigator.onLine, cacheSize: 60, timeoutMs: 20000 }); courbes.setupMaplibre(maplibregl);
+  const courbes = new mlcontour.DemSource({ url: window.Natif ? Natif.tuile(DEM) : DEM, encoding: 'terrarium', maxzoom: 13, minzoom: 6, sparse: true, worker: navigator.onLine, cacheSize: 60, timeoutMs: 20000 }); courbes.setupMaplibre(maplibregl);
   const sources = {
     ...Satellite.sources,
     monde: { type: 'vector', url: PLANETE, attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> © OpenMapTiles, © OpenStreetMap' },
