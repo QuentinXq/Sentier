@@ -31,7 +31,7 @@ const Route = {
   async entre(points, act = 'trail') {
     const q = { lonlats: points.map(p => p[0].toFixed(6) + ',' + p[1].toFixed(6)).join('|'), profile: 'hiking-mountain', alternativeidx: 0, format: 'geojson' };
     if (act === 'alpi') { q['profile:SAC_scale_limit'] = 6; q['profile:SAC_scale_preferred'] = 3; } else if (act === 'rando') q['profile:SAC_scale_limit'] = 4;
-    const r = await va(ADR.route + '?' + params(q), { ms: 25000 }), t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { throw new Error(t.slice(0, 120)); } return this.lit(j);
+    let r; for (let k = 0; ; k++) try { r = await va(ADR.route + '?' + params(q), { ms: 25000 }); break; } catch (e) { if (k > 1 || !/watchdog/.test(e.texte || '')) throw e; await new Promise(ok => setTimeout(ok, 1200 * (k + 1))); } const t = await r.text(); let j; try { j = JSON.parse(t); } catch (e) { throw new Error(t.slice(0, 120)); } return this.lit(j);
   }
 };
 
