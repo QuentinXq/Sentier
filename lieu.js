@@ -81,10 +81,10 @@ const Lieu = (() => {
   }
   async function depuis() { const l = App.lieu; if (!await libere()) return; finListe(); Trace.nouveau('rando'); await Trace.ajoute(l.p); Carte.map.easeTo({ center: l.p, zoom: Math.max(12.5, Carte.map.getZoom()), offset: haut(), duration: 500 }); dit('Départ : ' + l.nom + '. Touche la suite du parcours.', 7000); }
   // ajoute un point au tracé ; si une arrivée est déjà choisie, ce point est le départ et le tracé se fait d'un coup
-  async function place(p) { const b = but; but = null; if (b && !Trace.t.cp.length) { if (Calc.dist(p, b.p) < 30) { but = b; return dit('C’est déjà ton arrivée. Choisis un autre point de départ.'); } await Trace.ajoute(p); await Trace.ajoute(b.p); marque(null); const t = Trace.t; if (t && t.prof) Carte.cadre(t.prof.pts.map(q => q.p)); return; } return Trace.ajoute(p); }
+  async function place(p, nom) { const b = but; but = null; if (b && !Trace.t.cp.length) { if (Calc.dist(p, b.p) < 30) { but = b; return dit('C’est déjà ton arrivée. Choisis un autre point de départ.'); } await Trace.ajoute(p, nom); await Trace.ajoute(b.p, b.nom); marque(null); const t = Trace.t; if (t && t.prof) Carte.cadre(t.prof.pts.map(q => q.p)); return; } return Trace.ajoute(p, nom); }
   // en dessin : un appui sur un sommet ou un col s'accroche au point exact
   async function touche(e) {
-    if (Zones.mode) return; if (Cieux.mode && !App.lieu) return Cieux.touche(e); if (Trace.edition && Trace.t) { const s = sous(e, 12), p = s && s.d < 18 && /sommet|col/.test(s.genre) ? s.p : [+e.lngLat.lng.toFixed(6), +e.lngLat.lat.toFixed(6)]; return place(p); }
+    if (Zones.mode) return; if (Cieux.mode && !App.lieu) return Cieux.touche(e); if (Trace.edition && Trace.t) { const s = sous(e, 12), p = s && s.d < 18 && /sommet|col/.test(s.genre) ? s.p : [+e.lngLat.lng.toFixed(6), +e.lngLat.lat.toFixed(6)]; return place(p, s && s.d < 18 && /sommet|col/.test(s.genre) ? s.nom : undefined); }
     const l = sous(e); if (l) App.fiche(l); else if (App.lieu) App.actions.fermeFiche();
   }
   function marque(l) { if (l === vu) return; vu = l; Carte.pret.then(() => Carte.pose('lieu', vu ? [Carte.pt(vu.p)] : null)); }

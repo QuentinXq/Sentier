@@ -5,7 +5,7 @@ Assistant de trail, course à pied, randonnée et montagne. Page web installable
 Barre du bas : Cartes, Tracés, bouton de départ, Coach (entraînement et course), Activité.
 
 - **Carte** : carte unique pour l'Europe en quatre vues : plan, satellite, relief, nuit (`fond.js`, `satellite.js`), cartes nationales en option, relief 3D, refuges, pentes, sentiers balisés
-- **Tracés** : favoris, dessin le long des sentiers, GPX, profil, étapes en refuge avec une couleur par journée, météo, cartes hors ligne
+- **Tracés** : favoris, points réordonnables par glisser-déposer, dessin le long des sentiers, GPX, profil, étapes en refuge avec une couleur par journée, météo, cartes hors ligne
 - **Coach** : programme trail ajusté à la forme et aux arrêts, boucles autour de soi
 - **Forme** : temps appris sur les sorties, charge, chaussures, séances guidées à la voix
 - **Sécurité** : message de départ pour un proche, risque d'avalanche officiel
