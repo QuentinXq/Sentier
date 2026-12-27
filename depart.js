@@ -36,6 +36,6 @@ const Depart = (() => {
   }
   App.changements.dCoche = e => { coche[e.dataset.k] = e.checked; App.rend(true); };
   App.changements.dDepart = () => { App.changements.depart(); vigi = null; cleC = cle(Trace.t); lance(); };
-  Object.assign(App.actions, { controle: lance, dRelance: () => { vigi = null; Trace.wx = null; lance(); }, dAva: () => { Trace.page = ''; App.rend(); requestAnimationFrame(() => { const h = [...document.querySelectorAll('#panel h3')].find(x => /avalanche/i.test(x.textContent)); if (h) h.scrollIntoView({ block: 'start' }); }); }, dNeige: () => { Trace.page = ''; App.rend(); requestAnimationFrame(() => { const h = $('#neige'); if (h) h.scrollIntoView({ block: 'start' }); }); } });
+  Object.assign(App.actions, { controle: lance, dRelance: () => { vigi = null; Trace.wx = null; lance(); }, dAva: () => { Trace.page = ''; Trace.volet = 'cond'; App.rend(); requestAnimationFrame(() => { const h = [...document.querySelectorAll('#panel h3')].find(x => /avalanche/i.test(x.textContent)); if (h) h.scrollIntoView({ block: 'start' }); }); }, dNeige: () => { Trace.page = ''; Trace.volet = 'cond'; App.rend(); requestAnimationFrame(() => { const h = $('#neige'); if (h) h.scrollIntoView({ block: 'start' }); }); } });
   return { rendu, lance, points };
 })();
