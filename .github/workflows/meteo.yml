@@ -1,0 +1,28 @@
+# Prépare les cartes météo animées de l'appli iPhone.
+name: Cartes météo
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['meteo/**', '.github/workflows/meteo.yml']
+permissions: { contents: write }
+concurrency: { group: meteo }
+jobs:
+  cartes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults: { run: { working-directory: meteo } }
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -q "omfiles==1.2.0" fsspec requests numpy scipy opencv-python-headless
+      - name: Convertit les nouveaux calculs
+        run: |
+          gh release download meteo -p index.json -O ancien.json || true
+          python -u convertit.py sortie ancien.json
+      - name: Compare aux prévisions officielles
+        if: github.event_name != 'schedule'
+        run: |
+          [ -f sortie/index.json ] && python compare.py sortie || true
+      - name: Publie
+        run: ./publie.sh
