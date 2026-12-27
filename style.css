@@ -163,3 +163,11 @@ h4{margin:4px 0 -4px;font-size:14px;font-weight:600;color:var(--soft)}
 .gros3 b{font-size:clamp(17px,5.400vw,23px)}.gros3.long b{font-size:clamp(16px,4.600vw,20px)}.gros3>div{padding:10px 9px}.chif.long b{font-size:20px}
 @media(max-width:360px){.chif b{font-size:20px}}
 .coupe .cpro{position:relative;margin:8px 0 4px}.coupe .cpro>svg:last-child{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.coupe rect[id^=cg]{fill:light-dark(#ffffffc9,#16181dcc)}.coupe .cpro+label{margin-top:4px}.coupe input[type=range]{height:36px}.mq{flex-wrap:nowrap}.mq input{margin:0!important}.chif b small{color:var(--soft);font-size:14px;letter-spacing:0}
+
+/* contrôle avant départ, page d'étape */
+.ctlb{display:flex;align-items:center;justify-content:center;gap:8px}.ctlb svg{color:var(--t)}
+.bilanc{display:flex;align-items:center;gap:14px;border-radius:22px;padding:14px}.bilanc small{display:block;color:var(--ink);font-size:14px;margin-top:2px}.bilanc svg{flex:none}.bilanc b{font-size:18px;line-height:1.2}.bilanc>div{color:var(--ink)}
+.bilanc.ok{color:light-dark(#1f8a48,#5fd88b);background:color-mix(in srgb,#2fb457 14%,var(--solid))}.bilanc.or{color:light-dark(#c06a00,#ffb84d);background:color-mix(in srgb,#f5a301 15%,var(--solid))}.bilanc.no{color:light-dark(#c62a20,#ff8a80);background:color-mix(in srgb,#e5392b 14%,var(--solid))}
+.ctl{color:var(--ink);font-size:16px}.ctl b{font-size:16px}.ctr{width:28px;height:28px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;color:#fff}.ctr.ok{background:#2a9d50}.ctr.or{background:#c77700}.ctr.no{background:#d3281d}.ctr.at{background:#7c818b}
+.tete .jn{display:inline-grid;vertical-align:-3px;font-size:18px}.refj{background:var(--solid);border-radius:22px;padding:12px 14px;display:grid;gap:10px}.refj small{display:block;color:var(--soft);font-size:13px}.sauv{background:color-mix(in srgb,#f5a301 14%,var(--solid))}
+#plusm button{width:50px}

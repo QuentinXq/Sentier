@@ -56,5 +56,5 @@ const Croise = (() => {
     const a = deISO(jourV); a.setDate(a.getDate() - 3); const x = (await modeles([{ p, z }], jourISO(a), jourV))[0], k = x.heures.findIndex(h => h === jourV + 'T12:00'), fin = k < 0 ? x.heures.length - 1 : k, M = []; for (const nom in x.src) { const s = x.src[nom], som = (v, h) => v.slice(Math.max(0, fin - h), fin + 1).reduce((q, c) => q + (c || 0), 0), n72 = som(s.neige, 72), n24 = som(s.neige, 24), vent = Math.max(0, ...s.raf.slice(Math.max(0, fin - 48), fin + 1).map(v => v || 0)), tj = s.t.slice(Math.max(0, fin - 12), fin + 6).filter(v => v != null), tv = s.t.slice(Math.max(0, fin - 36), Math.max(1, fin - 18)).filter(v => v != null), pl = s.mm.slice(Math.max(0, fin - 24), fin + 1).reduce((q, c, i) => q + (s.t[Math.max(0, fin - 24) + i] > .5 ? c || 0 : 0), 0); M.push({ n72, n24, vent, doux: tj.length && tv.length ? Math.max(...tj) - Math.max(...tv) : 0, tx: tj.length ? Math.max(...tj) : -9, pl }); }
     const S = Calc.signes(M); return { l: S, n: M.length };
   }
-  return { modeles, point, heure, jour, accordH, vigiH, vigiSur, directs, signes, litBRA, norvege, MOD };
+  return { modeles, point, heure, jour, accordH, vigiH, vigiSur, directs, signes, litBRA, norvege, MOD, PHEN };
 })();

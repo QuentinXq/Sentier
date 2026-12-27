@@ -8,6 +8,8 @@ Barre du bas : Cartes, Tracés, bouton de départ, Coach (entraînement et cours
 - **Tracés** : grands itinéraires à copier et découper (`modeles.js`, OpenStreetMap par Waymarked Trails), favoris, points réordonnables par glisser-déposer, dessin le long des sentiers, GPX, profil, étapes en refuge avec une couleur par journée, météo, cartes hors ligne
 - **Coach** : programme trail ajusté à la forme et aux arrêts, boucles autour de soi
 - **Forme** : temps appris sur les sorties, charge, chaussures, séances guidées à la voix
+- **Étapes** : une page par journée (`etape.js`), neige au sol estimée, hors ligne étape par étape
+- **Contrôle avant départ** : `depart.js`. **Partage par lien et rappel de sauvegarde** : `partage.js`
 - **Sécurité** : message de départ pour un proche, risque d'avalanche officiel
 - **Préparation** : suis-je prêt, meilleur créneau météo, échappatoires, étapes sur plusieurs jours
 - **Cartes météo** : vent, rafales, température, neige, pluie, nuages, UV, radar et danger d'avalanche par massif (`cieux.js`), vent animé (`vent.js`)

@@ -58,5 +58,5 @@ const Modeles = (() => {
   }
   Object.assign(App.actions, { modListe: () => { jeton++; vue = 'liste'; M = null; etat = ''; efface(); App.va('traces'); }, modFerme: () => { ferme(); trouves = null; App.rend(); }, modOuvre: b => ouvre(+b.dataset.i), modCopie: copie, modTrouve: trouve });
   App.changements.modCherche = trouve; App.changements.modDe = e => { de = +e.value; if (a < de) a = de; App.rend(true); dessine(true); }; App.changements.modA = e => { a = +e.value; App.rend(true); dessine(true); };
-  return { rendu, assemble, lit, L, ferme: () => { if (vue) ferme(); }, get ouvert() { return !!vue; }, test: async () => { const j = await (await va(API + 'list/search?query=GR+20&limit=1')).json(); if (!j.results.length) throw new Error('vide'); } };
+  return { allege, rendu, assemble, lit, L, ferme: () => { if (vue) ferme(); }, get ouvert() { return !!vue; }, test: async () => { const j = await (await va(API + 'list/search?query=GR+20&limit=1')).json(); if (!j.results.length) throw new Error('vide'); } };
 })();
