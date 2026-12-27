@@ -199,3 +199,5 @@ h4{margin:4px 0 -4px;font-size:14px;font-weight:600;color:var(--soft)}
 .frise.longue{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px}.sec>#jours{padding-right:0;min-height:0}
 @media(max-width:350px){.tuiles.gros3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tuiles.gros3>div{padding:9px 7px}.tuiles.gros3 b{font-size:16px}}
 #panel>.bloc{background:light-dark(#fffffff5,#24272ef2);box-shadow:0 0 0 .5px light-dark(#0000000f,#ffffff1f),0 2px 10px #0000000d}
+.avc{height:10px;border-radius:9px;background:light-dark(#e6e8ec,#ffffff1f);overflow:hidden}.avc i{display:block;height:100%;border-radius:9px;background:#1f9d55}.raz{justify-self:start}.sec .bloc+.raz{margin-top:4px}
+.etj{display:flex;align-items:center;gap:10px;margin:0}.etj small{display:block;color:var(--soft);font-size:14px}.jourc i.good{font-style:normal;font-size:14px;font-weight:600;color:var(--ok)}
