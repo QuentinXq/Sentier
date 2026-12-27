@@ -20,7 +20,7 @@ const Regl = (() => {
   const o = { ...structuredClone(def), ...v, couches: { ...def.couches, ...v.couches }, course: { ...def.course, ...v.course } };
   // nouveaux rythmes de rando : l'ancien « moyen » suivait les panneaux, trop lent pour quelqu'un qui court
   if (!o.rythmes) { o.marche = { 1.2: 1, 1: .65, .8: .8, .6: .65 }[o.marche] || .65; o.rythmes = 2; }
-  o.sauve = () => { try { localStorage.setItem(K, JSON.stringify(o)); } catch (e) { dit('Impossible d’enregistrer : la mémoire du téléphone est pleine.'); } };
+  o.sauve = () => { try { localStorage.setItem(K, JSON.stringify(o)); if (window.Natif) Natif.change(); } catch (e) { dit('Impossible d’enregistrer : la mémoire du téléphone est pleine.'); } };
   o.base0 = () => ({ facile: o.facile, refKm: o.refKm, refDp: o.refDp, refMin: o.refMin, marche: o.marche });
   // ce que tes sorties ont appris à l'appli passe avant les réglages
   o.profil = () => { const p = o.base0(), a = Forme.appris(); return a ? { ...p, marche: a.marche || p.marche, appris: a.pret ? a : null } : p; };
@@ -30,7 +30,8 @@ const Regl = (() => {
 const DB = (() => {
   let p; const ouvre = () => p || (p = new Promise((ok, ko) => { const r = indexedDB.open('sentier', 1); r.onupgradeneeded = () => { r.result.createObjectStore('traces', { keyPath: 'id' }); r.result.createObjectStore('sorties', { keyPath: 'id' }); r.result.createObjectStore('divers', { keyPath: 'id' }); }; r.onsuccess = () => ok(r.result); r.onerror = () => { p = null; ko(r.error); }; }));
   const op = async (s, m, f) => { const d = await ouvre(); return new Promise((ok, ko) => { const t = d.transaction(s, m), q = f(t.objectStore(s)); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => ko(t.error); }); };
-  return { tout: s => op(s, 'readonly', o => o.getAll()), lit: (s, id) => op(s, 'readonly', o => o.get(id)), met: (s, v) => op(s, 'readwrite', o => o.put(v)), ote: (s, id) => op(s, 'readwrite', o => o.delete(id)) };
+  const vu = s => x => { if (window.Natif && s !== 'divers') Natif.change(); return x; };
+  return { tout: s => op(s, 'readonly', o => o.getAll()), lit: (s, id) => op(s, 'readonly', o => o.get(id)), met: (s, v) => op(s, 'readwrite', o => o.put(v)).then(vu(s)), ote: (s, id) => op(s, 'readwrite', o => o.delete(id)).then(vu(s)) };
 })();
 
 let ditT; function dit(t, dur = 4200) { const e = $('#dit'); e.textContent = t; e.hidden = false; clearTimeout(ditT); ditT = setTimeout(() => e.hidden = true, dur); }

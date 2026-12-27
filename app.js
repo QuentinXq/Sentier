@@ -98,7 +98,7 @@ Object.assign(App, (() => {
     glissePanneau();
     Carte.map.on('moveend', refugesVue); Carte.pret.then(() => { $('#load').hidden = true; refugesVue(); }); setTimeout(() => $('#load').hidden = true, 6000);
     const reseau = () => $('#hl').hidden = navigator.onLine; addEventListener('online', reseau); addEventListener('offline', reseau); reseau();
-    Carnet.charge().catch(() => {}).then(() => { rend(); Sortie.reprend(); }); Carte.veille(); Coach.recharge(); Zones.brancheDessin(); Zones.charge().then(() => Carte.applique()).catch(() => {}); Maj.demarre(); Carte.pret.then(() => Partage.adresse()); try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
+    Carnet.charge().catch(() => {}).then(() => { rend(); Sortie.reprend(); }); Carte.veille(); if (window.Natif && Regl.pret && Regl.capteur !== false) Carte.boussole.capteur(); Coach.recharge(); Zones.brancheDessin(); Zones.charge().then(() => Carte.applique()).catch(() => {}); Maj.demarre(); Carte.pret.then(() => Partage.adresse()); try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (e) {}
   }
   return { etoile, tetiere, menu, pic, partieC, rend, va, formulaire, saisie, demarre, ficheOuverte: l => fiche === l, fiche: (l, zoom) => { fiche = l; App.onglet = 'carte'; rend(); Lieu.charge(l); const bas = innerWidth < 820 ? -innerHeight * .2 : 0; if (zoom) Carte.map.flyTo({ center: l.p, zoom, offset: [0, bas], duration: 1200 }); else Carte.map.easeTo({ center: l.p, offset: [0, bas], duration: 500 }); } };
 })());
