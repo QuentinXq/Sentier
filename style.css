@@ -159,3 +159,7 @@ h4{margin:4px 0 -4px;font-size:14px;font-weight:600;color:var(--soft)}
 @media(max-width:819px){#dock #feuille.petit:has(.actd){--max:142px}}
 .sports{display:grid;grid-template-columns:repeat(4,1fr)}.sports button{display:grid;justify-items:center;gap:2px;border-radius:20px!important;font-size:13px;padding:8px 2px}.sports i{font-size:22px;line-height:1.1}h4+.deuxp{margin:0}
 @media(max-width:819px){#dock.bas #feuille:not(.petit,.grand):has(.actd){--max:41vh}}
+.chif{display:flex;justify-content:space-between;gap:8px;padding-right:4px}.chif>div{display:grid;gap:1px}.chif small{color:var(--t);font-size:13px;font-weight:600;white-space:nowrap}.chif b{font-size:25px;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gros3 b{font-size:clamp(17px,5.400vw,23px)}.gros3.long b{font-size:clamp(16px,4.600vw,20px)}.gros3>div{padding:10px 9px}.chif.long b{font-size:20px}
+@media(max-width:360px){.chif b{font-size:20px}}
+.coupe .cpro{position:relative;margin:8px 0 4px}.coupe .cpro>svg:last-child{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.coupe rect[id^=cg]{fill:light-dark(#ffffffc9,#16181dcc)}.coupe .cpro+label{margin-top:4px}.coupe input[type=range]{height:36px}.mq{flex-wrap:nowrap}.mq input{margin:0!important}.chif b small{color:var(--soft);font-size:14px;letter-spacing:0}

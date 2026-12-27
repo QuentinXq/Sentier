@@ -40,15 +40,15 @@ const Dem = (() => {
   // le niveau 13 n'existe pas partout : on retombe alors sur le niveau 12
   let Z = 13; const cache = new Map(), xy = p => { const n = 2 ** Z, s = Math.sin(p[1] * Math.PI / 180); return [(p[0] + 180) / 360 * n, (.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; };
   async function charge(x, y) { const r = await va(ADR.dem.replace('{z}', Z).replace('{x}', x).replace('{y}', y)), b = await createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(b, 0, 0); const d = g.getImageData(0, 0, b.width, b.height).data, o = new Float32Array(b.width * b.height); for (let i = 0; i < o.length; i++) o[i] = d[i * 4] * 256 + d[i * 4 + 1] + d[i * 4 + 2] / 256 - 32768; return { o, w: b.width }; }
-  const tuile = (x, y) => { const k = Z + '/' + x + '/' + y; if (!cache.has(k)) { if (cache.size > 60) cache.delete(cache.keys().next().value); const p = charge(x, y); p.catch(() => cache.delete(k)); cache.set(k, p); } return cache.get(k); };
+  const tuile = (x, y) => { const k = Z + '/' + x + '/' + y; if (!cache.has(k)) { if (cache.size > 40) cache.delete(cache.keys().next().value); const p = charge(x, y); p.catch(() => cache.delete(k)); cache.set(k, p); } return cache.get(k); };
   async function prepare(pts) { const s = new Set(pts.map(p => xy(p).map(Math.floor).join('/'))); const m = new Map(); await Promise.all([...s].map(async k => { const [x, y] = k.split('/').map(Number); m.set(k, await tuile(x, y)); })); return m; }
   function lire(m, p) { const [x, y] = xy(p), X = Math.floor(x), Y = Math.floor(y), t = m.get(X + '/' + Y); if (!t) return null; const w = t.w, a = Calc.borne((x - X) * w - .5, 0, w - 1.001), b = Calc.borne((y - Y) * w - .5, 0, w - 1.001), i = a | 0, j = b | 0, u = a - i, v = b - j, o = t.o; return (o[j * w + i] * (1 - u) + o[j * w + i + 1] * u) * (1 - v) + (o[(j + 1) * w + i] * (1 - u) + o[(j + 1) * w + i + 1] * u) * v; }
-  const avec = async (niveau, f) => { try { Z = 13; return await f(); } catch (e) { if (e.statut !== 404) throw e; try { Z = 12; return await f(); } finally { Z = 13; } } };
-  let file = Promise.resolve(); const suite = f => file = file.catch(() => {}).then(() => avec(0, f));
+  const avec = async (haut, f) => { try { Z = haut; return await f(); } catch (e) { if (e.statut !== 404) throw e; try { Z = haut - 1; return await f(); } finally { Z = 13; } } };
+  let file = Promise.resolve(); const suite = f => file = file.catch(() => {}).then(f); const lots = async (pts, f) => { const N = 350, haut = pts.length > 2000 ? 12 : 13, o = []; for (let i = 0; i < pts.length; i += N) { const l = pts.slice(i, i + N); o.push(...await avec(haut, async () => f(await prepare(l), l))); } return o; };
   return {
-    altitudes: pts => suite(async () => { const m = await prepare(pts), z = pts.map(p => lire(m, p)); if (z.some(v => v == null || v < -500 || v > 9000)) throw new Error('altitude'); return z; }),
+    altitudes: pts => suite(async () => { const z = await lots(pts, (m, l) => l.map(p => lire(m, p))); if (z.some(v => v == null || v < -500 || v > 9000)) throw new Error('altitude'); return z; }),
     // inclinaison du terrain (degrés) autour de chaque point, sur 20 m de part et d'autre
-    inclinaisons: pts => suite(async () => { const m = await prepare(pts); return pts.map(p => { const q = [0, 90, 180, 270].map(a => lire(m, Calc.vers(p, 20, a)) ?? lire(m, p)), dx = (q[1] - q[3]) / 40, dy = (q[0] - q[2]) / 40; return Math.atan(Math.hypot(dx, dy)) * 180 / Math.PI; }); })
+    inclinaisons: pts => suite(() => lots(pts, (m, l) => l.map(p => { const q = [0, 90, 180, 270].map(a => lire(m, Calc.vers(p, 20, a)) ?? lire(m, p)), dx = (q[1] - q[3]) / 40, dy = (q[0] - q[2]) / 40; return Math.atan(Math.hypot(dx, dy)) * 180 / Math.PI; })))
   };
 })();
 async function altitudes(pts, secours) {
