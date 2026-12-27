@@ -7,15 +7,19 @@ on:
   push:
     branches: [main]
     paths: ['meteo/**', '.github/workflows/meteo.yml']
-permissions: { contents: write }
-concurrency: { group: meteo }
+permissions: { contents: write, actions: write }
 jobs:
   cartes:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    concurrency: { group: meteo }
+    outputs: { debut: '${{ steps.debut.outputs.t }}' }
     defaults: { run: { working-directory: meteo } }
     env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
     steps:
+      - id: debut
+        working-directory: /
+        run: echo "t=$(date +%s)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v5
       - run: pip install -q "omfiles==1.2.0" fsspec requests numpy scipy opencv-python-headless
       - name: Convertit les nouveaux calculs
@@ -28,3 +32,21 @@ jobs:
           [ -f sortie/index.json ] && python compare.py sortie || true
       - name: Publie
         run: ./publie.sh
+
+  # L'horloge de GitHub oublie des heures : chaque mise à jour programme donc elle-même la suivante.
+  # L'attente vient du minuteur de l'environnement « attente » (Settings > Environments) et n'occupe aucune machine.
+  suite:
+    needs: cartes
+    if: always() && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: { name: attente, deployment: false }
+    concurrency: { group: meteo-suite, cancel-in-progress: true }
+    steps:
+      - name: Relance
+        env: { GH_TOKEN: '${{ github.token }}', DEBUT: '${{ needs.cartes.outputs.debut }}' }
+        run: |
+          e=$(( ($(date +%s) - ${DEBUT:-$(date +%s)}) / 60 )); echo "Attendu $e min"
+          # sans minuteur, on s'arrête là : pas de boucle sans pause
+          if [ $e -lt 20 ]; then echo "::warning::Le minuteur de l'environnement attente n'est pas réglé : pas de relance."; exit 0; fi
+          gh workflow run meteo.yml -R "$GITHUB_REPOSITORY" --ref main
