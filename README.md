@@ -1,5 +1,7 @@
 # Sentier
 
+> **La version web n'évolue plus depuis le 27 décembre 2026.** L'appli continue sur iPhone, dans un dépôt privé. Ce dépôt reste en service : il prépare les cartes météo de l'appli (dossier `meteo/`) et ouvre les liens de partage de tracés.
+
 Assistant de trail, course à pied, randonnée et montagne. Page web installable, sans compte ni serveur : les tracés, les sorties et les réglages restent sur le téléphone.
 
 Barre du bas : Cartes, Tracés, bouton de départ, Coach (entraînement et course), Activité.
