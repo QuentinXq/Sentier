@@ -1,4 +1,5 @@
 # Prépare les cartes météo animées de l'appli iPhone.
+# Réglage : Settings > Environments > attente > Wait timer = 45 minutes.
 name: Cartes météo
 on:
   schedule:
