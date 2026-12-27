@@ -2,9 +2,9 @@
 'use strict';
 const Modeles = (() => {
   const L = [
-    ['Pyrénées', [[7411272, 'GR 10', 'D’Hendaye à Banyuls, versant français'], [8386002, 'HRP', 'Haute Randonnée Pyrénéenne, au plus près de la crête'], [8865914, 'GR 11', 'La Senda Pirenaica, versant espagnol']]],
-    ['Corse', [[12484370, 'GR 20', 'De Calenzana à Conca'], [2831208, 'Mare a Mare Nord', 'D’une mer à l’autre par Corte']]],
-    ['Alpes', [[124456, 'Tour du Mont Blanc', 'France, Italie, Suisse'], [2909096, 'GR 54', 'Tour de l’Oisans et des Écrins'], [9711201, 'GR 58', 'Tour du Queyras'], [11999802, 'GR 738', 'Haute Traversée de Belledonne'], [2704286, 'Grande Traversée des Alpes', 'Du Léman à la Méditerranée'], [3020521, 'Walker’s Haute Route', 'De Chamonix à Zermatt'], [10353523, 'Tour du Mont Rose', 'Suisse et Italie'], [177743, 'Alta Via 1', 'La grande traversée des Dolomites']]],
+    ['Pyrénées', [[7411272, 'GR 10', 'D’Hendaye à Banyuls, versant français', ['Hendaye', 'Banyuls-sur-Mer'], true], [8386002, 'HRP', 'Haute Randonnée Pyrénéenne, au plus près de la crête'], [8865914, 'GR 11', 'La Senda Pirenaica, versant espagnol', null, true]]],
+    ['Corse', [[12484370, 'GR 20', 'De Calenzana à Conca', ['Calenzana', 'Conca']], [2831208, 'Mare a Mare Nord', 'D’une mer à l’autre par Corte']]],
+    ['Alpes', [[124456, 'Tour du Mont Blanc', 'France, Italie, Suisse'], [2909096, 'GR 54', 'Tour de l’Oisans et des Écrins'], [9711201, 'GR 58', 'Tour du Queyras'], [11999802, 'GR 738', 'Haute Traversée de Belledonne'], [2704286, 'Grande Traversée des Alpes', 'Du Léman à la Méditerranée'], [3020521, 'Walker’s Haute Route', 'De Chamonix à Zermatt'], [10353523, 'Tour du Mont Rose', 'Suisse et Italie'], [177743, 'Alta Via 1', 'La grande traversée des Dolomites', ['Lago di Braies', 'Belluno']]]],
     ['Massif central', [[223039, 'GR 70', 'Chemin de Stevenson']]]
   ];
   const API = 'https://hiking.waymarkedtrails.org/api/v1/', R = 20037508.342789244; let vue = '', M = null, de = 0, a = 0, etat = '', trouves = null, cherche = '', jeton = 0;
@@ -14,7 +14,7 @@ const Modeles = (() => {
   // allège la ligne à 4 m près (Douglas-Peucker), sans toucher aux changements de difficulté
   function allege(o, tol = 4) { const c = o.c, n = c.length, k = new Uint8Array(n), kx = Math.cos(c[0][1] * Math.PI / 180) * 111320; k[0] = k[n - 1] = 1; for (let i = 1; i < n; i++) if (o.t[i] !== o.t[i - 1]) k[i] = k[i - 1] = 1; const P = [[0, n - 1]]; while (P.length) { const [i, j] = P.pop(); if (j - i < 2) continue; const ax = c[i][0] * kx, ay = c[i][1] * 111320, dx = c[j][0] * kx - ax, dy = c[j][1] * 111320 - ay, l2 = dx * dx + dy * dy; let m = -1, w = 0; for (let q = i + 1; q < j; q++) { const x = c[q][0] * kx - ax, y = c[q][1] * 111320 - ay, u = l2 ? Math.max(0, Math.min(1, (x * dx + y * dy) / l2)) : 0, d = Math.hypot(x - u * dx, y - u * dy); if (d > m) { m = d; w = q; } } if (m > tol) { k[w] = 1; P.push([i, w], [w, j]); } } const g = x => x.filter((_, i) => k[i]); return { c: g(c), t: g(o.t), ch: g(o.ch) }; }
   // → { nom, etapes: [{ nom, a, b, c, t, ch, L }], trous } ; les trous de la base sont comptés, jamais cachés
-  function assemble(j) {
+  function assemble(j, [,,, bouts, envers] = []) {
     const sr = j.subroutes || {}, blocs = []; const descend = (n, nom) => { const enf = (n.main || []).filter(x => x.route_type === 'route' && x.id); if (enf.length > 1) for (const x of n.main) x.route_type === 'route' && x.id ? descend(x, sr[x.id]) : blocs.push([null, chemins(x)]); else blocs.push([nom, chemins(n)]); }; descend(j.route, null);
     // un trou de plus de 300 m devient un tronçon à part, tracé en pointillé
     let fin = null, trous = 0, grand = 0; const et = [], neuf = () => ({ c: [], t: [], ch: [] }), d = Calc.dist;
@@ -27,11 +27,13 @@ const Modeles = (() => {
         const saute = o.c.length && d(o.c.at(-1), c[0]) < 1; c.forEach((p, q) => { if (saute && !q) return; o.c.push(p); o.t.push(x.t); o.ch.push(x.ch); }); fin = c.at(-1);
       }); range(); const P = et.slice(deb).filter(e => !e.libre); if (P.length) { P[0].a = it[0] || ''; P.at(-1).b = it.at(-1) || ''; }
     }
+    // remis dans le sens habituel du parcours quand la base l'a dans l'autre
+    if (envers) { et.reverse(); et.forEach(e => { e.c.reverse(); e.t.reverse(); e.ch.reverse(); [e.a, e.b] = [e.b, e.a]; }); } if (bouts && et.length) { et[0].a = et[0].a || bouts[0]; et.at(-1).b = et.at(-1).b || bouts[1]; }
     // les étapes trop longues sont recoupées tous les 12 km environ, pour pouvoir n'en prendre qu'une partie
     const E = []; let cum = 0; for (const e of et) { const T = Calc.longueur(e.c), n = e.libre || T < 35000 ? 1 : Math.round(T / 12000), pas = T / n; if (n === 1) { E.push(e); cum += T; continue; } let v = 0, k = 0, deb = 0; for (let i = 1; i < e.c.length; i++) { v += d(e.c[i - 1], e.c[i]); const der = i === e.c.length - 1; if (der || k < n - 1 && v >= pas * (k + 1) - 1) { const s = x => x.slice(deb, i + 1); E.push({ nom: e.nom, a: k ? 'Km ' + Math.round((cum + E.vk) / 1000) : e.a, b: der ? e.b : 'Km ' + Math.round((cum + v) / 1000), c: s(e.c), t: s(e.t), ch: s(e.ch) }); E.vk = v; deb = i; k++; } } cum += T; }
     delete E.vk; E.forEach(e => e.L = Math.round(Calc.longueur(e.c))); return { id: j.id, nom: j.ref && (j.name || '').includes(j.ref) ? j.name : [j.ref, j.name].filter(Boolean).join(' · '), etapes: E, vraies: et.filter(e => e.a || e.b).length > et.length / 2 && et.length > 1, trous: Math.round(trous), grand: Math.round(grand) };
   }
-  async function lit(id) { const k = 'modele-' + id; try { const g = await DB.lit('divers', k); if (g && Date.now() - g.vu < 60 * 864e5) return g.m; } catch (e) {} let m; try { m = assemble(await (await va(API + 'details/relation/' + id, { ms: 45000 })).json()); } catch (e) { const g = await DB.lit('divers', k).catch(() => null); if (g) return g.m; throw e; } if (!m.etapes.length) throw new Error('vide'); DB.met('divers', { id: k, vu: Date.now(), m }).catch(() => {}); return m; }
+  async function lit(id) { const k = 'modele2-' + id; try { const g = await DB.lit('divers', k); if (g && Date.now() - g.vu < 60 * 864e5) return g.m; } catch (e) {} let m; try { m = assemble(await (await va(API + 'details/relation/' + id, { ms: 45000 })).json(), connu(id) || undefined); } catch (e) { const g = await DB.lit('divers', k).catch(() => null); if (g) return g.m; throw e; } if (!m.etapes.length) throw new Error('vide'); DB.met('divers', { id: k, vu: Date.now(), m }).catch(() => {}); return m; }
   const connu = id => { for (const [r, l] of L) for (const x of l) if (x[0] === id) return x; return null; };
   function efface() { Carte.pose('candidats'); Coach.dessineB(); }
   function dessine(cadre) { if (!M) return; const c = (i, j) => M.etapes.slice(i, j).map(e => Carte.li(e.c)); Carte.pret.then(() => { if (!M) return; Carte.pose('candidats', [...c(0, de), ...c(a + 1)].map(f => (f.properties = { ...f.properties, c: '#8a8f98', o: .55 }, f)).concat(M.etapes.slice(de, a + 1).map((e, i) => Carte.li(e.c, { c: Trace.cj((i + de) % 2 ? 1 : 0), o: 1 })))); if (cadre) Carte.aPlat(M.etapes.slice(de, a + 1).flatMap(e => e.c.filter((_, i) => i % 12 === 0))); }); }
