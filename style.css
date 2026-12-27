@@ -172,3 +172,30 @@ h4{margin:4px 0 -4px;font-size:14px;font-weight:600;color:var(--soft)}
 .tete .jn{display:inline-grid;vertical-align:-3px;font-size:18px}.refj{background:var(--solid);border-radius:22px;padding:12px 14px;display:grid;gap:10px}.refj small{display:block;color:var(--soft);font-size:13px}.sauv{background:color-mix(in srgb,#f5a301 14%,var(--solid))}
 #plusm button{width:50px}
 .profil .fond{opacity:.9}.profil .som{font-weight:700;fill:var(--ink);paint-order:stroke;stroke:light-dark(#ffffffd9,#16181dd9);stroke-width:3px}#plu,#bplu{min-height:2.900em}.tete .jn{vertical-align:2px}
+
+/* panneaux : une carte par sujet, croix fixe */
+#panel{gap:14px}
+.sec,#panel>details{background:light-dark(#fffffff5,#24272ef2);border-radius:24px;padding:16px;display:grid;gap:12px;min-width:0;box-shadow:0 0 0 .5px light-dark(#0000000f,#ffffff1f),0 2px 10px #0000000d}
+#panel>details{padding:4px 16px;display:block}#panel>details[open]{padding-bottom:14px}
+.sec>h3,.sec>h4{margin:0;display:flex;align-items:center;gap:10px}.sec>h3 .pt{width:30px;height:30px;border-radius:10px}.sec>h4{color:var(--ink);font-size:16px}
+.sec .bloc{background:none;box-shadow:none;border-radius:0;margin:0 -16px;overflow:visible}.sec .bloc>.ligne:first-child,.sec .bloc>.ptl:first-child{border-top:1px solid var(--line)}.sec .bloc:last-child{margin-bottom:-10px}
+.sec .bloc .ligne{padding-left:16px;padding-right:16px}.sec #ptsl .ptl{background:light-dark(#fff,#24272e)}
+.sec :is(.opt,.defile,.fonds,.pile,.row,.trio,.menuc,.grcx) button:not(.go,.rouge,[aria-pressed=true],.rondb,.nu),.sec>button:not(.go),.sec details button:not(.go,[aria-pressed=true]),.sec .bt:not(.go){background:light-dark(#eef0f3,#ffffff17);box-shadow:none}
+.sec>button{border-radius:99px}.sec .tuiles>div,.sec .refj,.sec .note,.sec .pret{background:light-dark(#f1f3f6,#ffffff12);box-shadow:none}.sec .refj .row .bt,.sec .refj .row button{background:light-dark(#fff,#ffffff1f)!important}
+.sec input:not([type=checkbox],[type=range]),.sec select{background:light-dark(#f1f3f6,#ffffff14);border-color:transparent}.sec .nuitc select{background:#ffffff1f}.sec dl{gap:8px 14px}
+#feuille>#x{position:absolute;right:12px;top:8px;z-index:4;margin:0}#feuille.avecx .tete{padding-right:0}
+@media(max-width:819px){#feuille.avecx #poi{height:50px}#feuille.avecx #poi::before{top:10px}#dock #feuille.avecx.petit{--max:150px}#dock #feuille.avecx.petit:has(.depart){--max:180px}#dock #feuille.avecx.petit:has(.cxr){--max:176px}body.page #feuille>#x{top:calc(env(safe-area-inset-top,0px) + 14px);right:18px}body.page #feuille.avecx .tete{padding-right:52px}}
+@media(min-width:820px){#feuille.avecx .tete{padding-right:48px}#feuille>#x{top:16px;right:16px}}
+/* le graphe et ses réglages */
+.graf{display:grid;gap:10px}.graf #plu,.graf #bplu{min-height:2.700em;line-height:1.35}.graf .leg{justify-content:center}
+.seg{display:flex;gap:2px;padding:3px;border-radius:13px;background:light-dark(#e6e8ec,#ffffff1a)}.seg button{flex:1 1 auto;min-width:0;min-height:36px;padding:4px 6px;font-size:14px;border-radius:10px;background:none!important;box-shadow:none!important;color:var(--ink)}.seg button[aria-pressed=true]{background:light-dark(#fff,#666b76)!important;box-shadow:0 1px 4px #00000026!important}
+/* journée : toute la carte s'ouvre */
+.jourc{cursor:pointer;transition:transform .15s}.jourc:active{transform:scale(.985)}.chev{flex:none;color:var(--soft)}.sec>.jourc{margin:0 -4px}.sec>.nuitc{margin:0 8px}
+/* dates vides sur iPhone */
+@supports(-webkit-touch-callout:none){input[type=date][value=""]::before,input[type=time][value=""]::before{content:"Choisir";color:var(--soft);margin-right:auto}}input[type=date],input[type=time]{display:flex;align-items:center;text-align:left}
+.serre :is(.nuitm,.repere:not(.jourm)){display:none}.serre2 .jourm{display:none}
+.graf .leg{gap:4px 12px}.graf .leg i{display:inline-block;margin-right:5px;vertical-align:-1px}.graf .leg.serree{flex-wrap:nowrap;justify-content:space-between;gap:3px;white-space:nowrap}.graf .leg.serree i{width:11px;margin-right:3px}
+@media(max-width:350px){.graf .leg.serree{font-size:12px;letter-spacing:-.02em}.seg button{font-size:13px;padding:4px 3px}.menuc button{font-size:14px}}
+.frise.longue{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px}.sec>#jours{padding-right:0;min-height:0}
+@media(max-width:350px){.tuiles.gros3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tuiles.gros3>div{padding:9px 7px}.tuiles.gros3 b{font-size:16px}}
+#panel>.bloc{background:light-dark(#fffffff5,#24272ef2);box-shadow:0 0 0 .5px light-dark(#0000000f,#ffffff1f),0 2px 10px #0000000d}

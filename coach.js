@@ -24,7 +24,7 @@ const Coach = (() => {
       <h3>Ta forme aujourd’hui</h3><div class="grille"><span>Type</span><div class="opt trois"><button data-a="long" data-v="" aria-pressed="${!long}">Semaine</button><button data-a="long" data-v="1" aria-pressed="${long}">Longue</button></div><span>Sommeil</span>${choix('sommeil', [[1, 'Mauvais'], [2, 'Correct'], [3, 'Bon']])}<span>Jambes</span>${choix('jambes', [[1, 'Lourdes'], [2, 'Normales'], [3, 'Fraîches']])}<span>Douleur</span>${choix('douleur', [[0, 'Non'], [1, 'Légère'], [2, 'Gênante'], [3, 'Je boite']])}<span>Malade</span><div class="opt trois"><button data-a="forme" data-n="malade" data-v="0" aria-pressed="${!forme.malade}">Non</button><button data-a="forme" data-n="malade" data-v="1" aria-pressed="${!!forme.malade}">Oui</button></div></div>
       ${Forme.chargeH()}
       ${jour ? `<div class="note"><b>${RENFO[jour][0]}, 15 à 20 min</b><ul>${RENFO[jour][1].map(x => `<li>${x}</li>`).join('')}</ul></div>` : d === 2 ? '<div class="note"><b>Mardi : escalade</b><p>Si tu cours aussi, garde ça court et facile.</p></div>' : ''}
-      ${voir === 'prog' ? programme(r) : '<button data-a="voirProg">Voir tout le programme</button>'}
+      ${voir === 'prog' ? programme(r) : '<hr><button data-a="voirProg">Voir tout le programme</button>'}
       <p class="soft">Repères d’entraînement généraux, pas un avis médical. Douleur à la poitrine, malaise ou essoufflement anormal : arrête-toi et appelle le 15 ou le 112.</p>` };
   }
 
