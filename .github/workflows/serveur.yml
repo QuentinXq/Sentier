@@ -1,0 +1,38 @@
+# Installe le serveur sur une machine neuve et vérifie ses réponses.
+name: Essai du serveur
+on:
+  workflow_dispatch:
+  push: { branches: [main], paths: ['serveur/**', '.github/workflows/serveur.yml'] }
+permissions: { contents: read }
+jobs:
+  essai:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - name: Installe
+        run: sudo ./serveur/installe.sh localhost
+      - name: Mesure
+        run: |
+          systemctl show neve-meteo -p MemoryPeak -p CPUUsageNSec -p ExecMainStartTimestamp -p ExecMainExitTimestamp
+          journalctl -u neve-meteo --no-pager -o cat | tail -20; du -sm /srv/neve/cartes; systemctl list-timers neve-meteo.timer --no-pager; sudo ufw status
+      - name: Vérifie les réponses
+        run: |
+          set -x; c() { curl -sk --max-time 60 "$@"; }
+          c https://localhost/v1/etat; echo
+          c https://localhost/v1/cartes/index.json -o i.json; f=$(python3 -c "import json;print(json.load(open('i.json'))['modeles']['ncep_gfs013']['couches']['temp']['f'])")
+          [ "$(c -r 0-99 -o m -w '%{http_code} %{size_download}' https://localhost/v1/cartes/$f)" = "206 100" ]
+          for u in /v1/cartes/.neuf/x.bin /v1/cartes/%2e%2e/%2e%2e/etc/passwd /v1/cartes/ '/v1/point?lat=0&lon=0' '/v1/point?lat=abc&lon=1' '/v1/point?lat=nan&lon=1' /v1/rien; do c -o /dev/null -w "$u %{http_code}\n" --path-as-is "https://localhost$u"; done
+          time c 'https://localhost/v1/point?lat=45.92&lon=6.87' -o p.json; time c 'https://localhost/v1/point?lat=45.92&lon=6.87&heures=240' -o p2.json
+          python3 - <<'P'
+          import json, urllib.request
+          p = json.load(open('p.json')); print({k: sorted(v['valeurs']) for k, v in p['modeles'].items()})
+          g = p['modeles']['ncep_gfs013']; T = g['valeurs']['temp']; W = g['valeurs']['vent']; D = g['valeurs']['direction']
+          u = f"https://api.open-meteo.com/v1/forecast?latitude={g['lat']}&longitude={g['lon']}&elevation=nan&hourly=temperature_2m,wind_speed_10m,wind_direction_10m&models=ncep_gfs013&timeformat=unixtime&wind_speed_unit=ms&cell_selection=nearest&past_days=1"
+          h = json.load(urllib.request.urlopen(u, timeout=40))['hourly']; i = {t: k for k, t in enumerate(h['time'])}
+          for t, a, w, d in list(zip(T['t'], T['v'], W['v'], D['v']))[::8]: print(t, a, h['temperature_2m'][i[t]], '|', w, h['wind_speed_10m'][i[t]], '|', d, h['wind_direction_10m'][i[t]])
+          e = max(abs(a - h['temperature_2m'][i[t]]) for t, a in zip(T['t'], T['v'])); print('écart max', e); assert e < .6
+          P
+          systemctl show neve-api -p MemoryPeak
+      - name: Relance l'installation, comme une mise à jour
+        run: sudo ./serveur/installe.sh localhost | tail -4 && curl -sk https://localhost/v1/etat | head -c 200
