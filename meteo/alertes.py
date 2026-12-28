@@ -20,12 +20,12 @@ def cle():
         q = c.split('.')[1]; q = json.loads(base64.b64decode(q + '=' * (-len(q) % 4), altchars=b'-_')) if c.count('.') == 2 else None
     except Exception: q = None
     if isinstance(q, dict):
-        fin = q.get('exp'); print('Forme : API Key ou jeton,', 'périmé' if fin and fin < time.time() else 'en cours de validité' if fin else 'sans date de fin', '; abonnements :', ', '.join(sorted(str(a.get('name')) for a in q.get('subscribedAPIs') or [])) or 'aucun indiqué')
+        fin = q.get('exp'); print('::notice::Forme : API Key ou jeton,', 'périmé' if fin and fin < time.time() else 'en cours de validité' if fin else 'sans date de fin', '; abonnements :', ', '.join(sorted(str(a.get('name')) for a in q.get('subscribedAPIs') or [])) or 'aucun indiqué')
         return {'apikey': c} if 'subscribedAPIs' in q else {'Authorization': 'Bearer ' + c}
     try: r = requests.post('https://portail-api.meteofrance.fr/token', data={'grant_type': 'client_credentials'}, headers={'Authorization': 'Basic ' + c}, timeout=30); j = r.json().get('access_token') if r.status_code == 200 else None
     except Exception: r = j = None
-    if j: print('Forme : identifiant de l’application, jeton obtenu'); return {'Authorization': 'Bearer ' + j}
-    print('Forme : non reconnue, ni API Key ni identifiant d’application (réponse', r.status_code if r is not None else 'aucune', ')'); return {'apikey': c}
+    if j: print('::notice::Forme : identifiant de l’application, jeton obtenu'); return {'Authorization': 'Bearer ' + j}
+    print('::notice::Forme : non reconnue, ni API Key ni identifiant d’application (réponse', r.status_code if r is not None else 'aucune', ')'); return {'apikey': c}
 
 
 def lit(chemin, **q):
@@ -88,7 +88,7 @@ def main(sortie):
         try:
             x = {'v': 1, 'lu': d.datetime.now(d.timezone.utc).isoformat(timespec='seconds'), **f()}
             json.dump(x, open(f'{sortie}/{nom}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-            print(nom, 'lu,', f"émis {x['emis']}, {len(x['d'])} départements en vigilance" if nom == 'vigilance' else f"{len(x['m'])} massifs, jours {sorted({m['jour'] for m in x['m'].values()})}, ratés {x['rate']}")
+            print('::notice::' + nom, 'lu,', f"émis {x['emis']}, {len(x['d'])} départements en vigilance" if nom == 'vigilance' else f"{len(x['m'])} massifs, jours {sorted({m['jour'] for m in x['m'].values()})}, ratés {x['rate']}")
         except Refus as e: ko = 1; print(f'::warning::{nom} : {e}, clé refusée ou abonnement manquant à cette API.')
         except Exception as e: ko = 1; print(f'::warning::{nom} : {type(e).__name__} {str(e)[:120]}')
     return ko
