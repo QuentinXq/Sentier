@@ -25,6 +25,7 @@ def cle():
     try: r = requests.post('https://portail-api.meteofrance.fr/token', data={'grant_type': 'client_credentials'}, headers={'Authorization': 'Basic ' + c}, timeout=30); j = r.json().get('access_token') if r.status_code == 200 else None
     except Exception: r = j = None
     if j: print('::notice::Forme : identifiant de l’application, jeton obtenu'); return {'Authorization': 'Bearer ' + j}
+    n = len(c); print('::notice::Aspect :', 'commence comme une API Key' if c.startswith('eyJ') else 'ne commence pas par eyJ', f'; {c.count(".")} point(s) sur 2 ;', 'courte (moins de 100 signes)' if n < 100 else 'moyenne (100 à 600 signes)' if n < 600 else 'longue (plus de 600 signes)')
     print('::notice::Forme : non reconnue, ni API Key ni identifiant d’application (réponse', r.status_code if r is not None else 'aucune', ')'); return {'apikey': c}
 
 
