@@ -37,5 +37,8 @@ jobs:
           e = max(abs(a - h['temperature_2m'][i[t]]) for t, a in zip(T['t'], T['v'])); print('écart max', e); assert e < .6
           P
           systemctl show neve-api -p MemoryPeak
+      - name: Journal en cas d'échec
+        if: failure()
+        run: systemctl status caddy neve-api --no-pager; sudo journalctl -u caddy -n 60 --no-pager -o cat; ss -ltnp
       - name: Relance l'installation, comme une mise à jour
         run: sudo ./serveur/installe.sh localhost | tail -4 && curl -sk https://localhost/v1/etat | head -c 200
