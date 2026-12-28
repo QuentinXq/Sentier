@@ -23,6 +23,13 @@ jobs:
         run: echo "t=$(date +%s)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v5
       - run: pip install -q "omfiles==1.2.0" fsspec requests numpy scipy opencv-python-headless
+      # d'abord les alertes : courtes et urgentes. Un échec ici n'arrête pas les cartes.
+      - name: Alertes Météo-France
+        continue-on-error: true
+        env: { METEOFRANCE_CLE: '${{ secrets.METEOFRANCE_CLE }}' }
+        run: |
+          python -u alertes.py alertes || echo "alertes incomplètes"
+          for f in alertes/*.json; do [ -f "$f" ] && gh release upload meteo "$f" --clobber; done
       - name: Convertit les nouveaux calculs
         run: |
           gh release download meteo -p index.json -O ancien.json || true

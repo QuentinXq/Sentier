@@ -1,0 +1,81 @@
+"""Vigilance et bulletins d'avalanche, lus chez Météo-France avec la clé du dépôt (secret METEOFRANCE_CLE).
+
+Usage : alertes.py <dossier>. Écrit vigilance.json et avalanche.json, seulement si la réponse est complète :
+en cas de panne l'ancien fichier reste en ligne, et l'appli voit à son heure de lecture (« lu ») qu'il a vieilli.
+"""
+import datetime as d, json, os, re, sys, time, xml.etree.ElementTree as E
+import requests
+API = 'https://public-api.meteofrance.fr/public/'
+PM = {1: 'neige fraîche', 2: 'neige soufflée', 3: 'couche fragile persistante', 4: 'neige humide', 5: 'avalanches de fond'}
+
+
+class Refus(Exception): pass
+
+
+def lit(chemin, **q):
+    for essai in range(3):
+        try: r = requests.get(API + chemin, params=q, headers={'apikey': os.environ['METEOFRANCE_CLE'].strip(), 'accept': '*/*'}, timeout=30)
+        except requests.RequestException as e: r = None; mot = type(e).__name__  # jamais le détail : le journal est public
+        if r is not None:
+            if r.status_code == 200: return r
+            mot = f'réponse {r.status_code}'
+            if r.status_code in (401, 403): raise Refus(mot)
+            if r.status_code == 404: return None
+        time.sleep(5 * (essai + 1))
+    raise RuntimeError(mot)
+
+
+def vigilance(j):
+    """{ emis, d: { département: [[phénomène, couleur, début, fin]] } } ; les verts sont comptés, pas listés."""
+    p = j['product']; o, vus = {}, set()
+    for x in p['periods']:
+        for m in x['timelaps']['domain_ids']:
+            n = str(m['domain_id']); n, cote = (n[:2], True) if re.fullmatch(r'(\d\d|2[AB])10', n) else (n, False)
+            if not re.fullmatch(r'\d\d|2[AB]', n): continue
+            if not cote: vus.add((x['echeance'], n))
+            for f in m.get('phenomenon_items', []):
+                t = f.get('timelaps_items') or [{'begin_time': x['begin_validity_time'], 'end_time': x['end_validity_time'], 'color_id': f['phenomenon_max_color_id']}]
+                for y in t:
+                    if int(y['color_id']) >= 2: o.setdefault(n, []).append([int(f['phenomenon_id']), int(y['color_id']), y['begin_time'], y['end_time']])
+    if len({n for e, n in vus if e == 'J'}) < 96: raise ValueError(f'{len(vus)} départements lus seulement')
+    return {'emis': p['update_time'], 'n': 96, 'd': o}
+
+
+def bra(xml):
+    r = E.fromstring(xml); k = r.find('.//RISQUE')
+    if r.tag != 'BULLETINS_NEIGE_AVALANCHE' or k is None: return None
+    def g(a):
+        v = re.match(r'[1-5]$', (k.get(a) or '').strip()); return int(v.group()) if v else 0
+    bas, haut = max(g('RISQUE1'), g('EVOLURISQUE1')), max(g('RISQUE2'), g('EVOLURISQUE2')); n = max(g('RISQUEMAXI'), bas, haut)
+    if not n: return None
+    s = r.find('.//SitAvalTyp'); alt = re.match(r'\d+', k.get('ALTITUDE') or '')
+    pb = [PM.get(int(s.get(a))) for a in ('SAT1', 'SAT2') if (s.get(a) or '').isdigit()] if s is not None else []
+    return {'n': n, 'bas': bas if haut else 0, 'haut': haut, 'alt': int(alt.group()) if alt else None, 'jour': (r.get('DATEVALIDITE') or r.get('DATEECHEANCE') or '')[:10], 'pb': [{'t': t, 'e': []} for t in pb if t]}
+
+
+def avalanche():
+    o, rate = {}, []
+    for i in [*range(1, 24), *range(40, 42), *range(64, 75)]:
+        try: r = lit('DPBRA/v1/massif/BRA', **{'id-massif': i, 'format': 'xml'})
+        except Refus: raise
+        except RuntimeError: rate.append(i); continue
+        x = bra(r.content) if r is not None else None
+        if x: o[f'FR-{i:02}'] = x
+        time.sleep(1.1)
+    return {'rate': [f'FR-{i:02}' for i in rate], 'm': o}
+
+
+def main(sortie):
+    if not os.environ.get('METEOFRANCE_CLE', '').strip(): print('::warning::Secret METEOFRANCE_CLE absent : pas d’alertes Météo-France.'); return 1
+    os.makedirs(sortie, exist_ok=True); ko = 0
+    for nom, f in (('vigilance', lambda: vigilance(lit('DPVigilance/v1/cartevigilance/encours').json())), ('avalanche', avalanche)):
+        try:
+            x = {'v': 1, 'lu': d.datetime.now(d.timezone.utc).isoformat(timespec='seconds'), **f()}
+            json.dump(x, open(f'{sortie}/{nom}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+            print(nom, 'lu,', f"émis {x['emis']}, {len(x['d'])} départements en vigilance" if nom == 'vigilance' else f"{len(x['m'])} massifs, jours {sorted({m['jour'] for m in x['m'].values()})}, ratés {x['rate']}")
+        except Refus as e: ko = 1; print(f'::warning::{nom} : {e}, clé refusée ou abonnement manquant à cette API.')
+        except Exception as e: ko = 1; print(f'::warning::{nom} : {type(e).__name__} {str(e)[:120]}')
+    return ko
+
+
+if __name__ == '__main__': sys.exit(main(sys.argv[1]))
