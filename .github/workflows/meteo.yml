@@ -30,6 +30,10 @@ jobs:
         run: |
           python -u alertes.py alertes || echo "alertes incomplètes"
           for f in alertes/*.json; do if [ -f "$f" ]; then gh release upload meteo "$f" --clobber; fi; done
+      - name: Sonde
+        continue-on-error: true
+        env: { METEOFRANCE_CLE: '${{ secrets.METEOFRANCE_CLE }}' }
+        run: pip install -q h5py && python -u sonde.py
       - name: Convertit les nouveaux calculs
         run: |
           gh release download meteo -p index.json -O ancien.json || true
