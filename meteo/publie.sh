@@ -6,7 +6,7 @@ gh release upload meteo sortie/*.bin --clobber; gh release upload meteo sortie/i
 # on garde les fichiers de l'index et ceux de moins de 14 h, pour une appli restée ouverte
 gh release view meteo --json assets --jq '.assets[]|[.name,.createdAt]|@tsv' | python3 -c "
 import json,sys,datetime as d
-g={c['f'] for m in json.load(open('sortie/index.json'))['modeles'].values() for c in m['couches'].values()}|{'index.json','vigilance.json','avalanche.json'}
+g={c['f'] for m in json.load(open('sortie/index.json'))['modeles'].values() for c in m['couches'].values()}|{'index.json','vigilance.json','avalanche.json','observations.json','radar.json'}
 l=d.datetime.now(d.timezone.utc)-d.timedelta(hours=14)
 for x in sys.stdin:
     n,t=x.split()
