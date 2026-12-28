@@ -29,7 +29,7 @@ jobs:
         env: { METEOFRANCE_CLE: '${{ secrets.METEOFRANCE_CLE }}' }
         run: |
           python -u alertes.py alertes || echo "alertes incomplètes"
-          for f in alertes/*.json; do [ -f "$f" ] && gh release upload meteo "$f" --clobber; done
+          for f in alertes/*.json; do if [ -f "$f" ]; then gh release upload meteo "$f" --clobber; fi; done
       - name: Convertit les nouveaux calculs
         run: |
           gh release download meteo -p index.json -O ancien.json || true

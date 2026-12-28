@@ -3,7 +3,7 @@
 Usage : alertes.py <dossier>. Écrit vigilance.json et avalanche.json, seulement si la réponse est complète :
 en cas de panne l'ancien fichier reste en ligne, et l'appli voit à son heure de lecture (« lu ») qu'il a vieilli.
 """
-import datetime as d, json, os, re, sys, time, xml.etree.ElementTree as E
+import base64, datetime as d, json, os, re, sys, time, xml.etree.ElementTree as E
 import requests
 API = 'https://public-api.meteofrance.fr/public/'
 PM = {1: 'neige fraîche', 2: 'neige soufflée', 3: 'couche fragile persistante', 4: 'neige humide', 5: 'avalanches de fond'}
@@ -12,9 +12,25 @@ PM = {1: 'neige fraîche', 2: 'neige soufflée', 3: 'couche fragile persistante'
 class Refus(Exception): pass
 
 
+TETE = {}
+def cle():
+    """La clé peut être une « API Key », un jeton ou l'identifiant de l'application : on reconnaît laquelle, sans rien en écrire."""
+    c = os.environ['METEOFRANCE_CLE'].strip().strip('\'"').strip(); c = re.sub(r'(?i)^(apikey|authorization)\s*:\s*', '', c); c = re.sub(r'(?i)^(basic|bearer)\s+', '', c); c = re.sub(r'\s+', '', c)
+    try:
+        q = c.split('.')[1]; q = json.loads(base64.b64decode(q + '=' * (-len(q) % 4), altchars=b'-_')) if c.count('.') == 2 else None
+    except Exception: q = None
+    if isinstance(q, dict):
+        fin = q.get('exp'); print('Forme : API Key ou jeton,', 'périmé' if fin and fin < time.time() else 'en cours de validité' if fin else 'sans date de fin', '; abonnements :', ', '.join(sorted(str(a.get('name')) for a in q.get('subscribedAPIs') or [])) or 'aucun indiqué')
+        return {'apikey': c} if 'subscribedAPIs' in q else {'Authorization': 'Bearer ' + c}
+    try: r = requests.post('https://portail-api.meteofrance.fr/token', data={'grant_type': 'client_credentials'}, headers={'Authorization': 'Basic ' + c}, timeout=30); j = r.json().get('access_token') if r.status_code == 200 else None
+    except Exception: r = j = None
+    if j: print('Forme : identifiant de l’application, jeton obtenu'); return {'Authorization': 'Bearer ' + j}
+    print('Forme : non reconnue, ni API Key ni identifiant d’application (réponse', r.status_code if r is not None else 'aucune', ')'); return {'apikey': c}
+
+
 def lit(chemin, **q):
     for essai in range(3):
-        try: r = requests.get(API + chemin, params=q, headers={'apikey': os.environ['METEOFRANCE_CLE'].strip(), 'accept': '*/*'}, timeout=30)
+        try: r = requests.get(API + chemin, params=q, headers={**TETE, 'accept': '*/*'}, timeout=30)
         except requests.RequestException as e: r = None; mot = type(e).__name__  # jamais le détail : le journal est public
         if r is not None:
             if r.status_code == 200: return r
@@ -67,7 +83,7 @@ def avalanche():
 
 def main(sortie):
     if not os.environ.get('METEOFRANCE_CLE', '').strip(): print('::warning::Secret METEOFRANCE_CLE absent : pas d’alertes Météo-France.'); return 1
-    os.makedirs(sortie, exist_ok=True); ko = 0
+    TETE.update(cle()); os.makedirs(sortie, exist_ok=True); ko = 0
     for nom, f in (('vigilance', lambda: vigilance(lit('DPVigilance/v1/cartevigilance/encours').json())), ('avalanche', avalanche)):
         try:
             x = {'v': 1, 'lu': d.datetime.now(d.timezone.utc).isoformat(timespec='seconds'), **f()}
