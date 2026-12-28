@@ -20,7 +20,7 @@ def cle():
         q = c.split('.')[1]; q = json.loads(base64.b64decode(q + '=' * (-len(q) % 4), altchars=b'-_')) if c.count('.') == 2 else None
     except Exception: q = None
     if isinstance(q, dict):
-        fin = q.get('exp'); print('::notice::Forme : API Key ou jeton,', 'périmé' if fin and fin < time.time() else 'en cours de validité' if fin else 'sans date de fin', '; abonnements :', ', '.join(sorted(str(a.get('name')) for a in q.get('subscribedAPIs') or [])) or 'aucun indiqué')
+        fin = q.get('exp'); print('::notice::Forme : API Key ou jeton,', 'périmé' if fin and fin < time.time() else 'en cours de validité' if fin else 'sans date de fin', '; abonnements :', ', '.join(sorted(f"{a.get('name')} {a.get('version')}" for a in q.get('subscribedAPIs') or [])) or 'aucun indiqué')
         return {'apikey': c} if 'subscribedAPIs' in q else {'Authorization': 'Bearer ' + c}
     try: r = requests.post('https://portail-api.meteofrance.fr/token', data={'grant_type': 'client_credentials'}, headers={'Authorization': 'Basic ' + c}, timeout=30); j = r.json().get('access_token') if r.status_code == 200 else None
     except Exception: r = j = None
