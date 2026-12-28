@@ -108,7 +108,8 @@ ufw allow 80/tcp >/dev/null; ufw allow 443 >/dev/null; ufw --force enable >/dev/
 systemctl enable -q --now fail2ban
 
 dit "Première préparation des cartes (quelques minutes)"
-systemctl daemon-reload; systemctl enable -q neve-api neve-meteo.timer; systemctl restart neve-api; systemctl reload-or-restart caddy
+systemctl daemon-reload; systemctl enable -q neve-api neve-meteo.timer; systemctl restart neve-api
+systemctl restart caddy || { journalctl -u caddy -n 40 --no-pager -o cat; ss -ltnp | grep -E ':(80|443|2019) ' || true; exit 1; }
 systemctl start neve-meteo.service || { journalctl -u neve-meteo -n 30 --no-pager; exit 1; }
 systemctl start neve-meteo.timer
 curl -fsS http://127.0.0.1:8787/v1/etat; echo
