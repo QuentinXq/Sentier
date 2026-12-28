@@ -11,11 +11,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Installe
-        run: sudo ./serveur/installe.sh localhost
+        run: |
+          sudo mkdir -p /etc/systemd/system/neve-meteo.service.d; printf '[Service]\nCPUQuota=200%%\nMemoryMax=2G\nMemorySwapMax=0\n' | sudo tee /etc/systemd/system/neve-meteo.service.d/essai.conf  # plus serré que le VPS-1
+          sudo ./serveur/installe.sh localhost
       - name: Mesure
         run: |
           systemctl show neve-meteo -p MemoryPeak -p CPUUsageNSec -p ExecMainStartTimestamp -p ExecMainExitTimestamp
-          journalctl -u neve-meteo --no-pager -o cat | tail -20; du -sm /srv/neve/cartes; systemctl list-timers neve-meteo.timer --no-pager; sudo ufw status
+          free -m; journalctl -u neve-meteo --no-pager -o cat | tail -20; du -sm /srv/neve/cartes; systemctl list-timers neve-meteo.timer --no-pager; sudo ufw status
       - name: Vérifie les réponses
         run: |
           set -x; c() { curl -sk --max-time 60 "$@"; }
@@ -23,6 +25,7 @@ jobs:
           c https://localhost/v1/cartes/index.json -o i.json; f=$(python3 -c "import json;print(json.load(open('i.json'))['modeles']['ncep_gfs013']['couches']['temp']['f'])")
           [ "$(c -r 0-99 -o m -w '%{http_code} %{size_download}' https://localhost/v1/cartes/$f)" = "206 100" ]
           for u in /v1/cartes/.neuf/x.bin /v1/cartes/%2e%2e/%2e%2e/etc/passwd /v1/cartes/ '/v1/point?lat=0&lon=0' '/v1/point?lat=abc&lon=1' '/v1/point?lat=nan&lon=1' /v1/rien; do c -o /dev/null -w "$u %{http_code}\n" --path-as-is "https://localhost$u"; done
+          for u in /v1/cartes/%2e%2e/%2e%2e/etc/passwd /v1/cartes/..%2f..%2f..%2fetc/passwd /v1/cartes/%2e%2e/%2e%2e/%2e%2e/%2e%2e/etc/passwd; do c --path-as-is "https://localhost$u" -o fuite; head -c 60 fuite; echo; if grep -q root: fuite; then echo FUITE; exit 1; fi; done
           time c 'https://localhost/v1/point?lat=45.92&lon=6.87' -o p.json; time c 'https://localhost/v1/point?lat=45.92&lon=6.87&heures=240' -o p2.json
           python3 - <<'P'
           import json, urllib.request

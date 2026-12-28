@@ -68,7 +68,7 @@ def point(la, lo, heures, seul):
                 if all(q is None for q in v): continue
                 if c == 'vent':
                     C['vent'] = dict(t=t, v=[q and round(hypot(*q), 1) for q in v])
-                    C['direction'] = dict(t=t, v=[q and round((degrees(atan2(-q[0], -q[1])) + 360) % 360) for q in v])
+                    C['direction'] = dict(t=t, v=[q and round(degrees(atan2(-q[0], -q[1]))) % 360 for q in v])
                 else: C[c] = dict(t=t, v=v)
             if C: S[nom] = dict(calcul=m['ref'], lat=round(m['lat'] - y * m['dy'], 4), lon=round(m['lon'] + x * m['dx'], 4), valeurs=C)
     finally: places.release()
