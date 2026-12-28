@@ -99,6 +99,10 @@ $NOM {
 U
 caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile >/dev/null 2>&1 || { caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile; exit 1; }
 
+# Caddy se relance seul après n'importe quelle panne, par exemple un port occupé au démarrage
+install -d /etc/systemd/system/caddy.service.d
+printf '[Unit]\nStartLimitIntervalSec=0\n[Service]\nRestart=always\nRestartSec=3\n' > /etc/systemd/system/caddy.service.d/neve.conf
+
 dit "Protection"
 printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' > /etc/apt/apt.conf.d/20auto-upgrades
 printf 'Unattended-Upgrade::Automatic-Reboot "true";\nUnattended-Upgrade::Automatic-Reboot-Time "03:40";\n' > /etc/apt/apt.conf.d/52neve
@@ -109,8 +113,17 @@ systemctl enable -q --now fail2ban
 
 dit "Première préparation des cartes (quelques minutes)"
 systemctl daemon-reload; systemctl enable -q neve-api neve-meteo.timer; systemctl restart neve-api
-systemctl restart caddy || { journalctl -u caddy -n 40 --no-pager -o cat; ss -ltnp | grep -E ':(80|443|2019) ' || true; exit 1; }
+systemctl restart caddy || true
 systemctl start neve-meteo.service || { journalctl -u neve-meteo -n 30 --no-pager; exit 1; }
 systemctl start neve-meteo.timer
 curl -fsS http://127.0.0.1:8787/v1/etat; echo
-dit "Terminé. À ouvrir dans un navigateur : https://$NOM/v1/etat"
+dit "Vérification de https://$NOM"
+sans=""; [ "$NOM" = localhost ] && sans=-k
+for k in $(seq 24); do
+  if curl -fsS $sans --max-time 10 "https://$NOM/v1/etat" -o /dev/null 2>/tmp/neve-essai; then dit "Terminé. À ouvrir dans un navigateur : https://$NOM/v1/etat"; exit 0; fi
+  sleep 5
+done
+echo "Le serveur tourne, mais https://$NOM ne répond pas encore : $(cat /tmp/neve-essai)"
+echo "Adresse IPv4 de $NOM selon le DNS : $(getent ahostsv4 "$NOM" | awk 'NR==1{print $1}'). Adresses du serveur : $(hostname -I)"
+echo "Si elles diffèrent, corrige l'entrée A du domaine, puis relance ce script. Dernières lignes du journal :"
+journalctl -u caddy -n 15 --no-pager -o cat; exit 1
