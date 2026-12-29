@@ -47,7 +47,7 @@ const Trace = (() => {
   function memorise() { annule.push(JSON.stringify({ cp: T.cp, segs: T.segs })); const lourd = annule.at(-1).length > 4e5; while (annule.length > (lourd ? 4 : 40)) annule.shift(); }
   const nouveauS = (a, b, l) => { const s = neuf(a, b, l); geste.set(s, annule.at(-1)); return s; };
   async function ajoute(p, nom) {
-    memorise(); T.nuits = []; T.marche = null; if (!T.cp.length) { T.cp.push({ p, libre, nom }); dessine(); App.rend(); return; }
+    memorise(); T.nuits = []; T.marche = null; if (!T.cp.length) { T.cp.push({ p, libre, nom }); Rapide.prepare(p); dessine(); App.rend(); return; }
     T.segs.push(nouveauS(T.cp.length > 1 ? T.segs.at(-1).c.at(-1) : T.cp[0].p, p, libre)); T.cp.push({ p, libre, nom }); affine(); dessine(); await profil();
   }
   async function deplace(i, p) {

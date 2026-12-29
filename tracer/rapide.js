@@ -59,5 +59,7 @@ const Rapide = (() => {
     const R = reseau(L), A = R.accroche(u, 300 / t), B = A && R.accroche(v, 300 / t); if (!A || !B) return null; if (A.i === B.i) R.lie(A.n, B.n, A.s[2], A.s[3]);
     const s = plusCourt(R, A.n, B.n); if (!s) return null; const c = s.c.map(i => ll(R.X[i], R.Y[i])); if (c.length < 2 || Calc.longueur(c) > d * 6 + 1500) return null; return { c, t: c.map(() => 0), ch: s.ch };
   }
-  return { entre, lit, oublie: () => { dern = null; } };
+  // les sentiers autour du départ sont lus d'avance : le premier tronçon n'attend pas
+  function prepare(p) { const [x, y] = xy(p).map(v => Math.floor(v / E)); for (let u = -1; u < 2; u++) for (let w = -1; w < 2; w++) tuile(x + u, y + w).catch(() => {}); }
+  return { entre, prepare, lit, oublie: () => { dern = null; } };
 })();
