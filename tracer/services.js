@@ -47,6 +47,8 @@ const Dem = (() => {
   let file = Promise.resolve(); const suite = f => file = file.catch(() => {}).then(f); const lots = async (pts, f) => { const N = 350, haut = pts.length > 2000 ? 12 : 13, o = []; for (let i = 0; i < pts.length; i += N) { const l = pts.slice(i, i + N); o.push(...await avec(haut, async () => f(await prepare(l), l))); } return o; };
   return {
     altitudes: pts => suite(async () => { const z = await lots(pts, (m, l) => l.map(p => lire(m, p))); if (z.some(v => v == null || v < -500 || v > 9000)) throw new Error('altitude'); return z; }),
+    // de combien chaque point dépasse le relief moyen à 2,5 km à la ronde (négatif en fond de vallée) ; relief grossier, une tuile suffit
+    saillies: pts => suite(() => avec(10, async () => { const T = pts.map(p => [p, ...[0, 45, 90, 135, 180, 225, 270, 315].map(a => Calc.vers(p, 2500, a))]), m = await prepare(T.flat()); return T.map(l => { const z = l.map(p => lire(m, p)); if (z.some(v => v == null || v < -500 || v > 9000)) throw new Error('altitude'); return z[0] - z.slice(1).reduce((s, v) => s + v, 0) / 8; }); })),
     // inclinaison du terrain (degrés) autour de chaque point, sur 20 m de part et d'autre
     inclinaisons: pts => suite(() => lots(pts, (m, l) => l.map(p => { const q = [0, 90, 180, 270].map(a => lire(m, Calc.vers(p, 20, a)) ?? lire(m, p)), dx = (q[1] - q[3]) / 40, dy = (q[0] - q[2]) / 40; return Math.atan(Math.hypot(dx, dy)) * 180 / Math.PI; })))
   };

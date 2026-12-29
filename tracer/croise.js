@@ -10,8 +10,26 @@ const Croise = (() => {
     const lit = async x => { const j = await (await va(ADR.meteo + '?' + params({ ...q, ...x }))).json(); return Array.isArray(j) ? j : [j]; }, vide = l.map(() => ({ heures: null, dec: 0, src: {} })), pose = (a, nom, suf) => a.forEach((j, i) => { if (!j.hourly) return; const s = serie(j.hourly, suf); if (vaut(s)) vide[i].src[nom] = s; vide[i].heures = vide[i].heures || j.hourly.time; vide[i].dec = j.utc_offset_seconds || 0; vide[i].alt = l[i].z ?? j.elevation ?? null; });
     try { const a = await lit({ models: Object.keys(MOD).join(',') }); for (const m in MOD) pose(a, MOD[m], '_' + m); } catch (e) { const r = await Promise.allSettled(Object.keys(MOD).map(m => lit({ models: m }).then(a => pose(a, MOD[m], '')))); if (r.every(x => x.status === 'rejected')) throw e; }
     if (vide.some(x => !Object.keys(x.src).length)) { const a = await lit({}); vide.forEach((x, i) => { if (!Object.keys(x.src).length && a[i] && a[i].hourly) { x.heures = a[i].hourly.time; x.dec = a[i].utc_offset_seconds || 0; x.src['Open-Meteo'] = serie(a[i].hourly, ''); } }); }
-    return vide;
+    return corrige(l, vide, debut, fin).catch(() => vide);
   }
+  /* ---------- température en montagne ---------- */
+  // Les modèles donnent la température à 2 m de leur propre sol, souvent une vallée froide, puis la baissent de 0,65° par 100 m. Sur un relief, c'est trop froid : 2° en moyenne
+  // sur l'année, jusqu'à 8° par nuit claire. On suit alors l'air libre à la hauteur du point. Réglé sur 12 stations du SLF (7 semaines de 2026) et 79 de Météo-France ; en fond de vallée, rien ne change.
+  const rampe = (v, a, b) => Math.max(0, Math.min(1, (v - a) / (b - a))), poids = (s, z) => s == null ? z >= 2500 ? .85 : 0 : .85 * Math.max(rampe(s, 0, 200), rampe(z, 1400, 2200) * rampe(s, -200, 0)), NIVA = [[540, 950], [762, 925], [988, 900], [1457, 850], [1949, 800], [3012, 700], [4206, 600], [5574, 500]], sail = new Map();
+  async function saillies(l) { const c = p => p.map(v => v.toFixed(3)).join(), n = [...new Map(l.filter(x => !sail.has(c(x.p))).map(x => [c(x.p), x.p]))]; if (n.length) try { const s = await Promise.race([Dem.saillies(n.map(x => x[1])), new Promise((_, ko) => setTimeout(ko, 6000, new Error('relief lent')))]); n.forEach((x, i) => sail.set(x[0], s[i])); while (sail.size > 400) sail.delete(sail.keys().next().value); } catch (e) { console.warn('relief', e.message); } return l.map(x => sail.get(c(x.p)) ?? null); }
+  // l : [{ p, z }] → [{ w, t: { modèle: [° par heure] } }] ; w : part de l'air libre. t absent si la coupe manque alors qu'il la faudrait
+  async function airLibre(l, debut, fin) {
+    const S = await saillies(l), o = l.map((x, i) => ({ w: x.z == null ? 0 : poids(S[i], x.z), flou: S[i] == null && x.z >= 1000 })), I = o.map((x, i) => i).filter(i => o[i].w > .02); if (!I.length) return o;
+    const zs = I.map(i => l[i].z), a = Math.max(0, NIVA.findLastIndex(n => n[0] < Math.min(...zs) - 150)), b = NIVA.findIndex(n => n[0] > Math.max(...zs) + 150), N = NIVA.slice(a, (b < 0 ? NIVA.length : b) + 1).map(n => n[1]);
+    try {
+      const j = await (await va(ADR.meteo + '?' + params({ latitude: I.map(i => l[i].p[1].toFixed(4)).join(','), longitude: I.map(i => l[i].p[0].toFixed(4)).join(','), hourly: N.flatMap(n => [`temperature_${n}hPa`, `geopotential_height_${n}hPa`]).join(','), models: Object.keys(MOD).join(','), timezone: 'auto', start_date: debut, end_date: fin }), { ms: 12000 })).json(), A = Array.isArray(j) ? j : [j];
+      I.forEach((i, k) => { const h = A[k] && A[k].hourly; if (!h) return; const T = {}; for (const m in MOD) T[m] = h.time.map((_, q) => Crete.libre(N.map(n => [(h[`geopotential_height_${n}hPa_${m}`] || [])[q] ?? null, (h[`temperature_${n}hPa_${m}`] || [])[q] ?? null]), l[i].z));
+        // un modèle sans coupe à cette heure prend la médiane des autres
+        const M = h.time.map((_, q) => { const v = Object.values(T).map(s => s[q]).filter(x => x != null).sort((x, y) => x - y); return v.length ? (v[v.length - 1 >> 1] + v[v.length >> 1]) / 2 : null; }); if (!M.some(v => v != null)) return; for (const m in T) T[m] = T[m].map((v, q) => v ?? M[q]); o[i].t = T; o[i].h = h.time; });
+    } catch (e) { console.warn('air libre', e.message); } return o;
+  }
+  const ramene = (t, a, w) => t == null || a == null ? t : t + (a - t) * w;
+  async function corrige(l, x, debut, fin) { const A = await airLibre(l.map((q, i) => ({ p: q.p, z: q.z ?? x[i].alt })), debut, fin); x.forEach((q, i) => { const a = A[i]; q.air = a.w; q.brut = a.flou || a.w > .02 && !a.t; if (!a.t || a.h.length !== q.heures.length || a.h[0] !== q.heures[0]) return; for (const m in MOD) { const s = q.src[MOD[m]]; if (s) s.t = s.t.map((t, k) => { const n = ramene(t, a.t[m][k], a.w); if (t != null && s.r[k] != null) s.r[k] += n - t; return n; }); } }); return x; }
   const SYM = s => /thunder/.test(s) ? 95 : /snow/.test(s) ? 73 : /sleet/.test(s) ? 67 : /rainshowers/.test(s) ? 80 : /rain/.test(s) ? 63 : /fog/.test(s) ? 45 : /^cloudy/.test(s) ? 3 : /partly/.test(s) ? 2 : /fair/.test(s) ? 1 : 0;
   // service météo norvégien : un autre site, pour ne pas dépendre d'un seul
   async function norvege(x, pt) {
@@ -98,5 +116,5 @@ const Croise = (() => {
     const a = deISO(jourV); a.setDate(a.getDate() - 3); const x = (await modeles([{ p, z }], jourISO(a), jourV))[0], k = x.heures.findIndex(h => h === jourV + 'T12:00'), fin = k < 0 ? x.heures.length - 1 : k, M = []; for (const nom in x.src) { const s = x.src[nom], som = (v, h) => v.slice(Math.max(0, fin - h), fin + 1).reduce((q, c) => q + (c || 0), 0), n72 = som(s.neige, 72), n24 = som(s.neige, 24), vent = Math.max(0, ...s.raf.slice(Math.max(0, fin - 48), fin + 1).map(v => v || 0)), tj = s.t.slice(Math.max(0, fin - 12), fin + 6).filter(v => v != null), tv = s.t.slice(Math.max(0, fin - 36), Math.max(1, fin - 18)).filter(v => v != null), pl = s.mm.slice(Math.max(0, fin - 24), fin + 1).reduce((q, c, i) => q + (s.t[Math.max(0, fin - 24) + i] > .5 ? c || 0 : 0), 0); M.push({ n72, n24, vent, doux: tj.length && tv.length ? Math.max(...tj) - Math.max(...tv) : 0, tx: tj.length ? Math.max(...tj) : -9, pl }); }
     const S = Calc.signes(M); return { l: S, n: M.length };
   }
-  return { modeles, tous, point, heure, jour, accordH, vigiH, vigiSur, vigilance, alarm, prepare, parOD, litMA, directs, signes, litBRA, norvege, MOD, PHEN };
+  return { airLibre, ramene, poids, modeles, tous, point, heure, jour, accordH, vigiH, vigiSur, vigilance, alarm, prepare, parOD, litMA, directs, signes, litBRA, norvege, MOD, PHEN };
 })();
