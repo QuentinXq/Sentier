@@ -45,6 +45,22 @@ jobs:
       - name: Publie
         run: ./publie.sh
 
+  # à part : plus long, et une panne chez eux ne doit retarder ni les alertes ni les cartes
+  suisse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency: { group: meteo-suisse }
+    defaults: { run: { working-directory: meteo } }
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -q eccodes numpy scipy requests
+      - name: MétéoSuisse, modèles fins des Alpes
+        run: |
+          gh release download meteo -p suisse.json -O vieux.json || true
+          python -u suisse.py suisse vieux.json
+      - run: ./suisse.sh
+
   # L'horloge de GitHub oublie des heures : chaque mise à jour programme donc elle-même la suivante.
   # L'attente vient du minuteur de l'environnement « attente » (Settings > Environments) et n'occupe aucune machine.
   suite:
