@@ -62,6 +62,23 @@ jobs:
           python -u suisse.py suisse vieux.json
       - run: ./suisse.sh
 
+  # neige à 20 m : ne travaille que s'il y a de nouvelles images Sentinel-2
+  neige:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    concurrency: { group: meteo-neige }
+    defaults: { run: { working-directory: meteo } }
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -q numpy requests boto3 rasterio opencv-python-headless
+      - name: Neige au sol, Copernicus
+        env: { COPERNICUS_CLE: '${{ secrets.COPERNICUS_CLE }}', COPERNICUS_SECRET: '${{ secrets.COPERNICUS_SECRET }}' }
+        run: |
+          mkdir -p vieux; gh release download meteo -p neige20.json -O vieux/neige20.json && gh release download meteo -p "$(python -c "import json;print(json.load(open('vieux/neige20.json'))['f'])")" -O vieux/neige20.bin || rm -f vieux/*
+          python -u neige.py neige vieux
+      - run: ./neige.sh
+
   # L'horloge de GitHub oublie des heures : chaque mise à jour programme donc elle-même la suivante.
   # L'attente vient du minuteur de l'environnement « attente » (Settings > Environments) et n'occupe aucune machine.
   suite:
