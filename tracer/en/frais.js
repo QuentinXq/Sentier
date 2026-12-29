@@ -1,0 +1,44 @@
+// Fraîcheur des données : de quand date chaque source, et un signal quand il manque de quoi vérifier la sécurité.
+'use strict';
+const Frais = (() => {
+  const H = 36e5, hh = t => new Date(t).toLocaleString('en-GB', { ...(Date.now() - t > 20 * H ? { weekday: 'long' } : {}), hour: '2-digit', minute: '2-digit' }), saison = () => { const m = new Date().getMonth(); return m > 9 || m < 5; };
+  const age = t => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? 'just now' : m < 90 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
+  const lu = f => async () => { const j = await Croise.prepare(f); return Math.min(Date.parse(j.lu), Date.parse(j.t || j.lu)); };
+  // [groupe, nom, à quoi elle sert, âge maximal, lecture → heure de la donnée]
+  const L = [
+    ['vig', 'Météo-France warnings', 'Read directly from Météo-France', 4 * H, lu('vigilance.json')],
+    ['vig', 'MeteoAlarm warnings', 'European network of weather services', 3 * H, async () => (await Croise.alarm('FR')).maj],
+    ['vig', 'Opendatasoft warnings', 'Copie publique, en secours', 30 * H, async () => (await Croise.parOD('74')).t],
+    ['ava', 'Avalanche bulletins', 'Météo-France, by mountain range', 12 * H, lu('avalanche.json')],
+    ['obs', 'Weather stations', 'Measured wind, temperature and snow', 3 * H, lu('observations.json')],
+    ['pluie', 'RainViewer radar', 'Pluie en cours', .75 * H, async () => (await (await va('https://api.rainviewer.com/public/weather-maps.json')).json()).radar.past.at(-1).time * 1000],
+    ['pluie', 'Météo-France radar', 'Second opinion, if under 25 minutes old', 2 * H, lu('radar.json')],
+    ['prev', 'AROME forecasts', 'Météo-France’s fine-scale model', 12 * H, async () => (await (await va('https://api.open-meteo.com/data/meteofrance_arome_france_hd/static/meta.json')).json()).last_run_availability_time * 1000],
+    ['prev', 'ECMWF forecasts', 'European model', 18 * H, async () => (await (await va('https://api.open-meteo.com/data/ecmwf_ifs025/static/meta.json')).json()).last_run_availability_time * 1000],
+    ['carte', 'Animated weather maps', 'Vent, pluie, neige, nuages', 8 * H, async () => { const j = await Croise.prepare('index.json', 'fait'); return j.fait * 1000; }]
+  ];
+  let E = L.map(() => null), quand = 0, cours = null;
+  function verifie() {
+    if (cours) return cours; if (!navigator.onLine) { pastille(); return Promise.resolve(); } const N = L.map(() => null);
+    return cours = Promise.all(L.map(async ([, , , max, f], i) => { try { const t = await f(); if (!isFinite(t)) throw new Error('no date'); N[i] = { t, ok: Date.now() - t < max }; } catch (e) { N[i] = { t: 0, ok: false, ko: 1 }; } })).then(() => { E = N; quand = Date.now(); cours = null; pastille(); if (Carnet.vue === 'etat') App.rend(true); });
+  }
+  const bons = g => L.reduce((n, x, i) => n + (x[0] === g && E[i] && E[i].ok ? 1 : 0), 0);
+  // ce qui manque pour vérifier la sécurité ; une source de secours en panne ne suffit pas à alerter
+  function manque() {
+    if (!quand) return []; const o = [], v = bons('vig'); if (v < 2) o.push(v ? ['Warnings', 'Only one source is up to date: confirm on vigilance.meteofrance.fr.'] : ['Warnings', 'No source is up to date: check vigilance.meteofrance.fr before you leave.']);
+    if (saison() && !bons('ava')) o.push(['Avalanche', 'Bulletins out of date: read the one for your range on meteofrance.com.']); if (!bons('prev')) o.push(['Forecasts', 'The latest model runs are old or not responding: allow a margin.']); if (!bons('pluie')) o.push(['Radar', 'No recent image: watch the sky.']); return o;
+  }
+  // rien n'a répondu : c'est le réseau du téléphone, pas les sources
+  const muet = () => quand > 0 && E.every(e => e && e.ko);
+  function pastille() { const e = $('#ret'); if (!e) return; const m = navigator.onLine ? manque() : []; e.hidden = !m.length; if (m.length) e.textContent = muet() ? 'Weak network: data not checked' : m.length > 1 ? `${m.length} data sources out of date` : `${m[0][0]}: out of date`; }
+  function h() {
+    const m = manque(), tete = !navigator.onLine ? '<div class="alerte org"><b>No signal</b><span>Nothing can be checked right now.</span></div>' : muet() ? '<div class="alerte org"><b>Network too weak</b><span>No source could be read. This is not a green light: try again with better signal.</span></div>' : !quand ? '<p class="soft attend">Checking each source…</p>' : m.length ? m.map(([t, x]) => `<div class="alerte org"><b>${t}</b><span>${x}</span></div>`).join('') : '<p class="good">✓ Everything that matters for your safety is up to date.</p>';
+    const lig = ([, n, u], i) => { const e = E[i], k = !e ? 'at' : e.ok ? 'ok' : 'or'; return `<div class="ligne ctl"><span class="ctr ${k}">${{ at: '…', ok: '✓', or: '!' }[k]}</span><span class="grow"><b>${n}</b><small>${!e ? u : e.t ? `${e.ok ? '' : 'Late: '}${hh(e.t)}, ${age(e.t)}` : 'Not responding'}</small></span></div>`; };
+    return `${tete}<div class="bloc">${L.map(lig).join('')}</div><button data-a="fraisRelance" ${cours ? 'disabled' : ''}>${cours ? 'Checking…' : 'Check now'}</button><p class="soft">Out-of-date data is never shown as reliable: the app tells you wherever it uses it.${quand ? ` Checked at ${hh(quand)}.` : ''}</p>`;
+  }
+  const resume = () => { const m = manque(); return !quand ? 'How recent each source is' : muet() ? 'Network too weak to check' : m.length ? m.map(x => x[0]).join(', ') + ': out of date' : 'Everything is up to date'; };
+  const vieux = () => { if (Date.now() - quand > (muet() ? 4 : 30) * 6e4) verifie(); };
+  addEventListener('load', () => setTimeout(verifie, 6000)); setInterval(vieux, 5 * 6e4); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') vieux(); }); addEventListener('online', () => setTimeout(verifie, 2000)); addEventListener('offline', pastille);
+  Object.assign(App.actions, { fraisRelance: () => { const p = verifie(); App.rend(true); return p; }, etatDonnees: async () => { await App.actions.compte(); App.actions.vue({ dataset: { v: 'etat' } }); } });
+  return { verifie, manque, h, resume, get E() { return L.map((x, i) => [x[1], E[i]]); } };
+})();

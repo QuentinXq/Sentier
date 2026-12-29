@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Tracé Névé</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="color-scheme" content="light dark"><link rel="icon" href="../soir-192.png">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;font:17px/1.45 -apple-system,system-ui,sans-serif;background:light-dark(#eceee9,#11141a);color:light-dark(#14181d,#f2f4f7)}main{box-sizing:border-box;width:100%;max-width:420px;padding:28px 20px;display:grid;gap:14px;text-align:center}img{width:84px;border-radius:20px;margin:auto}h1{margin:0;font-size:26px;overflow-wrap:anywhere}p{margin:0}a,button{display:block;box-sizing:border-box;width:100%;padding:15px;border:0;border-radius:99px;font-family:inherit;font-size:17px;font-weight:600;line-height:1.3;text-decoration:none;background:light-dark(#fff,#ffffff1f);color:inherit;cursor:pointer}.go{background:#1b6b47;color:#fff}small{color:light-dark(#55585f,#c3c6cd)}</style></head><body>
+<main><img src="../soir-180.png" alt=""><h1 id="n"></h1><p id="p"></p><a id="go" class="go"></a><a id="vo"></a><button id="co"></button><small id="s"></small></main>
+<script>
+'use strict';
+// Le tracé est après le # de l'adresse : le navigateur ne l'envoie à aucun serveur. Cette page le passe à l'appli.
+const EN = !/^fr/i.test(navigator.language || 'fr'), $ = i => document.getElementById(i), T = EN ? { n: 'Névé route', p: 'A route has been shared with you.', go: 'Open in Névé', vo: 'View on the website', co: 'Copy the link', ok: 'Link copied', s: 'Nothing happens? Update Névé, or copy the link, then in the app choose Routes, “Open a received link”.', no: 'This link is incomplete. Ask for it to be sent again.' } : { n: 'Tracé Névé', p: 'On t’a envoyé un tracé.', go: 'Ouvrir dans Névé', vo: 'Voir sur le site', co: 'Copier le lien', ok: 'Lien copié', s: 'Rien ne se passe ? Mets Névé à jour, ou copie le lien puis, dans l’appli, choisis Tracés, « Ouvrir un lien reçu ».', no: 'Ce lien est incomplet. Demande à le recevoir de nouveau.' };
+document.documentElement.lang = EN ? 'en' : 'fr';
+async function montre() {
+  const m = /^#([tb])=([\w-]+)$/.exec(location.hash); $('n').textContent = T.n; for (const k of ['go', 'vo', 'co', 's']) { $(k).textContent = T[k]; $(k).hidden = !m; $(k).style.display = m ? '' : 'none'; } $('p').textContent = m ? T.p : T.no; if (!m) return;
+  $('go').href = 'neve://lien' + location.hash; $('vo').href = '../tracer/' + (EN ? 'en/' : '') + location.hash; $('co').onclick = async () => { try { await navigator.clipboard.writeText(location.href); $('co').textContent = T.ok; } catch (e) { prompt(T.co, location.href); } };
+  try { let d = Uint8Array.from(atob(m[2].replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)); if (m[1] === 't') d = await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer(); const j = JSON.parse(new TextDecoder().decode(d)); if (typeof j.n === 'string' && j.n) $('n').textContent = j.n.slice(0, 80); } catch (e) {}
+}
+montre(); addEventListener('hashchange', montre);
+</script></body></html>
