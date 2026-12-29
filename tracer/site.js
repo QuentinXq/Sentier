@@ -5,7 +5,7 @@ const Site = (() => {
   const LIEN = 'https://neve-app.fr/o/', EN = document.documentElement.lang === 'en';
   /* ---------- envoi au téléphone ---------- */
   // un QR code doit rester lisible d'un téléphone tenu devant l'écran : on simplifie un peu, jamais au-delà de 12 m
-  async function pourQR(T) { for (const [m, t] of [[900, 4], [1500, 9]]) { const r = await Partage.lien(T, m, t); if (r.lg <= m && r.tol <= 12) return r; } return null; }
+  async function pourQR(T) { for (const [m, t] of [[650, 6], [1300, 9]]) { const r = await Partage.lien(T, m, t); if (r.lg <= m && r.tol <= 12) return r; } return null; }
   function dessineQR(u) { const q = qrcode(0, 'L'); q.addData(u, 'Byte'); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x + 4} ${y + 4}h1v1h-1z`; return `<svg viewBox="0 0 ${n + 8} ${n + 8}" role="img" aria-label="QR code du tracé" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n + 8}v${n + 8}H0z"/><path fill="#000" d="${d}"/></svg>`; }
   async function telephone() {
     const T = Trace.t; if (!T || !T.segs.length || !T.prof) return dit('Dessine d’abord un tracé.'); const r = await pourQR(T), D = $('#dialogue');
