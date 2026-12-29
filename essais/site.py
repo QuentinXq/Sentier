@@ -14,6 +14,10 @@ with sync_playwright() as p:
     g.evaluate("App.actions.volet({dataset:{v:'cond'},classList:{contains:()=>false}})");g.wait_for_timeout(6000);P('conditions');v('prévision aux heures de passage',g.evaluate("Array.isArray(Trace.wx)&&Trace.wx.length"))
     w=g.evaluate("Frais.verifie().then(()=>Frais.E.map(x=>[x[0],x[1]&&x[1].ok?'à jour':x[1]&&x[1].t?'en retard':'illisible']))")
     for n,e in w: v('source '+n,e!='illisible',e)
+    # chaque prévision, au même moment, à des endroits très différents
+    for n,q,z,mini in(('Chamonix',[6.869,45.924],1035,7),('Refuge du Goûter',[6.8306,45.8508],3817,6),('Barre des Écrins',[6.36,44.922],4102,5),('Luchon',[.59,42.79],630,5)):
+        w=g.evaluate("""async([p,z])=>{const f=new Date();f.setDate(f.getDate()+1);const x=await Croise.point(p,z,jourISO(),jourISO(f)),k=x.heures.findIndex(h=>h===jourISO(f)+'T12:00'),r=v=>v==null?'-':Math.round(v*10)/10;return Object.entries(x.src).map(([n,s])=>`${n} : ${r(s.t[k])}°, vent ${r(s.v[k])}, raf ${r(s.raf[k])}, ${r(s.mm[k])} mm, iso ${r(s.iso[k])}, code ${s.code[k]}`)}""",[q,z]);v(f'{n}, demain midi : {len(w)} prévisions',len(w)>=mini,'\n   '+'\n   '.join(w))
+    g.evaluate("App.fiche({genre:'refuge',nom:'Refuge du Goûter',p:[6.8306,45.8508],alt:3817,src:'essai'})");g.wait_for_timeout(9000);g.evaluate("(()=>{const d=[...document.querySelectorAll('#panel details')].find(e=>/km\\/h/.test(e.textContent));if(d){d.open=true;d.scrollIntoView({block:'start'})}})()");g.wait_for_timeout(800);P('sources')
     g.evaluate("App.actions.fermeTrace&&void 0");g.reload();g.wait_for_timeout(9000)
     for k in('vent','temp','pluie','neige','nuages','avalanche','radar'):
         g.evaluate("k=>void App.actions.cx({dataset:{k}})",k);g.wait_for_timeout(20000);t=g.inner_text('#panel').replace('\n',' ')[:160];v('carte '+k,not any(m in t for m in('ne répond','indisponible','Réessa','charge')),t);P('meteo-'+k)

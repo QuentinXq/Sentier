@@ -2,7 +2,7 @@
 // Elles s'ajoutent aux autres, et les remplacent si Open-Meteo ne répond pas. Trop loin ou trop différentes en altitude, elles sont écartées.
 'use strict';
 const Voies = (() => {
-  const CH = 'MeteoSwiss (Alps)', BS = 'DWD direct (local points)', VIDE = 255, H = 36e5, PENTE = .0065;
+  const CH = 'MeteoSwiss (Alps)', BS = 'DWD direct', VIDE = 255, H = 36e5, PENTE = .0065;
   const neuve = n => { const s = {}; for (const k of ['t', 'r', 'mm', 'neige', 'v', 'raf', 'code', 'iso']) s[k] = Array(n).fill(null); return s; };
   const utc = x => x.heures.map(h => Date.parse(h + ':00Z') - x.dec * 1000);
   /* ---------- MétéoSuisse : blocs préparés par meteo/suisse.py ---------- */
