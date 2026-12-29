@@ -9,7 +9,7 @@ const Enneige = (() => {
   // un bloc de 1024 points, déplié en octets ; null hors des massifs suivis
   function bloc(j, z, x, y) {
     const k = `${z}/${x}/${y}`, r = j.b[k]; if (!r) return null; const m = memo.get(k); if (m) { memo.delete(k); memo.set(k, m); return m; }
-    const p = (async () => { const b = await (await va(SITE ? `${RACINE}${z}-${x}-${y}.png?${j.f.slice(8, 20)}` : `${RACINE}${j.f}/${r[0]}-${r[0] + r[1] - 1}`, { ms: 25000 })).blob(), i = await createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }), c = document.createElement('canvas'); c.width = c.height = P; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); const d = g.getImageData(0, 0, P, P).data, o = new Uint8Array(P * P); for (let q = 0; q < o.length; q++) o[q] = d[q * 4]; return o; })();
+    const p = (async () => { const o = await pngBrut(await va(SITE ? `${RACINE}${z}-${x}-${y}.png?${j.f.slice(8, 20)}` : `${RACINE}${j.f}/${r[0]}-${r[0] + r[1] - 1}`, { ms: 25000 })); if (o.w !== P || o.h !== P || o.n !== 1) throw new Error('bloc'); return o.d; })();
     p.catch(() => memo.delete(k)); memo.set(k, p); while (memo.size > 24) memo.delete(memo.keys().next().value); return p;
   }
   // tuiles de 256 points : le niveau 7 jusqu'au zoom 9, le niveau 10 ensuite
