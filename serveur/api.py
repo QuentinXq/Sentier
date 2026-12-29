@@ -64,6 +64,7 @@ def point(la, lo, heures, seul):
             if not (0 <= x < m['nx'] and 0 <= y < m['ny']): continue
             C = {}
             for c in m['couches']:
+                if c not in DEC: continue
                 t, v = serie(m, c, x, y, fin)
                 if all(q is None for q in v): continue
                 if c == 'vent':

@@ -3,8 +3,8 @@ import json, sys, urllib.request, cv2, numpy as np
 D = sys.argv[1]; I = json.load(open(D + '/index.json'))
 P = [('Chamonix', 45.92, 6.87), ('Cagire', 42.95, .71), ('Corte', 42.31, 9.15), ('Zermatt', 46.02, 7.75), ('Brest', 48.39, -4.49), ('Nice', 43.70, 7.27)]
 car = lambda h: (lambda q: (q / 254.) ** 2 * h)
-DEC = {'vent': lambda q: q * .4 - 50.8, 'rafales': lambda q: q * .4, 'temp': lambda q: q * .4 - 50, 'neige': car(6), 'chute': car(15), 'pluie': car(60), 'nuages': lambda q: q * .5, 'uv': lambda q: q * .1}
-API = {'vent': 'wind_speed_10m,wind_direction_10m', 'rafales': 'wind_gusts_10m', 'temp': 'temperature_2m', 'neige': 'snow_depth', 'chute': 'snowfall', 'pluie': 'precipitation', 'nuages': 'cloud_cover', 'uv': 'uv_index'}
+DEC = {'vent': lambda q: q * .4 - 50.8, 'rafales': lambda q: q * .4, 'temp': lambda q: q * .4 - 50, 'neige': car(6), 'chute': car(15), 'pluie': car(60), 'nuages': lambda q: q * .5, 'etages': lambda q: q * .5, 'uv': lambda q: q * .1}
+API = {'vent': 'wind_speed_10m,wind_direction_10m', 'rafales': 'wind_gusts_10m', 'temp': 'temperature_2m', 'neige': 'snow_depth', 'chute': 'snowfall', 'pluie': 'precipitation', 'nuages': 'cloud_cover', 'etages': 'cloud_cover_low', 'uv': 'uv_index'}
 NOM = {'dwd_icon_eu_native': 'dwd_icon_eu', 'ncep_gfs013': 'ncep_gfs013', 'ncep_gfs025': 'ncep_gfs025'}
 def lit(m, c, it, la, lo):
     x, y = round((lo - m['lon']) / m['dx']), round((m['lat'] - la) / m['dy']); L = m['couches'][c]; nb = -(-m['nx'] // m['bloc']); nh = -(-m['ny'] // m['bloc']); k = it * nb * nh + y // m['bloc'] * nb + x // m['bloc']
@@ -33,6 +33,7 @@ for nom, m in I['modeles'].items():
                 else:
                     s = h[API[c]][ti[t]]
                     if s is None: continue
+                    if c == 'etages': a = a[2]
                     e = abs(float(a) - s); w = f'{float(a):.2f} contre {s}'
                 E.append(e)
                 if it in (6, 9) and n in ('Chamonix', 'Corte', 'Brest'): ex += f' | {n} {w}'

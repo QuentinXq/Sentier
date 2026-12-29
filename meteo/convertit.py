@@ -43,17 +43,17 @@ class Distant:
 lin = lambda pas, bas=0.: (lambda x: (x - bas) / pas)
 car = lambda haut: (lambda x: np.sqrt(np.clip(x, 0, None) / haut) * 254)
 # code de chaque carte : l'appli refait le calcul inverse
-CODE = {'vent': lin(.4, -50.8), 'rafales': lin(.4), 'temp': lin(.4, -50), 'neige': car(6), 'chute': car(15), 'pluie': car(60), 'nuages': lin(.5), 'uv': lin(.1)}
+CODE = {'vent': lin(.4, -50.8), 'rafales': lin(.4), 'temp': lin(.4, -50), 'neige': car(6), 'chute': car(15), 'pluie': car(60), 'nuages': lin(.5), 'etages': lin(.5), 'uv': lin(.1)}
 # champs lus, et passage à l'unité affichée ; dt = durée du pas en heures
 LU = {'vent': (['wind_u_component_10m', 'wind_v_component_10m'], None), 'rafales': (['wind_gusts_10m'], None), 'temp': (['temperature_2m'], None), 'neige': (['snow_depth'], None),
-      'chute': (['snowfall_water_equivalent'], lambda x, dt: x * .7 / dt), 'pluie': (['precipitation'], lambda x, dt: x / dt), 'nuages': (['cloud_cover'], None), 'uv': (['uv_index'], None)}
+      'chute': (['snowfall_water_equivalent'], lambda x, dt: x * .7 / dt), 'pluie': (['precipitation'], lambda x, dt: x / dt), 'nuages': (['cloud_cover'], None), 'etages': (['cloud_cover_low', 'cloud_cover_mid', 'cloud_cover_high'], None), 'uv': (['uv_index'], None)}
 MOD = {
-    'meteofrance_arome_france_hd': dict(g=('reg', -12, 37.5, .01, .01), z=(-5.6, 41, 14.5, 48.6), c=['vent', 'rafales', 'temp', 'pluie']),
-    'meteofrance_arome_france0025': dict(g=('reg', -12, 37.5, .025, .025), z=(-12, 37.5, 16, 55.4), c=['vent', 'rafales', 'temp', 'chute', 'pluie', 'nuages']),
-    'ecmwf_ifs': dict(g=('o1280',), z=(-12, 35, 22, 56), pas=.1, c=['vent', 'rafales', 'temp', 'chute', 'pluie', 'nuages']),
+    'meteofrance_arome_france_hd': dict(g=('reg', -12, 37.5, .01, .01), z=(-5.6, 41, 14.5, 48.6), c=['vent', 'rafales', 'temp', 'pluie', 'etages']),
+    'meteofrance_arome_france0025': dict(g=('reg', -12, 37.5, .025, .025), z=(-12, 37.5, 16, 55.4), c=['vent', 'rafales', 'temp', 'chute', 'pluie', 'nuages', 'etages']),
+    'ecmwf_ifs': dict(g=('o1280',), z=(-12, 35, 22, 56), pas=.1, c=['vent', 'rafales', 'temp', 'chute', 'pluie', 'nuages', 'etages']),
     'ecmwf_ifs025': dict(g=('reg', -180, -90, .25, .25), z=(-12, 35, 22, 56), c=['neige']),
-    'dwd_icon_eu_native': dict(g=('icon', 'https://static-assets.open-meteo.com/map-assets/native-grids/v1/icon-grid-0062.bin'), z=(-12, 35, 22, 56), pas=.0625, c=['vent', 'rafales', 'temp', 'neige', 'chute', 'pluie', 'nuages']),
-    'ncep_gfs013': dict(g=('reg', -180, -89.912125, 360 / 3072, 179.82425 / 1535), z=(-12, 35, 22, 56), c=['vent', 'temp', 'neige', 'chute', 'pluie', 'nuages', 'uv']),
+    'dwd_icon_eu_native': dict(g=('icon', 'https://static-assets.open-meteo.com/map-assets/native-grids/v1/icon-grid-0062.bin'), z=(-12, 35, 22, 56), pas=.0625, c=['vent', 'rafales', 'temp', 'neige', 'chute', 'pluie', 'nuages', 'etages']),
+    'ncep_gfs013': dict(g=('reg', -180, -89.912125, 360 / 3072, 179.82425 / 1535), z=(-12, 35, 22, 56), c=['vent', 'temp', 'neige', 'chute', 'pluie', 'nuages', 'etages', 'uv']),
     'ncep_gfs025': dict(g=('reg', -180, -90, .25, .25), z=(-12, 35, 22, 56), c=['rafales']),
 }
 
@@ -137,7 +137,7 @@ def convertit(nom, j, sortie):
                     if LU[c][1]: A = [LU[c][1](a, dt) for a in A]
                     Q = []
                     for a in A: q = np.clip(np.rint(CODE[c](np.nan_to_num(a, nan=0.))), 0, 254).astype('u1'); q[~np.isfinite(a)] = VIDE; Q.append(q)
-                    im = Q[0] if len(Q) == 1 else np.dstack([np.zeros_like(Q[0]), Q[1], Q[0]])  # cv2 écrit B, V, R : rouge = est, vert = nord
+                    im = Q[0] if len(Q) == 1 else np.dstack([Q[2] if len(Q) > 2 else np.zeros_like(Q[0]), Q[1], Q[0]])  # cv2 écrit B, V, R : rouge = est, vert = nord ; étages : bas, moyen, haut
                     S[c] = [cv2.imencode('.png', im[y:y + BLOC, x:x + BLOC], [cv2.IMWRITE_PNG_COMPRESSION, 6])[1].tobytes() for y in range(0, im.shape[0], BLOC) for x in range(0, im.shape[1], BLOC)]
                 return S
             except Exception as e:
@@ -155,7 +155,7 @@ def convertit(nom, j, sortie):
             for _, b in ok: o.writelines(b)
         couches[c] = dict(f=f, t=[t for t, _ in ok], n=[len(x) for _, b in ok for x in b])
     if not couches: raise RuntimeError('aucune carte')
-    return dict(ref=int(ref.timestamp()), bloc=BLOC, **g.dit(), couches=couches)
+    return dict(ref=int(ref.timestamp()), c=m['c'], bloc=BLOC, **g.dit(), couches=couches)
 
 
 def principal(sortie, ancien=None, *noms):
@@ -168,7 +168,7 @@ def principal(sortie, ancien=None, *noms):
         d = time.time()
         try:
             j = dernier(nom); ref = int(utc(j['reference_time']).timestamp())
-            if not j.get('completed', True) or vieux.get(nom, {}).get('ref', 0) >= ref: print(nom, 'déjà à jour', flush=True); continue
+            if not j.get('completed', True) or vieux.get(nom, {}).get('ref', 0) >= ref and vieux[nom].get('c') == MOD[nom]['c']: print(nom, 'déjà à jour', flush=True); continue
             M[nom] = convertit(nom, j, sortie); neuf += 1
             print(nom, j['reference_time'], f'{time.time() - d:.0f} s', {c: f"{sum(x['n']) / 1e6:.1f} Mo, {len(x['t'])} heures" for c, x in M[nom]['couches'].items()}, flush=True)
         except Exception as e: print('ERREUR', nom, repr(e)[:300], flush=True)

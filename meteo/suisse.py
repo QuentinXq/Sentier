@@ -14,9 +14,10 @@ VIDE = 255
 # zone (ouest, sud, est, nord), pas en degrés, heures, points par côté de bloc, attente entre deux calculs repris
 MOD = {'ch1': dict(z=(4.8, 43.4, 10.7, 48.0), dx=.014, dy=.01, h=33, b=16, pas=3, tous=6),
        'ch2': dict(z=(4.8, 43.4, 16.0, 48.2), dx=.028, dy=.02, h=120, b=8, pas=6, tous=12)}
-GR = ['t', 'mm', 'neige', 'v', 'raf', 'nu', 'iso', 'lpi']
+# plaf : altitude de la base des nuages (plus de la moitié du ciel couvert) ; 6350 m = rien en dessous
+GR = ['t', 'mm', 'neige', 'v', 'raf', 'nu', 'iso', 'lpi', 'plaf']
 car = lambda haut: (lambda x: np.sqrt(np.clip(x, 0, haut) / haut) * 254)
-CODE = {'t': lambda x: (x + 50) / .4, 'mm': car(60), 'neige': car(15), 'v': lambda x: x, 'raf': lambda x: x, 'nu': lambda x: x / .5, 'iso': lambda x: x / 25, 'lpi': lambda x: x / .5}
+CODE = {'t': lambda x: (x + 50) / .4, 'mm': car(60), 'neige': car(15), 'v': lambda x: x, 'raf': lambda x: x, 'nu': lambda x: x / .5, 'iso': lambda x: x / 25, 'lpi': lambda x: x / .5, 'plaf': lambda x: x / 25}
 local, verrou = threading.local(), threading.Lock()
 
 
@@ -69,7 +70,7 @@ def grille(nom, m):
 
 def lit(nom, m, ref):
     H, L = range(m['h'] + 1), {}
-    V = {'t': 'T_2M', 'mm': 'TOT_PREC', 'neige': 'SNOW_GSP', 'u': 'U_10M', 'w': 'V_10M', 'raf': 'VMAX_10M', 'nu': 'CLCT', 'iso': 'HZEROCL', 'lpi': 'LPI_MAX' if nom == 'ch2' else 'LPI'}
+    V = {'t': 'T_2M', 'mm': 'TOT_PREC', 'neige': 'SNOW_GSP', 'u': 'U_10M', 'w': 'V_10M', 'raf': 'VMAX_10M', 'nu': 'CLCT', 'iso': 'HZEROCL', 'plaf': 'CEILING', 'lpi': 'LPI_MAX' if nom == 'ch2' else 'LPI'}
     for k, v in V.items():
         L[k] = fichiers(nom, ref, v)
         if any(h not in L[k] for h in H): print(f'{nom} {ref} : {v} incomplet ({len(L[k])} heures)', flush=True); return None
@@ -100,12 +101,12 @@ def ecrit(sortie, nom, m, ref, Q, alt, nx, ny):
                 c = [np.clip(np.rint(alt[y:y + B, x:x + B]), 0, 9000).astype('<u2').tobytes()]
                 for k in GR: a = Q[k][:, y:y + B, x:x + B].reshape(len(Q[k]), -1).T; c.append(np.diff(a, axis=1, prepend=np.zeros((len(a), 1), 'u1')).astype('u1').tobytes())
                 b = zlib.compress(b''.join(c), 9); o.write(b); open(f'{D}/{len(n)}', 'wb').write(b); n.append(len(b))
-    return dict(ref=int(time.mktime(time.strptime(ref, '%Y-%m-%dT%H:%M:%SZ')) - time.timezone), f=f, d=f'{nom}-{r}', lon=m['z'][0], lat=m['z'][3], dx=m['dx'], dy=m['dy'], nx=nx, ny=ny, b=B, h=m['h'] + 1, n=n)
+    return dict(g=GR, ref=int(time.mktime(time.strptime(ref, '%Y-%m-%dT%H:%M:%SZ')) - time.timezone), f=f, d=f'{nom}-{r}', lon=m['z'][0], lat=m['z'][3], dx=m['dx'], dy=m['dy'], nx=nx, ny=ny, b=B, h=m['h'] + 1, n=n)
 
 
 def montre(nom, A, alt, m, nx):
     for n, la, lo in (('Chamonix', 45.924, 6.869), ('Mont Blanc', 45.833, 6.865), ('Barre des Écrins', 44.922, 6.36), ('Grenoble', 45.19, 5.72)):
-        x, y = round((lo - m['z'][0]) / m['dx']), round((m['z'][3] - la) / m['dy']); i = y * nx + x; print(f"  {n} {alt[y, x]:.0f} m :", ' | '.join(f"+{h} h {A['t'][h, i]:.1f}° vent {A['v'][h, i]:.0f} raf {A['raf'][h, i]:.0f} pluie {A['mm'][h, i]:.1f} neige {A['neige'][h, i]:.1f} iso {A['iso'][h, i]:.0f}" for h in (3, 12, 24, 33)))
+        x, y = round((lo - m['z'][0]) / m['dx']), round((m['z'][3] - la) / m['dy']); i = y * nx + x; print(f"  {n} {alt[y, x]:.0f} m :", ' | '.join(f"+{h} h {A['t'][h, i]:.1f}° vent {A['v'][h, i]:.0f} raf {A['raf'][h, i]:.0f} pluie {A['mm'][h, i]:.1f} neige {A['neige'][h, i]:.1f} iso {A['iso'][h, i]:.0f} base nuages {A['plaf'][h, i]:.0f}" for h in (3, 12, 24, 33)))
 
 
 def principal(sortie, ancien=None):
@@ -113,7 +114,7 @@ def principal(sortie, ancien=None):
     try: M = json.load(open(ancien))['modeles']
     except Exception: pass
     for nom, m in MOD.items():
-        P = m['pas'] * 3600; t0 = int(time.time()) // P * P; vu = M.get(nom, {}).get('ref', 0)
+        P = m['pas'] * 3600; t0 = int(time.time()) // P * P; vu = M.get(nom, {}).get('ref', 0) if M.get(nom, {}).get('g') == GR else 0
         for t in range(t0, t0 - 24 * 3600, -P):
             if t - vu < m['tous'] * 3600: print(nom, 'déjà à jour', flush=True); break
             ref = time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(t)); d = time.time()
