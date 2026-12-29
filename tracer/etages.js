@@ -37,7 +37,7 @@ const Etages = (() => {
   function etudie(p, z) {
     const k = [p[0].toFixed(3), p[1].toFixed(3), Math.round(z / 50)].join(), v = memo.get(k); if (v && Date.now() - v.t < 18e5) return v.p;
     const o = { t: Date.now(), p: (async () => {
-      const [m, s] = await Promise.all([modeles(p, z).catch(() => ({})), Voies.voisins(p).catch(() => null)]), t0 = Math.floor(Date.now() / H) * H, h = [], noms = new Set();
+      const [m, s] = await Promise.all([modeles(p, z).catch(e => { console.warn('nuages', e.message, e.texte || ''); return {}; }), Voies.voisins(p).catch(() => null)]), t0 = Math.floor(Date.now() / H) * H, h = [], noms = new Set();
       for (let i = 0; i < NB; i++) { const t = t0 + i * H, l = [], P = []; for (const nom in m) { const q = m[nom].find(x => x.t === t), c = q && coupe(q.pr, z); if (c) { l.push({ nom, ...c }); P.push(q.pr); noms.add(nom); } } const V = s && s(t), c = V && terrain(V, z); if (c) { l.push({ nom: Voies.CH, ...c }); noms.add(Voies.CH); } h.push({ t, a: avis(l), P, l }); }
       if (!h.some(x => x.a)) throw new Error('nuages indisponibles'); return { z, h, noms: [...noms] };
     })() }; o.p.catch(() => memo.delete(k)); memo.set(k, o); while (memo.size > 12) memo.delete(memo.keys().next().value); return o.p;
@@ -65,7 +65,7 @@ const Etages = (() => {
   function h(p, z) {
     if (z == null) return ''; const E = etat(p, z), T = '<h3>Nuages selon l’altitude</h3>'; if (E === 'reseau') return ''; if (E === 'charge') return T + '<p class="soft attend">Je regarde à quelle hauteur sont les nuages…</p>'; if (E === 'erreur') return T + '<p class="soft">La hauteur des nuages n’est pas disponible pour l’instant.</p>';
     const a = (E.h.find(x => x.a) || {}).a, d = new Date(), tard = d.getHours() >= 17, j = new Date(+d + (tard ? 864e5 : 0)), J = journee(E, jourISO(j)), dem = tard ? '' : journee(E, jourISO(new Date(+d + 864e5)));
-    return `${T}<p class="${a.e === 'dans' || a.e === 'peut' ? 'orgt' : ''}"><b>${phrase(a)}</b> en ce moment.</p>${dessin(E)}${J ? `<p><b>${tard ? 'Demain' : 'Aujourd’hui'}</b> : ${J}.</p>` : ''}${dem ? `<p><b>Demain</b> : ${dem}.</p>` : ''}<p class="soft">${E.noms.includes(Voies.CH) ? 'Le texte croise aussi MétéoSuisse, qui suit le relief à 1 ou 2 km près.' : 'Estimation : ces modèles lissent le relief.'} Prévu, pas observé : la limite peut se tromper de quelques centaines de mètres. (${E.noms.map(esc).join(', ')})</p>`;
+    return `${T}<p class="${a.e === 'dans' || a.e === 'peut' ? 'orgt' : ''}"><b>${phrase(a)}</b> en ce moment.</p>${E.noms.length < 2 ? '<p class="orgt">Un seul avis disponible : prends de la marge.</p>' : ''}${E.h.some(x => x.P.length) ? dessin(E) : ''}${J ? `<p><b>${tard ? 'Demain' : 'Aujourd’hui'}</b> : ${J}.</p>` : ''}${dem ? `<p><b>Demain</b> : ${dem}.</p>` : ''}<p class="soft">${E.noms.includes(Voies.CH) ? 'Le texte croise aussi MétéoSuisse, qui suit le relief à 1 ou 2 km près.' : 'Estimation : ces modèles lissent le relief.'} Prévu, pas observé : la limite peut se tromper de quelques centaines de mètres. (${E.noms.map(esc).join(', ')})</p>`;
   }
   // tracé : le point haut, à l'heure où tu y passes
   function traceH(pt) {
