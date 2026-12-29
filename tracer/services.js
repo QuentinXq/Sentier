@@ -100,6 +100,6 @@ const EMO = (c, nuit) => CIEL[c === 0 ? nuit ? 'lune' : 'soleil' : c <= 2 ? nuit
 async function meteo7(p, z) { const f = new Date(); f.setDate(f.getDate() + 7); const x = await Croise.point(p, z, jourISO(), jourISO(f)); return x.heures.map((t, i) => { const c = Croise.heure(x, i); return { jour: t.slice(0, 10), pluie: c.mm == null ? 0 : (c.mm + c.mmMax) / 2, code: c.code, raf: c.raf, res: c.r ?? c.t, neige: c.neigeMax, or: c.or, nor: c.nor, div: c.div, n: c.n }; }); }
 async function meteo(l, jour, jours = 1) {
   const f = deISO(jour); f.setDate(f.getDate() + jours);
-  const a = await Croise.modeles(l, jour, jourISO(f));
+  const a = await Croise.tous(l, jour, jourISO(f));
   return l.map((x, i) => { const k = Math.min(a[i].heures.length - 1, Math.max(0, Math.round(x.min / 60))), c = Croise.heure(a[i], k); return { ...x, t: c.t, r: c.r, mm: c.mm, mmMax: c.mmMax, neige: c.neigeMax, v: c.v, raf: c.raf, code: c.code, or: c.or, nor: c.nor, iso: c.iso, div: c.div, n: c.n }; });
 }
