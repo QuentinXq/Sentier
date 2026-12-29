@@ -14,6 +14,8 @@ const Frais = (() => {
     ['obs', 'Stations de mesure', 'Vent, température et neige mesurés', 3 * H, lu('observations.json')],
     ['pluie', 'Radar RainViewer', 'Pluie en cours', .75 * H, async () => (await (await va('https://api.rainviewer.com/public/weather-maps.json')).json()).radar.past.at(-1).time * 1000],
     ['pluie', 'Radar Météo-France', 'Deuxième avis, s’il a moins de 25 minutes', 2 * H, lu('radar.json')],
+    ['ciel', 'Satellite Meteosat', 'Nuages observés', 1 * H, async () => (await Meteosat.heures('nu')).b],
+    ['ciel', 'Éclairs Meteosat', 'Orages observés', 1 * H, async () => (await Meteosat.heures('ec')).b],
     ['prev', 'Prévisions AROME', 'Modèle fin de Météo-France', 12 * H, async () => (await (await va('https://api.open-meteo.com/data/meteofrance_arome_france_hd/static/meta.json')).json()).last_run_availability_time * 1000],
     ['prev', 'Prévisions ECMWF', 'Modèle européen', 18 * H, async () => (await (await va('https://api.open-meteo.com/data/ecmwf_ifs025/static/meta.json')).json()).last_run_availability_time * 1000],
     ['indep', 'Prévisions MétéoSuisse', 'Modèles fins des Alpes, sans Open-Meteo', 18 * H, async () => { const m = (await Voies.index()).modeles; return Math.max(...Object.values(m).map(x => x.ref)) * 1000; }, true],

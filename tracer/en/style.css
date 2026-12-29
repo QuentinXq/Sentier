@@ -367,3 +367,9 @@ html,body{touch-action:pan-x pan-y}button,a,label,summary,input,select{touch-act
 .etg{display:block;width:100%;height:auto;margin:4px 0}.etg text{font-size:10.5px;fill:var(--soft);font-variant-numeric:tabular-nums}.etg .en{fill:light-dark(#8d99ab,#aab6c8)}.etg .eg{stroke:var(--soft);stroke-width:.5;opacity:.28;fill:none}.etg .ej{stroke:var(--soft);stroke-width:1;opacity:.55;fill:none}.etg .ez{stroke:light-dark(#1b6b47,#7fd0a6);stroke-width:2;fill:none}.etg .ezt{fill:light-dark(#1b6b47,#8fdcb4);font-size:11.5px;font-weight:700;paint-order:stroke;stroke:var(--solid);stroke-width:3px}
 .etgs{flex-wrap:nowrap}.etgs button{flex:1 1 0;min-height:34px}
 @media(max-width:819px){#dock #feuille.petit:has(.etgs){--max:204px}#dock #feuille.avecx.petit:has(.etgs){--max:222px}}
+
+/* satellite météo */
+.satj{align-items:center;gap:8px;flex-wrap:nowrap}.satj label{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:14px;color:var(--soft)}.satj input{min-height:40px;flex:1;min-width:0;width:auto}.satj button{min-height:40px;font-size:15px;white-space:nowrap}
+@media(max-width:819px){#dock #feuille.petit:has(.satj){--max:250px}#dock #feuille.avecx.petit:has(.satj){--max:268px}}
+.lgd.niv i{flex:none}
+@media(max-width:350px){.cxq~.lgd.niv{gap:6px;font-size:10px}}
