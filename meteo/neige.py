@@ -8,7 +8,7 @@ Secrets : COPERNICUS_CLE et COPERNICUS_SECRET (clés S3 du compte dataspace.cope
 """
 import concurrent.futures as F, datetime as d, io, json, math, os, re, sys, time
 import numpy as np
-P, Z, ZL, GARDE, JOURS, MONDE = 1024, 10, 7, 16, 10, 20037508.342789244
+P, Z, ZL, GARDE, JOURS, MONDE = 1024, 10, 7, 16, 16, 20037508.342789244
 ZONES = [[5.3, 43.65, 13.1, 47.75], [-1.9, 42.2, 3.1, 43.3], [8.5, 41.35, 9.6, 43.05], [2.2, 43.9, 4.7, 45.9], [5.4, 45.9, 7.4, 48.25]]
 CAT = 'https://catalogue.dataspace.copernicus.eu/odata/v1/Products'
 jour = lambda t: (t - d.date(1970, 1, 1)).days
@@ -23,7 +23,7 @@ def blocs():
 
 
 def scenes(now):
-    """[(nom, instant, chemin S3)] des dix derniers jours, de la plus ancienne à la plus récente."""
+    """[(nom, instant, chemin S3)] des seize derniers jours, de la plus ancienne à la plus récente."""
     import requests
     o = {}
     for a, b, c, e in ZONES:
@@ -89,8 +89,8 @@ def main(sortie, ancien):
     now = d.datetime.now(d.timezone.utc); auj = jour(now.date()); B = blocs(); A = None; M = {}
     try: A = json.load(open(f'{ancien}/neige20.json'))
     except (OSError, ValueError): pass
-    if A and A['v'] == 1 and now - d.datetime.fromisoformat(A['lu']) < d.timedelta(hours=3): print('fait il y a moins de trois heures'); return
-    S = scenes(now); vues = set(A['scenes']) if A else set(); N = [s for s in S if s[0] not in vues]; print(len(S), 'scènes sur dix jours,', len(N), 'nouvelles')
+    if A and A['v'] == 1 and os.environ.get('TOUT_DE_SUITE') != 'true' and now - d.datetime.fromisoformat(A['lu']) < d.timedelta(hours=3): print('fait il y a moins de trois heures'); return
+    S = scenes(now); vues = set(A['scenes']) if A else set(); N = [s for s in S if s[0] not in vues]; print(len(S), 'scènes sur seize jours,', len(N), 'nouvelles')
     if not S: raise SystemExit('::warning::Catalogue Copernicus vide')
     if not N: return
     s3 = client()

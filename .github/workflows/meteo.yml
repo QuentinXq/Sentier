@@ -73,7 +73,7 @@ jobs:
       - uses: actions/checkout@v5
       - run: pip install -q numpy requests boto3 rasterio opencv-python-headless
       - name: Neige au sol, Copernicus
-        env: { COPERNICUS_CLE: '${{ secrets.COPERNICUS_CLE }}', COPERNICUS_SECRET: '${{ secrets.COPERNICUS_SECRET }}' }
+        env: { COPERNICUS_CLE: '${{ secrets.COPERNICUS_CLE }}', COPERNICUS_SECRET: '${{ secrets.COPERNICUS_SECRET }}', TOUT_DE_SUITE: "${{ github.event_name == 'push' }}" }
         run: |
           mkdir -p vieux; gh release download meteo -p neige20.json -O vieux/neige20.json && gh release download meteo -p "$(python -c "import json;print(json.load(open('vieux/neige20.json'))['f'])")" -O vieux/neige20.bin || rm -f vieux/*
           python -u neige.py neige vieux
