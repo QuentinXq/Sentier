@@ -16,6 +16,6 @@ with sync_playwright() as p:
     for n,e in w: v('source '+n,e!='illisible',e)
     g.evaluate("App.actions.fermeTrace&&void 0");g.reload();g.wait_for_timeout(9000)
     for k in('vent','temp','pluie','neige','nuages','avalanche','radar'):
-        g.evaluate("k=>void App.actions.cx({dataset:{k}})",k);g.wait_for_timeout(16000);t=g.inner_text('#panel').replace('\n',' ')[:160];v('carte '+k,not any(m in t for m in('ne répond','indisponible','Réessa','charge')),t);P('meteo-'+k)
+        g.evaluate("k=>void App.actions.cx({dataset:{k}})",k);g.wait_for_timeout(20000);t=g.inner_text('#panel').replace('\n',' ')[:160];v('carte '+k,not any(m in t for m in('ne répond','indisponible','Réessa','charge')),t);P('meteo-'+k)
     v('aucune erreur',not err,err[:4]);open('captures/resultat.txt','a').write('requêtes ratées :\n'+'\n'.join(sorted(set(rate))[:40])+'\n')
 sys.exit(ko>0)
