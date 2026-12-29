@@ -1,0 +1,21 @@
+"""Ouvre le vrai site, avec la vraie carte et les vraies données, et garde des captures."""
+import sys,os
+from playwright.sync_api import sync_playwright
+U=sys.argv[1];os.makedirs('captures',exist_ok=True);ko=0
+def v(n,c,d=''):
+    global ko;ko+=not c;l=('ok  ' if c else 'KO  ')+n+(' '+str(d) if d!='' else '');print(l,flush=True);open('captures/resultat.txt','a').write(l+'\n')
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']);c=b.new_context(viewport={'width':1440,'height':860},locale='fr-FR',timezone_id='Europe/Paris');g=c.new_page();err=[];rate=[]
+    g.on('pageerror',lambda e:err.append(str(e)[:200]));g.on('requestfailed',lambda r:rate.append(r.url[:110]+' '+str(r.failure)[:50]));P=lambda n:g.screenshot(path=f'captures/{n}.png')
+    g.goto(U);g.wait_for_timeout(12000);v('site ouvert',g.evaluate("document.querySelector('#load').hidden&&document.querySelectorAll('#nav button').length===2"))
+    g.evaluate("Carte.map.jumpTo({center:[6.87,45.93],zoom:12})");g.wait_for_timeout(15000);v('vraie carte',g.evaluate("Carte.map.areTilesLoaded()"));P('carte')
+    g.evaluate("""async()=>{Trace.nouveau('rando');await Trace.ajoute([6.8694,45.9237]);await Trace.ajoute([6.8870,45.9400]);await Trace.ajoute([6.8990,45.9560]);App.actions.finTrace()}""");g.wait_for_timeout(15000)
+    v('tracé sur les sentiers',g.evaluate("!!Trace.t.prof"),g.evaluate("Trace.t.prof&&[Math.round(Trace.t.prof.pts.at(-1).d),Math.round(Trace.t.prof.dp)]"));P('trace')
+    g.evaluate("App.actions.volet({dataset:{v:'cond'},classList:{contains:()=>false}})");g.wait_for_timeout(6000);P('conditions');v('prévision aux heures de passage',g.evaluate("Array.isArray(Trace.wx)&&Trace.wx.length"))
+    w=g.evaluate("Frais.verifie().then(()=>Frais.E.map(x=>[x[0],x[1]&&x[1].ok?'à jour':x[1]&&x[1].t?'en retard':'illisible']))")
+    for n,e in w: v('source '+n,e!='illisible',e)
+    g.evaluate("App.actions.fermeTrace&&void 0");g.reload();g.wait_for_timeout(9000)
+    for k in('vent','temp','pluie','neige','nuages','avalanche','radar'):
+        g.evaluate("k=>void App.actions.cx({dataset:{k}})",k);g.wait_for_timeout(16000);t=g.inner_text('#panel').replace('\n',' ')[:160];v('carte '+k,not any(m in t for m in('ne répond','indisponible','Réessa','charge')),t);P('meteo-'+k)
+    v('aucune erreur',not err,err[:4]);open('captures/resultat.txt','a').write('requêtes ratées :\n'+'\n'.join(sorted(set(rate))[:40])+'\n')
+sys.exit(ko>0)

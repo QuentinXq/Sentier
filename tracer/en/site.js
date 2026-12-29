@@ -24,7 +24,7 @@ const Site = (() => {
   const infos = () => demande('Névé on your computer', 'Draw here, then send the route to your phone. The time shown uses an average pace; the app works it out again with yours.\n\nNo account, no ads, no tracking. Base maps, elevation, trails and search come from public or open services, which receive the area you are looking at.\n\nMap: OpenFreeMap, OpenMapTiles, OpenStreetMap contributors. Terrain: Mapterhorn. National maps: IGN, swisstopo and their counterparts. Routing: BRouter.', [], 'Close');
   /* ---------- clavier et fichiers ---------- */
   function clavier(e) {
-    const D = $('#dialogue'); if (e.key === 'Escape') { if (!D.hidden) { (D.querySelector('[data-f=x],[data-v=""]') || D).click(); return; } const x = $('#panel [data-a=fermeTrace],#panel #x,#panel [data-a=versCarte]'); if (x) x.click(); return; }
+    const D = $('#dialogue'); if (e.key === 'Escape') { if (!D.hidden) { (D.querySelector('[data-f=x],[data-v=""]') || D).click(); return; } const x = $('#feuille #x,#feuille [data-a=versCarte]'); if (x) x.click(); return; }
     if (!D.hidden || e.target.closest && e.target.closest('input,select,textarea')) return; const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
     if (c && k === 'z' && Trace.edition) { e.preventDefault(); App.actions.defait(); } else if (!c && !e.altKey && k === 'n' && !Trace.t) { e.preventDefault(); App.actions.nouveau(); }
   }
@@ -38,6 +38,11 @@ const Site = (() => {
     document.body.insertAdjacentHTML('beforeend', '<div id="large" class="card" hidden></div><div id="depot" hidden><b>Drop your GPX here</b></div>'); $('#nav').addEventListener('click', () => setTimeout(profil)); document.addEventListener('keydown', clavier); depose(); addEventListener('resize', () => { der = ''; profil(); });
     let t; new MutationObserver(() => { clearTimeout(t); t = setTimeout(profil, 60); }).observe($('#panel'), { childList: true, subtree: true }); addEventListener('beforeunload', e => { const T = Trace.t; if (T && T.segs.length && !T.garde) e.preventDefault(); });
   }
-  Object.assign(App.actions, { telephone, siteInfos: infos });
-  return { LIEN, pied, demarre, pourQR };
+  // de quand date chaque source : sur l'appli c'est une page du compte, ici une fenêtre
+  let ouverte = false; function donnees(suite) {
+    const D = $('#dialogue'); if (suite && (!ouverte || D.hidden)) return; ouverte = true; D.innerHTML = `<div class="card envoi"><div class="row entete"><h3 class="grow">Data status</h3><button class="rondb" data-f="x" aria-label="Close">✕</button></div>${Frais.h()}</div>`; D.hidden = false;
+    D.onclick = e => { const b = e.target.closest('button'); if (e.target === D || b && b.dataset.f === 'x') { ouverte = false; D.hidden = true; D.innerHTML = ''; } };
+  }
+  Object.assign(App.actions, { etatDonnees: () => donnees(), telephone, siteInfos: infos });
+  return { LIEN, pied, donnees, demarre, pourQR };
 })();

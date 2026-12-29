@@ -1,0 +1,19 @@
+# Ouvre le site publié avec la vraie carte et range des captures dans la branche « captures ».
+name: Contrôle du site
+on: { workflow_dispatch: {}, push: { branches: [main], paths: ['tracer/**', 'essais/**', '.github/workflows/site.yml'] } }
+permissions: { contents: write }
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    concurrency: { group: site, cancel-in-progress: true }
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -q playwright && playwright install --with-deps chromium >/dev/null
+      - name: Attend que cette version soit en ligne
+        run: |
+          v=$(grep -o 'site.js?v=[0-9a-f]*' tracer/index.html); for i in $(seq 30); do curl -sL "https://quentinxq.github.io/Sentier/tracer/?n=$i" | grep -qF "$v" && break; sleep 10; done
+      - run: python -u essais/site.py https://quentinxq.github.io/Sentier/tracer/
+      - if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: cd captures && git init -q -b captures && git add -A && git -c user.name=essai -c user.email=noreply@github.com commit -qm Captures && git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" captures

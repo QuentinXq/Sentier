@@ -16,11 +16,11 @@ const Frais = (() => {
     ['prev', 'Prévisions AROME', 'Modèle fin de Météo-France', 12 * H, async () => (await (await va('https://api.open-meteo.com/data/meteofrance_arome_france_hd/static/meta.json')).json()).last_run_availability_time * 1000],
     ['prev', 'Prévisions ECMWF', 'Modèle européen', 18 * H, async () => (await (await va('https://api.open-meteo.com/data/ecmwf_ifs025/static/meta.json')).json()).last_run_availability_time * 1000],
     ['carte', 'Cartes météo animées', 'Vent, pluie, neige, nuages', 8 * H, async () => { const j = await Croise.prepare('index.json', 'fait'); return j.fait * 1000; }]
-  ];
+  ].filter(x => !SITE || x[0] !== 'carte');
   let E = L.map(() => null), quand = 0, cours = null;
   function verifie() {
     if (cours) return cours; if (!navigator.onLine) { pastille(); return Promise.resolve(); } const N = L.map(() => null);
-    return cours = Promise.all(L.map(async ([, , , max, f], i) => { try { const t = await f(); if (!isFinite(t)) throw new Error('sans date'); N[i] = { t, ok: Date.now() - t < max }; } catch (e) { N[i] = { t: 0, ok: false, ko: 1 }; } })).then(() => { E = N; quand = Date.now(); cours = null; pastille(); if (Carnet.vue === 'etat') App.rend(true); });
+    return cours = Promise.all(L.map(async ([, , , max, f], i) => { try { const t = await f(); if (!isFinite(t)) throw new Error('sans date'); N[i] = { t, ok: Date.now() - t < max }; } catch (e) { N[i] = { t: 0, ok: false, ko: 1 }; } })).then(() => { E = N; quand = Date.now(); cours = null; pastille(); if (Carnet.vue === 'etat') App.rend(true); if (SITE) Site.donnees(true); });
   }
   const bons = g => L.reduce((n, x, i) => n + (x[0] === g && E[i] && E[i].ok ? 1 : 0), 0);
   // ce qui manque pour vérifier la sécurité ; une source de secours en panne ne suffit pas à alerter
@@ -30,15 +30,15 @@ const Frais = (() => {
   }
   // rien n'a répondu : c'est le réseau du téléphone, pas les sources
   const muet = () => quand > 0 && E.every(e => e && e.ko);
-  function pastille() { const e = $('#ret'); if (!e) return; const m = navigator.onLine && !SITE ? manque() : []; e.hidden = !m.length; if (m.length) e.textContent = muet() ? 'Réseau faible : données non vérifiées' : m.length > 1 ? `${m.length} données en retard` : `${m[0][0]} : pas à jour`; }
+  function pastille() { const e = $('#ret'); if (!e) return; const m = navigator.onLine ? manque() : []; e.hidden = !m.length; if (m.length) e.textContent = muet() ? 'Réseau faible : données non vérifiées' : m.length > 1 ? `${m.length} données en retard` : `${m[0][0]} : pas à jour`; }
   function h() {
     const m = manque(), tete = !navigator.onLine ? '<div class="alerte org"><b>Pas de réseau</b><span>Rien ne peut être vérifié pour l’instant.</span></div>' : muet() ? '<div class="alerte org"><b>Réseau trop faible</b><span>Aucune source n’a pu être lue. Ce n’est pas un feu vert : réessaie avec plus de réseau.</span></div>' : !quand ? '<p class="soft attend">Je vérifie chaque source…</p>' : m.length ? m.map(([t, x]) => `<div class="alerte org"><b>${t}</b><span>${x}</span></div>`).join('') : '<p class="good">✓ Tout ce qui compte pour ta sécurité est à jour.</p>';
     const lig = ([, n, u], i) => { const e = E[i], k = !e ? 'at' : e.ok ? 'ok' : 'or'; return `<div class="ligne ctl"><span class="ctr ${k}">${{ at: '…', ok: '✓', or: '!' }[k]}</span><span class="grow"><b>${n}</b><small>${!e ? u : e.t ? `${e.ok ? '' : 'En retard : '}${hh(e.t)}, ${age(e.t)}` : 'Ne répond pas'}</small></span></div>`; };
     return `${tete}<div class="bloc">${L.map(lig).join('')}</div><button data-a="fraisRelance" ${cours ? 'disabled' : ''}>${cours ? 'Vérification…' : 'Vérifier maintenant'}</button><p class="soft">Une donnée en retard n’est jamais présentée comme sûre : l’appli te le dit à l’endroit où elle s’en sert.${quand ? ` Vérifié à ${hh(quand)}.` : ''}</p>`;
   }
   const resume = () => { const m = manque(); return !quand ? 'De quand date chaque source' : muet() ? 'Réseau trop faible pour vérifier' : m.length ? m.map(x => x[0]).join(', ') + ' : pas à jour' : 'Tout est à jour'; };
-  const vieux = () => { if (!SITE && Date.now() - quand > (muet() ? 4 : 30) * 6e4) verifie(); };
-  if (!SITE) addEventListener('load', () => setTimeout(verifie, 6000)); if (!SITE) setInterval(vieux, 5 * 6e4); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') vieux(); }); addEventListener('online', () => setTimeout(verifie, 2000)); addEventListener('offline', pastille);
+  const vieux = () => { if (Date.now() - quand > (muet() ? 4 : 30) * 6e4) verifie(); };
+  addEventListener('load', () => setTimeout(verifie, 6000)); setInterval(vieux, 5 * 6e4); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') vieux(); }); addEventListener('online', () => setTimeout(verifie, 2000)); addEventListener('offline', pastille);
   Object.assign(App.actions, { fraisRelance: () => { const p = verifie(); App.rend(true); return p; }, etatDonnees: async () => { await App.actions.compte(); App.actions.vue({ dataset: { v: 'etat' } }); } });
   return { verifie, manque, h, resume, get E() { return L.map((x, i) => [x[1], E[i]]); } };
 })();
