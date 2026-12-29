@@ -30,6 +30,7 @@ jobs:
         run: |
           python -u alertes.py alertes || echo "alertes incomplètes"
           python -u terrain.py alertes || echo "mesures incomplètes"
+          python -u slf.py alertes || echo "stations suisses incomplètes"
           for f in alertes/*.json; do if [ -f "$f" ]; then gh release upload meteo "$f" --clobber; fi; done
       - name: Copie pour le site
         continue-on-error: true

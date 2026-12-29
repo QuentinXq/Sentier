@@ -3,8 +3,9 @@
 Usage : alertes.py <dossier>. Écrit vigilance.json et avalanche.json, seulement si la réponse est complète :
 en cas de panne l'ancien fichier reste en ligne, et l'appli voit à son heure de lecture (« lu ») qu'il a vieilli.
 """
-import base64, datetime as d, json, os, re, sys, time, xml.etree.ElementTree as E
+import base64, csv, datetime as d, io, json, os, re, sys, time, xml.etree.ElementTree as E
 import requests
+from zoneinfo import ZoneInfo
 API = 'https://public-api.meteofrance.fr/public/'
 PM = {1: 'neige fraîche', 2: 'neige soufflée', 3: 'couche fragile persistante', 4: 'neige humide', 5: 'avalanches de fond'}
 
@@ -83,14 +84,32 @@ def avalanche():
     return {'rate': [f'FR-{i:02}' for i in rate], 'm': o}
 
 
+def feux(texte):
+    """Météo des forêts : { emis, j: [demain, après-demain], d: { département: [niveau, niveau] } }, niveaux 1 à 4. Séparateur variable selon les années."""
+    l = list(csv.DictReader(io.StringIO(texte.lstrip('\ufeff')), delimiter=';' if ';' in texte.split('\n')[0] else ',')); o = {}
+    for x in l:
+        n = (x.get('dep_code') or '').strip().upper().zfill(2); v = [int(x[k]) if (x.get(k) or '').strip() in ('1', '2', '3', '4') else 0 for k in ('niveau_j1', 'niveau_j2')]
+        for q in ('2A', '2B') if n == '20' else (n,): o[q] = v
+    if not l: return {'emis': None, 'j': [], 'd': {}}
+    if len(o) < 90: raise ValueError(f'{len(o)} départements lus seulement')
+    # la carte paraît vers 17 h : le premier niveau vaut pour le lendemain de sa parution
+    e = max(x['reference_time'] for x in l); t = d.datetime.fromisoformat(e.replace('Z', '+00:00')).astimezone(ZoneInfo('Europe/Paris')).date()
+    return {'emis': e, 'j': [str(t + d.timedelta(days=k)) for k in (1, 2)], 'd': o}
+
+
+def litFeux():
+    # hors saison (octobre à mai) le service ne répond rien : c'est normal, et dit comme tel
+    r = lit('DPMeteoForets/v1/carte/encours'); return feux(r.content.decode('utf-8') if r is not None else '')
+
+
 def main(sortie):
     if not os.environ.get('METEOFRANCE_CLE', '').strip(): print('::warning::Secret METEOFRANCE_CLE absent : pas d’alertes Météo-France.'); return 1
     TETE.update(cle()); os.makedirs(sortie, exist_ok=True); ko = 0
-    for nom, f in (('vigilance', lambda: vigilance(lit('DPVigilance/v1/cartevigilance/encours').json())), ('avalanche', avalanche)):
+    for nom, f in (('vigilance', lambda: vigilance(lit('DPVigilance/v1/cartevigilance/encours').json())), ('avalanche', avalanche), ('feux', litFeux)):
         try:
             x = {'v': 1, 'lu': d.datetime.now(d.timezone.utc).isoformat(timespec='seconds'), **f()}
             json.dump(x, open(f'{sortie}/{nom}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-            print('::notice::' + nom, 'lu,', f"émis {x['emis']}, {len(x['d'])} départements en vigilance" if nom == 'vigilance' else f"{len(x['m'])} massifs, jours {sorted({m['jour'] for m in x['m'].values()})}, ratés {x['rate']}")
+            print('::notice::' + nom, 'lu,', f"émis {x['emis']}, {len(x['d'])} départements en vigilance" if nom == 'vigilance' else f"émis {x['emis'] or 'rien (hors saison)'}, {len(x['d'])} départements" if nom == 'feux' else f"{len(x['m'])} massifs, jours {sorted({m['jour'] for m in x['m'].values()})}, ratés {x['rate']}")
         except Refus as e: ko = 1; print(f'::warning::{nom} : {e}, clé refusée ou abonnement manquant à cette API.')
         except Exception as e: ko = 1; print(f'::warning::{nom} : {type(e).__name__} {str(e)[:120]}')
     return ko
