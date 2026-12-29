@@ -7,3 +7,4 @@
 #depot{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0c2831b8;color:#fff;font-size:28px;pointer-events:none}#depot[hidden]{display:none}
 @media(max-width:819px){#large{display:none!important}}
 .partb .depart[data-a=telephone]{white-space:nowrap;padding:0 14px;font-size:16px}
+#load p{max-width:34em;padding:0 24px;text-align:center}

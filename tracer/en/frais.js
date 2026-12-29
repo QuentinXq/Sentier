@@ -30,15 +30,15 @@ const Frais = (() => {
   }
   // rien n'a répondu : c'est le réseau du téléphone, pas les sources
   const muet = () => quand > 0 && E.every(e => e && e.ko);
-  function pastille() { const e = $('#ret'); if (!e) return; const m = navigator.onLine ? manque() : []; e.hidden = !m.length; if (m.length) e.textContent = muet() ? 'Weak network: data not checked' : m.length > 1 ? `${m.length} data sources out of date` : `${m[0][0]}: out of date`; }
+  function pastille() { const e = $('#ret'); if (!e) return; const m = navigator.onLine && !SITE ? manque() : []; e.hidden = !m.length; if (m.length) e.textContent = muet() ? 'Weak network: data not checked' : m.length > 1 ? `${m.length} data sources out of date` : `${m[0][0]}: out of date`; }
   function h() {
     const m = manque(), tete = !navigator.onLine ? '<div class="alerte org"><b>No signal</b><span>Nothing can be checked right now.</span></div>' : muet() ? '<div class="alerte org"><b>Network too weak</b><span>No source could be read. This is not a green light: try again with better signal.</span></div>' : !quand ? '<p class="soft attend">Checking each source…</p>' : m.length ? m.map(([t, x]) => `<div class="alerte org"><b>${t}</b><span>${x}</span></div>`).join('') : '<p class="good">✓ Everything that matters for your safety is up to date.</p>';
     const lig = ([, n, u], i) => { const e = E[i], k = !e ? 'at' : e.ok ? 'ok' : 'or'; return `<div class="ligne ctl"><span class="ctr ${k}">${{ at: '…', ok: '✓', or: '!' }[k]}</span><span class="grow"><b>${n}</b><small>${!e ? u : e.t ? `${e.ok ? '' : 'Late: '}${hh(e.t)}, ${age(e.t)}` : 'Not responding'}</small></span></div>`; };
     return `${tete}<div class="bloc">${L.map(lig).join('')}</div><button data-a="fraisRelance" ${cours ? 'disabled' : ''}>${cours ? 'Checking…' : 'Check now'}</button><p class="soft">Out-of-date data is never shown as reliable: the app tells you wherever it uses it.${quand ? ` Checked at ${hh(quand)}.` : ''}</p>`;
   }
   const resume = () => { const m = manque(); return !quand ? 'How recent each source is' : muet() ? 'Network too weak to check' : m.length ? m.map(x => x[0]).join(', ') + ': out of date' : 'Everything is up to date'; };
-  const vieux = () => { if (Date.now() - quand > (muet() ? 4 : 30) * 6e4) verifie(); };
-  addEventListener('load', () => setTimeout(verifie, 6000)); setInterval(vieux, 5 * 6e4); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') vieux(); }); addEventListener('online', () => setTimeout(verifie, 2000)); addEventListener('offline', pastille);
+  const vieux = () => { if (!SITE && Date.now() - quand > (muet() ? 4 : 30) * 6e4) verifie(); };
+  if (!SITE) addEventListener('load', () => setTimeout(verifie, 6000)); if (!SITE) setInterval(vieux, 5 * 6e4); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') vieux(); }); addEventListener('online', () => setTimeout(verifie, 2000)); addEventListener('offline', pastille);
   Object.assign(App.actions, { fraisRelance: () => { const p = verifie(); App.rend(true); return p; }, etatDonnees: async () => { await App.actions.compte(); App.actions.vue({ dataset: { v: 'etat' } }); } });
   return { verifie, manque, h, resume, get E() { return L.map((x, i) => [x[1], E[i]]); } };
 })();
