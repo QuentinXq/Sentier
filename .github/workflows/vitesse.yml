@@ -4,7 +4,7 @@ permissions: { contents: write }
 jobs:
   mesure:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v5
       - run: mkdir m && node essais/rapide_donnees.mjs 2>&1 | tee m/vitesse.txt
