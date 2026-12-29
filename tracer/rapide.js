@@ -4,8 +4,8 @@
 const Rapide = (() => {
   const Z = 14, E = 4096, N = 2 ** Z, K = 2 ** 26, MAXT = 90;
   const xy = p => { const s = Math.sin(p[1] * Math.PI / 180); return [(p[0] + 180) / 360 * N * E, (.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * N * E]; }, ll = (x, y) => [+(x / N / E * 360 - 180).toFixed(6), +(Math.atan(Math.sinh(Math.PI * (1 - 2 * y / N / E))) * 180 / Math.PI).toFixed(6)];
-  // coût au mètre selon le genre de voie ; absent : interdit à pied
-  const COUT = { path: 1, track: 1.03, footway: 1.02, pedestrian: 1.05, steps: 1.1, bridleway: 1.03, cycleway: 1.12, minor: 1.18, service: 1.15, busway: 2, tertiary: 1.45, secondary: 1.9, primary: 2.6, raceway: 3 }, SENTIER = new Set(['path', 'track', 'footway', 'bridleway', 'steps']);
+  // coût au mètre selon le genre de voie, réglé pour choisir les mêmes chemins que le calcul complet (essais/rapide.mjs) ; absent : interdit à pied
+  const COUT = { path: 1, track: 1.2, footway: 1.02, pedestrian: 1.05, steps: 1.1, bridleway: 1.03, cycleway: 1.12, minor: 1.5, service: 1.15, busway: 2, tertiary: 2.2, secondary: 2.4, primary: 3, raceway: 3 }, SENTIER = new Set(['path', 'track', 'footway', 'bridleway', 'steps']);
   /* ---------- lecture d'une tuile : la couche des voies seulement ---------- */
   function lit(buf) {
     const u = new Uint8Array(buf), D = new TextDecoder(); let p = 0; const v = () => { let r = 0, m = 1, b; do { b = u[p++]; r += (b & 127) * m; m *= 128; } while (b > 127); return r; }, saute = t => { if (t === 0) v(); else if (t === 1) p += 8; else if (t === 2) { const n = v(); p += n; } else if (t === 5) p += 4; else throw new Error('tuile'); }, texte = () => { const n = v(), s = D.decode(u.subarray(p, p + n)); p += n; return s; }, o = [];
@@ -15,7 +15,7 @@ const Rapide = (() => {
       p = fin; if (nom !== 'transportation' || deb < 0) continue;
       for (const [a, z] of fe) {
         p = a; let type = 0, tg = null, g = null; while (p < z) { const c = v(), f = c >> 3; if (f === 3) type = v(); else if (f === 2 || f === 4) { const m = v(); if (f === 2) tg = [p, p + m]; else g = [p, p + m]; p += m; } else saute(c & 7); } if (type !== 2 || !g) continue;
-        const A = {}; if (tg) { p = tg[0]; while (p < tg[1]) { const i = v(), j = v(); A[cles[i]] = vals[j]; } } const cl = A.class === 'path' ? COUT[A.subclass] ? A.subclass : 'path' : A.class, w = COUT[cl]; if (!w || A.access === 'no' || A.foot === 'no') continue;
+        const A = {}; if (tg) { p = tg[0]; while (p < tg[1]) { const i = v(), j = v(); A[cles[i]] = vals[j]; } } const cl = A.class === 'path' ? COUT[A.subclass] ? A.subclass : 'path' : A.class, w = COUT[cl]; if (!w || A.foot === 'no' || A.foot === 'private' || A.access === 'no' && !/yes|designated|permissive/.test(A.foot)) continue;
         p = g[0]; let x = 0, y = 0, l = null; const e = E / et; while (p < g[1]) { const c = v(), n = c >> 3; if ((c & 7) === 7) continue; for (let i = 0; i < n; i++) { const dx = v(), dy = v(); x += dx % 2 ? -(dx + 1) / 2 : dx / 2; y += dy % 2 ? -(dy + 1) / 2 : dy / 2; if ((c & 7) === 1) { l = []; o.push({ l, w, s: SENTIER.has(cl) ? 1 : 0 }); } l.push([x * e, y * e]); } }
       }
       p = fin;
