@@ -360,3 +360,5 @@ html,body{touch-action:pan-x pan-y}button,a,label,summary,input,select{touch-act
 #mini .trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;margin-left:-4px}#mini .trois button{padding:0 6px}
 #mini .vuesm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:100%;margin-left:-4px}#mini .vuesm button{display:grid;justify-items:center;gap:4px;padding:0;border-radius:14px;background:none;box-shadow:none;font-size:14px}#mini .vuesm i{width:100%;height:42px;border-radius:14px;background-size:400% 100%;box-shadow:inset 0 0 0 1px #0002}#mini .vuesm [aria-pressed=true]{color:var(--acct)}#mini .vuesm [aria-pressed=true] i{box-shadow:0 0 0 2.5px var(--acc)}
 @media(max-width:350px){#mini .trois{gap:6px;margin:0 -6px}#mini .trois button{font-size:14px;padding:0 2px;letter-spacing:-.02em}}
+/* source de secours arrêtée : ni bonne ni inquiétante */
+.ctr.arret{background:light-dark(#8a9099,#6d737d);color:#fff}

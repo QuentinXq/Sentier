@@ -4,11 +4,12 @@ const Frais = (() => {
   const H = 36e5, hh = t => new Date(t).toLocaleString('en-GB', { ...(Date.now() - t > 20 * H ? { weekday: 'long' } : {}), hour: '2-digit', minute: '2-digit' }), saison = () => { const m = new Date().getMonth(); return m > 9 || m < 5; };
   const age = t => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? 'just now' : m < 90 ? `${m} min ago` : m < 2880 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} days ago`; };
   const lu = f => async () => { const j = await Croise.prepare(f); return Math.min(Date.parse(j.lu), Date.parse(j.t || j.lu)); };
-  // [groupe, nom, à quoi elle sert, âge maximal, lecture → heure de la donnée]
+  // [groupe, nom, à quoi elle sert, âge maximal, lecture → heure de la donnée, simple secours]
+  // un secours muet depuis trois jours est arrêté : ce n'est plus une alerte, et il n'est pas utilisé
   const L = [
     ['vig', 'Météo-France warnings', 'Read directly from Météo-France', 4 * H, lu('vigilance.json')],
     ['vig', 'MeteoAlarm warnings', 'European network of weather services', 3 * H, async () => (await Croise.alarm('FR')).maj],
-    ['vig', 'Opendatasoft warnings', 'Copie publique, en secours', 30 * H, async () => (await Croise.parOD('74')).t],
+    ['vig', 'Opendatasoft warnings', 'Copie publique, en secours', 30 * H, async () => (await Croise.parOD('74')).t, true],
     ['ava', 'Avalanche bulletins', 'Météo-France, by mountain range', 12 * H, lu('avalanche.json')],
     ['obs', 'Weather stations', 'Measured wind, temperature and snow', 3 * H, lu('observations.json')],
     ['pluie', 'RainViewer radar', 'Pluie en cours', .75 * H, async () => (await (await va('https://api.rainviewer.com/public/weather-maps.json')).json()).radar.past.at(-1).time * 1000],
@@ -33,7 +34,7 @@ const Frais = (() => {
   function pastille() { const e = $('#ret'); if (!e) return; const m = navigator.onLine ? manque() : []; e.hidden = !m.length; if (m.length) e.textContent = muet() ? 'Weak network: data not checked' : m.length > 1 ? `${m.length} data sources out of date` : `${m[0][0]}: out of date`; }
   function h() {
     const m = manque(), tete = !navigator.onLine ? '<div class="alerte org"><b>No signal</b><span>Nothing can be checked right now.</span></div>' : muet() ? '<div class="alerte org"><b>Network too weak</b><span>No source could be read. This is not a green light: try again with better signal.</span></div>' : !quand ? '<p class="soft attend">Checking each source…</p>' : m.length ? m.map(([t, x]) => `<div class="alerte org"><b>${t}</b><span>${x}</span></div>`).join('') : '<p class="good">✓ Everything that matters for your safety is up to date.</p>';
-    const lig = ([, n, u], i) => { const e = E[i], k = !e ? 'at' : e.ok ? 'ok' : 'or'; return `<div class="ligne ctl"><span class="ctr ${k}">${{ at: '…', ok: '✓', or: '!' }[k]}</span><span class="grow"><b>${n}</b><small>${!e ? u : e.t ? `${e.ok ? '' : 'Late: '}${hh(e.t)}, ${age(e.t)}` : 'Not responding'}</small></span></div>`; };
+    const lig = ([, n, u, , , sec], i) => { const e = E[i], fini = sec && e && e.t && Date.now() - e.t > 72 * H, k = !e ? 'at' : e.ok ? 'ok' : fini ? 'arret' : 'or'; return `<div class="ligne ctl"><span class="ctr ${k}">${{ at: '…', ok: '✓', or: '!', arret: '–' }[k]}</span><span class="grow"><b>${n}</b><small>${!e ? u : fini ? `Source discontinued, not used. Last data ${age(e.t)}` : e.t ? `${e.ok ? '' : 'Late: '}${hh(e.t)}, ${age(e.t)}` : 'Not responding'}</small></span></div>`; };
     return `${tete}<div class="bloc">${L.map(lig).join('')}</div><button data-a="fraisRelance" ${cours ? 'disabled' : ''}>${cours ? 'Checking…' : 'Check now'}</button><p class="soft">Out-of-date data is never shown as reliable: the app tells you wherever it uses it.${quand ? ` Checked at ${hh(quand)}.` : ''}</p>`;
   }
   const resume = () => { const m = manque(); return !quand ? 'How recent each source is' : muet() ? 'Network too weak to check' : m.length ? m.map(x => x[0]).join(', ') + ': out of date' : 'Everything is up to date'; };

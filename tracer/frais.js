@@ -4,11 +4,12 @@ const Frais = (() => {
   const H = 36e5, hh = t => new Date(t).toLocaleString('fr-FR', { ...(Date.now() - t > 20 * H ? { weekday: 'long' } : {}), hour: '2-digit', minute: '2-digit' }).replace(':', '\u00a0h\u00a0'), saison = () => { const m = new Date().getMonth(); return m > 9 || m < 5; };
   const age = t => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? 'à l’instant' : m < 90 ? `il y a ${m} min` : m < 2880 ? `il y a ${Math.round(m / 60)} h` : `il y a ${Math.round(m / 1440)} jours`; };
   const lu = f => async () => { const j = await Croise.prepare(f); return Math.min(Date.parse(j.lu), Date.parse(j.t || j.lu)); };
-  // [groupe, nom, à quoi elle sert, âge maximal, lecture → heure de la donnée]
+  // [groupe, nom, à quoi elle sert, âge maximal, lecture → heure de la donnée, simple secours]
+  // un secours muet depuis trois jours est arrêté : ce n'est plus une alerte, et il n'est pas utilisé
   const L = [
     ['vig', 'Vigilance Météo-France', 'Lue chez Météo-France', 4 * H, lu('vigilance.json')],
     ['vig', 'Vigilance MeteoAlarm', 'Réseau européen des services météo', 3 * H, async () => (await Croise.alarm('FR')).maj],
-    ['vig', 'Vigilance Opendatasoft', 'Copie publique, en secours', 30 * H, async () => (await Croise.parOD('74')).t],
+    ['vig', 'Vigilance Opendatasoft', 'Copie publique, en secours', 30 * H, async () => (await Croise.parOD('74')).t, true],
     ['ava', 'Bulletins d’avalanche', 'Météo-France, par massif', 12 * H, lu('avalanche.json')],
     ['obs', 'Stations de mesure', 'Vent, température et neige mesurés', 3 * H, lu('observations.json')],
     ['pluie', 'Radar RainViewer', 'Pluie en cours', .75 * H, async () => (await (await va('https://api.rainviewer.com/public/weather-maps.json')).json()).radar.past.at(-1).time * 1000],
@@ -33,7 +34,7 @@ const Frais = (() => {
   function pastille() { const e = $('#ret'); if (!e) return; const m = navigator.onLine ? manque() : []; e.hidden = !m.length; if (m.length) e.textContent = muet() ? 'Réseau faible : données non vérifiées' : m.length > 1 ? `${m.length} données en retard` : `${m[0][0]} : pas à jour`; }
   function h() {
     const m = manque(), tete = !navigator.onLine ? '<div class="alerte org"><b>Pas de réseau</b><span>Rien ne peut être vérifié pour l’instant.</span></div>' : muet() ? '<div class="alerte org"><b>Réseau trop faible</b><span>Aucune source n’a pu être lue. Ce n’est pas un feu vert : réessaie avec plus de réseau.</span></div>' : !quand ? '<p class="soft attend">Je vérifie chaque source…</p>' : m.length ? m.map(([t, x]) => `<div class="alerte org"><b>${t}</b><span>${x}</span></div>`).join('') : '<p class="good">✓ Tout ce qui compte pour ta sécurité est à jour.</p>';
-    const lig = ([, n, u], i) => { const e = E[i], k = !e ? 'at' : e.ok ? 'ok' : 'or'; return `<div class="ligne ctl"><span class="ctr ${k}">${{ at: '…', ok: '✓', or: '!' }[k]}</span><span class="grow"><b>${n}</b><small>${!e ? u : e.t ? `${e.ok ? '' : 'En retard : '}${hh(e.t)}, ${age(e.t)}` : 'Ne répond pas'}</small></span></div>`; };
+    const lig = ([, n, u, , , sec], i) => { const e = E[i], fini = sec && e && e.t && Date.now() - e.t > 72 * H, k = !e ? 'at' : e.ok ? 'ok' : fini ? 'arret' : 'or'; return `<div class="ligne ctl"><span class="ctr ${k}">${{ at: '…', ok: '✓', or: '!', arret: '–' }[k]}</span><span class="grow"><b>${n}</b><small>${!e ? u : fini ? `Source arrêtée, non utilisée. Dernière donnée ${age(e.t)}` : e.t ? `${e.ok ? '' : 'En retard : '}${hh(e.t)}, ${age(e.t)}` : 'Ne répond pas'}</small></span></div>`; };
     return `${tete}<div class="bloc">${L.map(lig).join('')}</div><button data-a="fraisRelance" ${cours ? 'disabled' : ''}>${cours ? 'Vérification…' : 'Vérifier maintenant'}</button><p class="soft">Une donnée en retard n’est jamais présentée comme sûre : l’appli te le dit à l’endroit où elle s’en sert.${quand ? ` Vérifié à ${hh(quand)}.` : ''}</p>`;
   }
   const resume = () => { const m = manque(); return !quand ? 'De quand date chaque source' : muet() ? 'Réseau trop faible pour vérifier' : m.length ? m.map(x => x[0]).join(', ') + ' : pas à jour' : 'Tout est à jour'; };
