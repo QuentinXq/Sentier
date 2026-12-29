@@ -1,6 +1,6 @@
 # Ouvre le site publié avec la vraie carte et range des captures dans la branche « captures ».
 name: Contrôle du site
-on: { workflow_dispatch: {}, push: { branches: [main], paths: ['tracer/**', 'essais/**', '.github/workflows/site.yml'] } }
+on: { workflow_dispatch: {}, push: { branches: [main], paths: ['tracer/**', 'essais/site.py', '.github/workflows/site.yml'] } }
 permissions: { contents: write }
 jobs:
   site:
