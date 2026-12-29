@@ -24,7 +24,7 @@ const Etages = (() => {
   function terrain(M, z) {
     const c = M.filter(m => m.plaf != null); if (c.length < 20) return null; const dans = m => m.plaf - m.alt < 90, pres = c.filter(m => Math.abs(m.alt - z) <= 200 && m.km <= 7).sort((a, b) => a.km - b.km).slice(0, 9), bas = c.filter(m => m.alt < z - 200), r = { ici: null, base: null, haut: null, plaf: null };
     const fond = [...bas].sort((a, b) => a.alt - b.alt).slice(0, Math.max(10, Math.ceil(bas.length / 4))), sous = fond.filter(m => m.plaf < z), nb = pres.filter(dans).length, br = c.filter(m => dans(m) && m.alt < z);
-    if (pres.length < 3 && bas.length < 20) return null; if (pres.length >= 3 && nb >= pres.length / 2) r.e = 'dans'; else if (bas.length >= 10 && sous.length >= fond.length / 2) { r.e = 'dessus'; r.base = med(sous.map(m => m.plaf)); const h = br.map(m => m.alt).sort((a, b) => b - a); r.haut = h.length >= 3 ? h[Math.floor(h.length * .1)] : null; if (pres.length < 3 && r.haut == null) return null; } else r.e = 'hors';
+    if (pres.length < 3 && bas.length < 20) return null; if (pres.length >= 3 && nb >= pres.length / 2) r.e = 'dans'; else if (bas.length >= 10 && sous.length >= fond.length / 2) { r.e = 'dessus'; r.base = med(sous.map(m => m.plaf)); const h = br.map(m => m.alt).sort((a, b) => b - a); r.haut = h.length >= 3 ? Math.max(r.base, h[Math.floor(h.length * .1)]) : null; if (pres.length < 3 && r.haut == null) return null; } else r.e = 'hors';
     if (r.e !== 'dans') { const l = pres.length >= 3 ? pres : c.sort((a, b) => b.alt - a.alt).slice(0, 9), q = med(l.map(m => m.plaf)); if (q > z && q < 6300) r.plaf = q; } return r;
   }
   /* ---------- réunion des avis ---------- */
@@ -46,8 +46,10 @@ const Etages = (() => {
   function phrase(a) { return !a ? '' : a.e === 'dans' ? 'In the clouds' : a.e === 'peut' ? `Possibly in the clouds (${a.nd} of ${a.n} forecasts)` : a.e === 'dessus' ? `Above the clouds: ${mer(a)}` : a.plaf != null ? `Below the clouds: their base is at about ${cent(a.plaf)}` : 'No clouds at this altitude'; }
   // plages de la journée utile (7 h à 20 h) : aujourd'hui s'il en reste, sinon demain
   function journee(E, j) {
-    const l = E.h.filter(x => { const d = new Date(x.t); return x.a && jourISO(d) === j && d.getHours() >= 7 && d.getHours() <= 20; }), o = []; if (l.length < 3) return ''; for (const x of l) { const g = x.a.e === 'peut' ? 'dans' : x.a.e === 'hors' && x.a.plaf != null && x.a.plaf < 4500 ? 'base' : x.a.e, d = o.at(-1); if (d && d.g === g) { d.b = x.t + H; d.l.push(x.a); } else o.push({ g, a: x.t, b: x.t + H, l: [x.a] }); }
-    const he = t => new Date(t).getHours() + '\u00a0h', nom = { dans: s => s.l.every(a => a.e === 'peut') ? 'possibly in the clouds' : 'in the clouds', dessus: s => { const m = med(s.l.map(a => a.haut)); return m != null ? `above, clouds up to about ${cent(m)}` : 'above the clouds'; }, base: s => `below the clouds, base at about ${cent(med(s.l.map(a => a.plaf)))}`, hors: () => 'clear at this altitude' };
+    const l = E.h.filter(x => { const d = new Date(x.t); return x.a && jourISO(d) === j && d.getHours() >= 7 && d.getHours() <= 20; }), o = []; if (l.length < 3) return ''; const G = l.map(x => x.a.e === 'peut' ? 'dans' : x.a.e === 'hors' && x.a.plaf != null && x.a.plaf < E.z + 2000 ? 'base' : x.a.e);
+    // une heure isolée ne coupe pas la phrase, sauf si elle met dans les nuages
+    for (let i = 1; i < G.length - 1; i++) if (G[i] !== 'dans' && G[i - 1] === G[i + 1]) G[i] = G[i - 1]; for (const [i, x] of l.entries()) { const g = G[i], d = o.at(-1); if (d && d.g === g) { d.b = x.t + H; d.l.push(x.a); } else o.push({ g, a: x.t, b: x.t + H, l: [x.a] }); }
+    const he = t => new Date(t).getHours() + '\u00a0h', nom = { dans: s => s.l.every(a => a.e === 'peut') ? 'possibly in the clouds' : 'in the clouds', dessus: s => { const m = med(s.l.map(a => a.haut)); return m != null ? `above, clouds up to about ${cent(m)}` : 'above the clouds'; }, base: s => `below the clouds, base at about ${cent(med(s.l.map(a => a.plaf)) ?? E.z)}`, hors: () => 'clear at this altitude' };
     return o.length === 1 ? nom[o[0].g](o[0]) + ' all day' : o.slice(0, 5).map(s => `${nom[s.g](s)} from ${he(s.a)} to ${he(s.b)}`).join(' ; ');
   }
   // dessin : le temps de gauche à droite, l'altitude de bas en haut, les nuages en gris, ta hauteur en vert

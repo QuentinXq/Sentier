@@ -24,6 +24,6 @@ with sync_playwright() as p:
     g.evaluate("App.actions.fermeTrace&&void 0");g.reload();g.wait_for_timeout(9000)
     for k in('vent','temp','pluie','neige','nuages','avalanche','radar'):
         g.evaluate("k=>void App.actions.cx({dataset:{k}})",k);g.wait_for_timeout(20000);t=g.inner_text('#panel').replace('\n',' ')[:160];v('carte '+k,not any(m in t for m in('ne répond','indisponible','Réessa','charge')),t);P('meteo-'+k)
-    g.evaluate("void App.actions.cx({dataset:{k:'nuages'}})");g.wait_for_timeout(9000);g.evaluate("App.actions.cxEtg({dataset:{i:1}})");g.wait_for_timeout(15000);t=g.inner_text('#panel').replace('\n',' ')[:200];v('carte nuages bas','bas' in t and 'ne répond' not in t,t);P('nuages-bas')
+    g.evaluate("void App.actions.cx({dataset:{k:'nuages'}})");g.wait_for_timeout(9000);g.evaluate("Carte.map.jumpTo({center:[6.3,45.6],zoom:7.2});void App.actions.cxEtg({dataset:{i:1}})");g.wait_for_timeout(4000);g.evaluate("(e=>{e.value=30;e.dispatchEvent(new Event('input',{bubbles:true}))})(document.querySelector('#cxt'))");g.wait_for_timeout(15000);t=g.inner_text('#panel').replace('\n',' ')[:200];v('carte nuages bas','bas' in t and 'ne répond' not in t,t);P('nuages-bas')
     v('aucune erreur',not err,err[:4]);open('captures/resultat.txt','a').write('requêtes ratées :\n'+'\n'.join(sorted(set(rate))[:40])+'\n')
 sys.exit(ko>0)
