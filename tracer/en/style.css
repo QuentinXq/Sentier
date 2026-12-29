@@ -373,3 +373,5 @@ html,body{touch-action:pan-x pan-y}button,a,label,summary,input,select{touch-act
 @media(max-width:819px){#dock #feuille.petit:has(.satj){--max:250px}#dock #feuille.avecx.petit:has(.satj){--max:268px}}
 .lgd.niv i{flex:none}
 @media(max-width:350px){.cxq~.lgd.niv{gap:6px;font-size:10px}}
+.etg .cv0{fill:light-dark(#8fb7a3,#5f9a80)}.etg .cv1{fill:light-dark(#e08a12,#f0a63a)}.etg .cv2{fill:light-dark(#d3281d,#ff6b5e)}.etg .cs{fill:none;stroke:light-dark(#1d2430,#eef1f5);stroke-width:1.6;stroke-linejoin:round}
+.pv.a0,.pv.f1{background:#2a9d50}.pv.a1,.pv.f3{background:#f57c00}.pv.a2,.pv.f4{background:#e02020}.pv.f2{background:#f5c400}

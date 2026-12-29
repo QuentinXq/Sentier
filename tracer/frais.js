@@ -12,6 +12,8 @@ const Frais = (() => {
     ['vig', 'Vigilance Opendatasoft', 'Copie publique, en secours', 30 * H, async () => (await Croise.parOD('74')).t, true],
     ['ava', 'Bulletins d’avalanche', 'Météo-France, par massif', 12 * H, lu('avalanche.json')],
     ['obs', 'Stations de mesure', 'Vent, température et neige mesurés', 3 * H, lu('observations.json')],
+    ['obs', 'Stations suisses SLF', 'Neige et vent mesurés, près de 200 stations', 3 * H, lu('suisse-obs.json'), true],
+    ['ciel', 'Neige Copernicus', 'Neige vue par Sentinel-2, à 25 m près', 72 * H, async () => Date.parse((await Enneige.index()).t), true],
     ['pluie', 'Radar RainViewer', 'Pluie en cours', .75 * H, async () => (await (await va('https://api.rainviewer.com/public/weather-maps.json')).json()).radar.past.at(-1).time * 1000],
     ['pluie', 'Radar Météo-France', 'Deuxième avis, s’il a moins de 25 minutes', 2 * H, lu('radar.json')],
     ['ciel', 'Satellite Meteosat', 'Nuages observés', 1 * H, async () => (await Meteosat.heures('nu')).b],
@@ -20,6 +22,8 @@ const Frais = (() => {
     ['prev', 'Prévisions ECMWF', 'Modèle européen', 18 * H, async () => (await (await va('https://api.open-meteo.com/data/ecmwf_ifs025/static/meta.json')).json()).last_run_availability_time * 1000],
     ['indep', 'Prévisions MétéoSuisse', 'Modèles fins des Alpes, sans Open-Meteo', 18 * H, async () => { const m = (await Voies.index()).modeles; return Math.max(...Object.values(m).map(x => x.ref)) * 1000; }, true],
     ['indep', 'Prévisions DWD en direct', 'Points locaux, sans Open-Meteo', 14 * H, async () => Math.max(...(await Voies.autour([6.87, 45.92])).map(s => Date.parse(s.first_record))), true],
+    ['air', 'Air et pollens Copernicus', 'Prévision européenne, une fois par jour', 40 * H, async () => (await (await va('https://air-quality-api.open-meteo.com/data/cams_europe/static/meta.json')).json()).last_run_availability_time * 1000, true],
+    ...(Incendie.saison() ? [['feu', 'Météo des forêts', 'Danger de feu, publié vers 17 h', 30 * H, async () => { const j = await Croise.prepare('feux.json'); return Date.parse(j.emis); }]] : []),
     ['carte', 'Cartes météo animées', 'Vent, pluie, neige, nuages', 8 * H, async () => { const j = await Croise.prepare('index.json', 'fait'); return j.fait * 1000; }]
   ].filter(x => !SITE || x[0] !== 'carte');
   let E = L.map(() => null), quand = 0, cours = null;

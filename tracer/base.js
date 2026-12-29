@@ -4,7 +4,7 @@
 const SITE = !!window.SITE;
 const App = { actions: {}, changements: {}, glisse: {}, plis: {}, onglet: 'carte' }; // complété par app.js
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const nf = (v, d = 0) => Number(v).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }), km = (m, d = 1) => nf(m / 1000, d) + '\u00a0km', met = v => nf(Math.round(v)) + '\u00a0m';
+const nf = (v, d = 0) => { const s = Number(v).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }); return /^-[0,.]+$/.test(s) ? s.slice(1) : s; }, km = (m, d = 1) => nf(m / 1000, d) + '\u00a0km', met = v => nf(Math.round(v)) + '\u00a0m';
 const jourISO = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'), deISO = s => { const [a, m, j] = String(s).split('-').map(Number); return new Date(a, m - 1, j); };
 const dateFr = (d, o = { weekday: 'short', day: 'numeric', month: 'short' }) => new Date(d).toLocaleDateString('fr-FR', o), nid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 // une seule famille d'icônes au trait pour toute l'appli
