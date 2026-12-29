@@ -2,7 +2,7 @@
 // Chargé seulement par le site, jamais par l'appli.
 'use strict';
 const Site = (() => {
-  const LIEN = 'https://quentinxq.github.io/Sentier/o/', EN = document.documentElement.lang === 'en';
+  const LIEN = 'https://neve-app.fr/o/', EN = document.documentElement.lang === 'en';
   /* ---------- envoi au téléphone ---------- */
   // un QR code doit rester lisible d'un téléphone tenu devant l'écran : on simplifie un peu, jamais au-delà de 12 m
   async function pourQR(T) { for (const [m, t] of [[900, 4], [1500, 9]]) { const r = await Partage.lien(T, m, t); if (r.lg <= m && r.tol <= 12) return r; } return null; }
