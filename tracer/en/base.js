@@ -45,6 +45,8 @@ const Regl = (() => {
 
 // sombre : comme l'iPhone, ou dès la nuit pendant une sortie (effort.js), ou selon le réglage
 const Nuit = { mq: matchMedia('(prefers-color-scheme: dark)'), soir: false, vu: false, get on() { const t = Regl.theme || 'auto'; return t === 'auto' ? Nuit.mq.matches || Nuit.soir : t === 'sombre'; } };
+// fond affiché : en sombre, la carte de nuit par défaut, mais un fond choisi en sombre est respecté ; le choix du mode clair reste à part
+const fondVu = () => !Nuit.on ? Regl.base : Regl.baseNuit || (Regl.base === 'sentier' || Regl.base === 'relief' ? 'nuit' : Regl.base);
 document.documentElement.dataset.theme = Nuit.on ? 'dark' : 'light';
 
 const DB = (() => {

@@ -25,7 +25,7 @@ const Vent = (() => {
       const al = Math.min(1, p.age / 350, (p.vie - p.age) / 450) * Math.min(1, .45 + s / 9), q = p.t.map(z => !relief ? pr(z[0], z[1]) : z[3] === cam ? z[2] : (z[3] = cam, z[2] = pr(z[0], z[1]))); q.push(pr(p.x, p.y)); const n = q.length, e = q[n - 1], d = q[Math.max(0, n - 4)], g = Math.hypot(e[0] - d[0], e[1] - d[1]); if (g < 1.5) continue;
       for (let i = 1; i < n; i++) S[Math.max(0, Math.min(3, Math.floor(i / n * al * 4)))].push(q[i - 1], q[i]); const ux = (e[0] - d[0]) / g, uy = (e[1] - d[1]) / g, m = 4.5; L[Math.max(0, Math.min(3, Math.floor(al * 4)))].push([e[0] - m * ux - m * .75 * uy, e[1] - m * uy + m * .75 * ux], e, [e[0] - m * ux + m * .75 * uy, e[1] - m * uy - m * .75 * ux]);
     }
-    cx.lineCap = cx.lineJoin = 'round'; cx.lineWidth = 1.7; const co = document.documentElement.dataset.theme === 'dark' ? '255,255,255' : '16,32,58';
+    cx.lineCap = cx.lineJoin = 'round'; cx.lineWidth = 1.7; const co = document.documentElement.dataset.fond === 'fonce' ? '255,255,255' : '16,32,58';
     for (let i = 0; i < 4; i++) { cx.strokeStyle = `rgba(${co},${[.14, .34, .58, .85][i]})`; cx.beginPath(); for (let k = 0; k < S[i].length; k += 2) { cx.moveTo(S[i][k][0], S[i][k][1]); cx.lineTo(S[i][k + 1][0], S[i][k + 1][1]); } for (let k = 0; k < L[i].length; k += 3) { cx.moveTo(L[i][k][0], L[i][k][1]); cx.lineTo(L[i][k + 1][0], L[i][k + 1][1]); cx.lineTo(L[i][k + 2][0], L[i][k + 2][1]); } cx.stroke(); }
   }
   const bouge = () => { clearTimeout(tM); tM = setTimeout(() => lit && releve().catch(() => {}), 120); };

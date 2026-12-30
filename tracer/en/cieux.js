@@ -24,9 +24,9 @@ const Cieux = (() => {
   async function infos(m) { if (window.Nuees) { const v = await Nuees.infos(m); meta.set(m, { t: Date.now(), v }); return v; } const x = meta.get(m); if (x && Date.now() - x.t < 9e5) return x.v; const j = await (await va(`${S3}/${m}/latest.json`, { ms: 12000 })).json(), v = { run: j.reference_time, t: j.valid_times || [], v: new Set(j.variables || []) }; meta.set(m, { t: Date.now(), v }); return v; }
   const dans = m => { const z = MOD[m][2], c = map.getCenter(); return !z || c.lng > z[0] && c.lng < z[2] && c.lat > z[1] && c.lat < z[3]; };
   const lien = (m, i, t) => { const p = new Date(i.run).toISOString(), v = new Date(t).toISOString(); return `${S3}/${m}/${p.slice(0, 10).replace(/-/g, '/')}/${p.slice(11, 13)}${p.slice(14, 16)}Z/${v.slice(0, 13)}${v.slice(14, 16)}.om`; };
-  const sombre = () => document.documentElement.dataset.theme === 'dark';
+  const sombre = () => document.documentElement.dataset.fond === 'fonce';
   // sous les noms et les sentiers ; au-dessus des cartes nationales quand l'une d'elles est affichée
-  const avant = () => Carte.NATIONALES[Regl.base] ? 'n-parking' : 'n-riviere';
+  const avant = () => Carte.NATIONALES[fondVu()] ? 'n-parking' : 'n-riviere';
   function ote(x) { if (!x) return; for (const l of x.l) if (map.getLayer(l)) map.removeLayer(l); for (const s of x.s) if (map.getSource(s)) map.removeSource(s); }
   // la nouvelle image est chargée avant de retirer l'ancienne : pas de clignotement quand le temps défile
   function pose(src, couches, tolere) {
