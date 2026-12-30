@@ -3,7 +3,7 @@
 const Widget = (() => {
   const K = 'neve.widget'; let t = 0, der = ''; const lis = () => { try { return JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { return {}; } };
   function jour(n) {
-    const r = Coach.pour(n), d = new Date(); d.setDate(d.getDate() + n); const b = r.semaine && r.semaine.bilan || {}, long = [0, 6].includes(d.getDay()), repos = !!(r.repos || r.course || !(r.min > 0));
+    const r = Coach.pour(n), d = new Date(); d.setDate(d.getDate() + n); const b = r.semaine && r.semaine.bilan || {}, long = r.long, repos = !!(r.repos || r.course || !(r.min > 0));
     return { j: jourISO(d), t: r.titre || '', m: repos ? '' : Calc.hm(r.min * 60), k: repos || !r.km ? '' : `${nf(r.km, 1)} km${r.dp ? ` · +${r.dp} m` : ''}`, n: !repos && (long ? b.longue : b.jeudi) === 'fait' ? 'Optional' : '', repos };
   }
   // le département vient du dernier endroit vérifié : sans réseau, on garde celui déjà trouvé au même endroit

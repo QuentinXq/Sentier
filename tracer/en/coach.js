@@ -6,7 +6,12 @@ const Coach = (() => {
   const RENFO = { A: ['Strength A, lower body', ['Slow squats 3 × 12, 3 s on the way down', 'Forward lunges 3 × 10 per leg', 'Single-leg glute bridge 3 × 10', 'Step-downs 3 × 8 per leg', 'Eccentric calf raises 3 × 12']], B: ['Strength B, core', ['Plank 3 × 30 to 45 s', 'Side plank 3 × 30 s per side', 'Dead bug 3 × 10 per side', 'Single-leg balance 3 × 30 s', 'Superman 3 × 12']] };
   // la fiche du matin règle la forme du jour
   let dormi = ''; const dort = () => { forme = { sommeil: 2, jambes: 2, douleur: 0, malade: false, ...(typeof Suivi === 'undefined' ? {} : Suivi.forme()) }; dormi = jourISO(); };
-  function calcule() { if (dormi !== jourISO()) dort(); if (long === null) long = [0, 6].includes(auj().getDay()); const c = Regl.course; return Plan.conseil({ date: auj(), debut: deISO(Regl.debut), course: c.date ? { date: deISO(c.date), km: c.km, dp: c.dp, min: Prepa.minObjectif() } : null, histo: lues(), autres: Suivi.autres(), forme, facile: Regl.facile, vma: Suivi.test(), long }); }
+  const entree = (date = auj()) => { const c = Regl.course; return { date, debut: deISO(Regl.debut), course: c.date ? { date: deISO(c.date), km: c.km, dp: c.dp, min: Prepa.minObjectif() } : null, histo: lues() }; };
+  let quandMeme = ''; // jour où l'on veut courir alors que le calendrier ne prévoit rien
+  function calcule() {
+    if (dormi !== jourISO()) { dort(); long = null; } const R = Agenda.regle(), J = R ? Agenda.du(auj()) : null, L = long ?? (R ? !!J && J.q === 'longue' : [0, 6].includes(auj().getDay())), r = Plan.conseil({ ...entree(), autres: Suivi.autres(), forme, facile: Regl.facile, vma: Suivi.test(), long: L, place: J });
+    r.long = L; if (R && !J && !r.repos && !r.course && !r.avant && !r.fini && !r.recup && quandMeme !== jourISO()) { r.libre = Agenda.sports(auj()); r.suite = Agenda.prochaine(); } return r;
+  }
   // sorties avec leur temps en mouvement et leurs kilomètres ramenés au plat, quand le GPS les donne
   let vues = [], cleV = ''; function lues() { const k = [Carnet.version, Carnet.l.length, jourISO(), Regl.apprend].join(); if (k !== cleV) { cleV = k; vues = Carnet.l.map(s => { if (!s.pts || s.act !== 'route' && s.act !== 'trail' || Calc.jours(new Date(s.date), auj()) > 75) return s; try { const o = Bilan.act(s); if (!o) return s; const K = Calc.kilometres(o); return { ...s, sec: K.reduce((t, x) => t + x.sec, 0), eq: K.reduce((t, x) => t + x.sec / x.plat, 0) }; } catch (e) { return s; } }); } return Regl.apprend ? vues : Carnet.l.map(s => ({ ...s, km: 0 })); }
   // le calcul de la séance, ligne par ligne : ce qui était prévu, ce qui l'a changé, ce qu'il en reste
@@ -14,8 +19,10 @@ const Coach = (() => {
     const n = r.pas || [], L = (t, v, c = '', x = '') => `<div class="pasl ${c}"><span class="grow">${t}</span>${x ? `<small>${x}</small>` : ''}<b>${v}</b></div>`;
     return `<details class="prq" data-d="pourquoi" ${plis.has('pourquoi') ? 'open' : ''}><summary><span class="grow"><b>${esc(r.raisons[0])}</b><small>Why this session?</small></span></summary>${n.length ? `<div class="pas2">${n.map((p, i) => L(esc(p.t), Calc.hm(p.min * 60), '', i ? [p.pc ? (p.pc > 0 ? '+' : '−') + nf(Math.abs(p.pc)) + '%' : '', p.doux ? 'no intensity' : ''].filter(Boolean).join(', ') : '')).join('')}${L('Your session', Calc.hm(r.min * 60), 'tot')}</div>` : ''}${r.raisons.slice(1).map(x => `<p>${esc(x)}</p>`).join('')}<p class="soft">${r.type === 'cote' ? 'Uphill, run by effort, not by pace; jog back down.' : r.type === 'vite' ? 'Warm up for 15 min at an easy pace before the blocks, and finish with 5 to 10 relaxed minutes.' : 'You should be able to speak in full sentences. If you can’t, slow down or walk.'}</p><p class="soft">${r.al.src === 'sorties' ? `Paces worked out from your last ${r.al.n} runs${r.al.test ? ' and your 6-minute test' : ''}, adjusted to flat ground.` : r.al.src === 'test' ? 'Paces taken from your 6-minute test.' : 'Paces taken from the easy pace in your profile. With 3 recent runs, I work them out myself.'}</p></details>`;
   }
+  // le calendrier ne prévoit pas de course aujourd'hui
+  function libreH(r) { const a = r.libre, p = r.suite, meme = p && jourISO(Calc.lundi(p.date)) === jourISO(Calc.lundi(auj())); return `<div class="hero nuit"><small>No run planned</small><b>${a.length ? esc(a.map(Agenda.nomA).join(' et ')) : 'Rest'}</b></div>${p ? `<p>Next run ${dateFr(p.date, { weekday: 'long' })}: ${Agenda.titreC(p).toLowerCase()}, ${Calc.hm(p.min * 60)}.</p>` : ''}${meme ? `<button data-a="agDeplace" data-q="${p.q}" data-j="${jourISO()}">Run today instead</button>` : '<button data-a="quandMeme">Run anyway</button>'}`; }
   function seance(r) {
-    const type = r.recup || r.fini || r.avant ? '' : `<div class="seg" role="group" aria-label="Session type"><button data-a="long" data-v="" aria-pressed="${!long}">Session</button><button data-a="long" data-v="1" aria-pressed="${long}">Long run</button></div>`;
+    const type = r.recup || r.fini || r.avant ? '' : `<div class="seg" role="group" aria-label="Session type"><button data-a="long" data-v="" aria-pressed="${!r.long}">Session</button><button data-a="long" data-v="1" aria-pressed="${r.long}">Long run</button></div>`;
     if (r.repos || r.course) return `<div class="hero ${r.repos ? 'nuit' : 'jour'}"><small>${r.course ? 'Today is the day' : 'No run'}</small><b>${esc(r.titre)}</b></div>${r.raisons.map(x => `<p>${esc(x)}</p>`).join('')}`;
     const f = Calc.allure, e = r.type === 'vite' ? r.seuilA : r.ef; return `${type}<div class="hero jour"><small>${esc(r.titre)}</small><b>${Calc.hm(r.min * 60)}</b>${r.detail ? `<span>${esc(r.detail)}</span>` : ''}<span class="hl"><span>${r.type === 'vite' ? 'Threshold ' : ''}${f(e[0])} to ${f(e[1])} /km</span><span>${nf(r.km, 1)} km</span>${r.dp ? `<span>+${r.dp} m</span>` : ''}</span></div>${pourquoi(r)}
       <div class="duo"><button class="go" data-a="boucleSeance">Find a route</button><button data-a="seance">Guided session</button></div>`;
@@ -29,11 +36,7 @@ const Coach = (() => {
   for (const k of ['but', 'charge', 'prog', 'renfo']) App.plis[k] = o => { if (o === plis.has(k)) return; o ? plis.add(k) : plis.delete(k); App.rend(true); };
   App.plis.pourquoi = o => { o ? plis.add('pourquoi') : plis.delete('pourquoi'); };
   const ETAT = { fait: ['✓ Faite', 'good'], court: ['Cut short', 'orgt'], non: ['Not done', 'soft'] };
-  // la semaine en cours : ce qui est fait, ce qui reste
-  function semaineH(r) {
-    if (r.avant || r.fini || r.recup) return ''; const s = r.semaine, b = s.bilan || {}, L = (t, x, e) => `<div class="ligne"><span class="grow"><b>${t}</b><small>${x}</small></span><small class="${e === 'fait' || e === 'court' ? ETAT[e][1] : 'soft'}">${e === 'fait' || e === 'court' ? ETAT[e][0] : 'To do'}</small></div>`;
-    return `<h3>Your week${App.aide('suiviC')}</h3><div class="bloc">${L('Session', `${s.jeudi.min} min${s.jeudi.detail ? ' · ' + esc(s.jeudi.detail) : ', easy'}`, b.jeudi)}${s.longue.min ? L('Long run', Calc.hm(s.longue.min * 60) + (s.longue.dp ? ` · +${s.longue.dp} m` : ''), b.longue) : ''}</div>${r.reg ? `<p class="soft">Last four weeks: <b>${r.reg.faits} of ${r.reg.total}</b> sessions done${r.reg.demi ? `, ${r.reg.demi} cut short` : ''}. Don’t make up a missed session: just carry on.</p>` : ''}`;
-  }
+  const regH = r => r.reg && !r.avant && !r.fini && !r.recup ? `<p class="soft">Last four weeks: <b>${r.reg.faits} of ${r.reg.total}</b> sessions done${r.reg.demi ? `, ${r.reg.demi} cut short` : ''}.</p>` : '';
   // ce que la course demande, et jusqu'où le programme peut monter d'ici là
   function butH(r) {
     const b = r.but, c = Regl.course; if (!r.vise) return ''; if (!b.min) return '<p class="soft">Add your race distance and elevation gain in the Race tab: the plan will adapt to it.</p>';
@@ -43,15 +46,15 @@ const Coach = (() => {
     const c = r.cal; return `<div class="bloc prog">${c.map((s, i) => `<div class="ligne ${i === r.n && !r.avant ? 'ici' : ''}"><span class="num">${s.n}</span><span class="grow"><b>${s.jeudi.min} min${s.jeudi.detail ? ' · ' + esc(s.jeudi.detail) : ' easy'}</b><small>${s.longue.min ? 'Long ' + Calc.hm(s.longue.min * 60) + (s.longue.dp ? ` · +${s.longue.dp} m` : '') : ''}${s.longue.note ? (s.longue.min ? ' · ' : '') + esc(s.longue.note) : ''}${s.allegee ? ' · easy week' : ''}${s.reprise ? ' · reprise' : ''}</small></span><small>${s.bilan && !s.encours ? [['Session', s.bilan.jeudi], ['Long', s.bilan.longue]].filter(x => x[1]).map(([t, e]) => `<span class="${ETAT[e][1]}">${t} ${{ fait: '✓', court: '~', non: '✕' }[e]}</span>`).join('<br>') : esc(s.phase)}</small></div>`).join('')}</div>`;
   }
   function rendu() {
-    const r = res = calcule(), d = auj().getDay(), c = Regl.course;
-    const jour = d === 1 ? 'A' : d === 5 ? 'B' : null, ph = r.recup ? 'Recovering from your race. Pick a new goal whenever you like.' : r.avant ? 'The programme hasn’t started yet.' : r.fini ? 'Programme finished. Set a new goal in the settings.' : `Week ${r.n + 1} of ${r.total} · ${r.semaine.phase}${r.semaine.allegee ? ' · easy' : ''}${r.vides ? ` · shifted by ${r.vides} week${r.vides > 1 ? 's' : ''} without running` : ''}`;
+    const r = res = calcule(), c = Regl.course;
+    const ks = Agenda.sports(auj()).map(a => a.k), jour = ks.includes('bas') ? 'A' : ks.includes('gainage') ? 'B' : null, ph = r.recup ? 'Recovering from your race. Pick a new goal whenever you like.' : r.avant ? 'The programme hasn’t started yet.' : r.fini ? 'Programme finished. Set a new goal in the settings.' : `Week ${r.n + 1} of ${r.total} · ${r.semaine.phase}${r.semaine.allegee ? ' · easy' : ''}${r.vides ? ` · shifted by ${r.vides} week${r.vides > 1 ? 's' : ''} without running` : ''}`;
     const M = Frais.manque(), J = c.date ? Calc.jours(auj(), deISO(c.date)) : null, ch = r.charge;
     return { h: `<div>${App.tetiere('Coach', `<button class="rondb" data-a="compte" aria-label="Account and settings">${App.pic('compte', 21)}</button>`, true)}${App.partieC('coach')}<p class="soft">${dateFr(auj(), { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, x => x.toUpperCase())}. ${esc(ph)}</p></div>
-      ${M.length ? `<button class="alerte org urg" data-a="etatDonnees"><b>${M.map(x => x[0]).join(', ')}: out of date</b><span>${M[0][1]}</span></button>` : ''}${seance(r)}
-      ${Jour.h(r.repos ? 0 : r.min)}${formeH()}${semaineH(r)}<hr>
+      ${M.length ? `<button class="alerte org urg" data-a="etatDonnees"><b>${M.map(x => x[0]).join(', ')}: out of date</b><span>${M[0][1]}</span></button>` : ''}${r.libre ? libreH(r) : seance(r)}
+      ${Jour.h(r.repos || r.libre ? 0 : r.min)}${formeH()}${Agenda.h()}${regH(r)}<hr>
       ${r.vise ? pli('but', 'Towards your race', `in ${J} day${J > 1 ? 's' : ''}`, () => butH(r)) : ''}
       ${Carnet.l.length || ch.autre ? pli('charge', 'Training load', Forme.ETATS[ch.etat], () => `${Forme.chargeH(true)}<button data-a="aide" data-k="charge">How it is calculated</button>`) : ''}
-      ${pli('renfo', 'Strength', jour ? 'planned today' : d === 2 ? 'Tuesday: climbing' : '', () => `${jour ? `<div class="note"><b>${RENFO[jour][0]}, 15 to 20 min</b><ul>${RENFO[jour][1].map(x => `<li>${x}</li>`).join('')}</ul></div>` : `<p>${d === 2 ? 'If you run too, keep it short and easy.' : 'Nothing planned today: lower body on Monday, core on Friday.'}</p>`}<button data-a="suAutre">Log climbing, strength or cycling</button>`)}
+      ${pli('renfo', 'Strength', jour ? 'planned today' : '', () => `${(jour ? [jour] : ['A', 'B']).map(k => `<div class="note"><b>${RENFO[k][0]}, 15 to 20 min</b><ul>${RENFO[k][1].map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}<p class="soft">Twice a week is enough. Add them to the calendar: “Leg strength” and “Core”.</p><button data-a="suAutre">Log a finished session</button>`)}
       ${pli('prog', 'Full plan', r.fini ? '' : `${r.total} weeks`, () => programme(r))}
       <p class="soft">General training guidance, not medical advice. Chest pain, feeling faint or unusual breathlessness: stop and call 112 (15 in France).</p>` };
   }
@@ -83,20 +86,21 @@ const Coach = (() => {
     if (jeton !== arretBoucle) return; cherche = ''; const neuf = boucles.length; if (!neuf) { boucles = avant; dessineB(); } if (!neuf) dit(err ? 'Routing isn’t responding. Try again in a moment.' : 'I couldn’t find a loop of that length here. Try another distance.'); garde(); App.rend(); if (boucles.length && visible()) Carte.aPlat(boucles.flatMap(b => b.c));
   }
   // la séance d'un des prochains jours, comme si rien n'était fait d'ici là
-  const pour = n => { if (!n) return calcule(); if (dormi !== jourISO()) dort(); const d = auj(), c = Regl.course; d.setDate(d.getDate() + n); return Plan.conseil({ date: d, debut: deISO(Regl.debut), course: c.date ? { date: deISO(c.date), km: c.km, dp: c.dp, min: Prepa.minObjectif() } : null, histo: lues(), autres: Suivi.autres(), forme: { ...forme, sommeil: 2, jambes: 2, pouls: false }, facile: Regl.facile, vma: Suivi.test(), long: [0, 6].includes(d.getDay()) }); };
+  const pour = n => { if (!n) { const r = calcule(); return r.libre ? repos(r, r.libre) : r; } if (dormi !== jourISO()) dort(); const d = auj(); d.setDate(d.getDate() + n); const R = Agenda.regle(), J = R ? Agenda.du(d) : null, r = Plan.conseil({ ...entree(d), autres: Suivi.autres(), forme: { ...forme, sommeil: 2, jambes: 2, pouls: false }, facile: Regl.facile, vma: Suivi.test(), long: R ? !!J && J.q === 'longue' : [0, 6].includes(d.getDay()), place: J }); r.long = R ? !!J && J.q === 'longue' : [0, 6].includes(d.getDay()); return R && !J && !r.course ? repos(r, Agenda.sports(d)) : r; };
+  const repos = (r, a) => ({ ...r, repos: true, min: 0, titre: a.length ? a.map(Agenda.nomA).join(' et ') : 'Rest' });
   // la séance qui reste à faire aujourd'hui, ou rien
-  const duJour = () => { try { const r = calcule(), b = r.semaine && r.semaine.bilan || {}; return r.repos || r.course || r.avant || r.fini || !(r.min > 0) || (long ? b.longue : b.jeudi) === 'fait' ? null : res = r; } catch (e) { return null; } };
+  const duJour = () => { try { const r = calcule(), b = r.semaine && r.semaine.bilan || {}; return r.libre || r.repos || r.course || r.avant || r.fini || !(r.min > 0) || (r.long ? b.longue : b.jeudi) === 'fait' ? null : res = r; } catch (e) { return null; } };
   const visible = () => ouvert && !Trace.t && !Sortie.active;
   // les boucles proposées restent en mémoire, même après avoir fermé l'appli
   const garde = () => (boucles && boucles.length ? DB.met('divers', { id: 'boucles', km0, pref, boucles }) : DB.ote('divers', 'boucles')).catch(() => {});
   async function recharge() { try { const d = await DB.lit('divers', 'boucles'); if (d && !boucles) { ({ km0, pref, boucles } = d); if (App.onglet === 'coach') App.rend(true); } } catch (e) {} }
   const dessineB = () => Carte.pret.then(() => Carte.pose('candidats', (visible() && boucles || []).map((b, i) => Carte.li(b.c.map(p => p.slice(0, 2)), { c: COUL[i], o: 1 })).reverse()));
-  Object.assign(App.actions, {
+  Object.assign(App.actions, { quandMeme: () => { quandMeme = jourISO(); App.rend(true); },
     forme: b => { const n = b.dataset.n; forme[n] = n === 'ill' ? b.dataset.v === '1' : +b.dataset.v; Suivi.note(n, forme[n]); App.rend(true); }, long: b => { long = !!b.dataset.v; App.rend(true); },
     ouvreBoucles: () => { km0 = km0 || 8; boucles = boucles || []; ouvert = true; dessineB(); App.va('traces'); if (boucles.length && visible()) Carte.aPlat(boucles.flatMap(b => b.c)); }, oublieBoucles: () => { arretBoucle++; cherche = ''; boucles = []; garde(); dessineB(); App.rend(); }, boucleSeance: () => { km0 = Calc.borne(Math.round(res.km * 2) / 2, 3, 40); pref = res.dp || res.type === 'cote' ? 'denivele' : 'chemins'; lance(); }, pref: b => { pref = b.dataset.v; App.rend(true); },
     chercheBoucles: lance, stopBoucles: () => { arretBoucle++; cherche = ''; garde(); App.rend(); }, fermeBoucles: () => { if (cherche) { arretBoucle++; cherche = ''; garde(); } ouvert = false; dessineB(); App.rend(); },
     prendBoucle: async b => { const o = boucles[+b.dataset.i]; arretBoucle++; cherche = ''; garde(); const a = o.c[0].slice(0, 2); await Trace.depuisLigne({ nom: 'Loop of ' + km(o.L, 0), act: 'trail', segs: [{ c: o.c, t: o.t, ch: o.ch }], cp: [{ p: a }, { p: o.c.at(-1).slice(0, 2) }] }); }
   });
   App.glisse.bk = e => { km0 = +e.value; $('#bkv').textContent = nf(km0, 1) + ' km'; };
-  return { get seance() { return res; }, conseil: () => res = calcule(), duJour, pour, dort, rendu, renduBoucles, recharge, dessineB, get visible() { return visible(); }, get ouvert() { return ouvert; } };
+  return { entree, get seance() { return res; }, conseil: () => res = calcule(), duJour, pour, dort, rendu, renduBoucles, recharge, dessineB, get visible() { return visible(); }, get ouvert() { return ouvert; } };
 })();

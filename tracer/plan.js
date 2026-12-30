@@ -85,7 +85,7 @@ const Plan = (() => {
   /* ---------- charge : durée × effort ressenti, 7 derniers jours contre la moyenne des 4 semaines d'avant ---------- */
   const EFFORT = { route: 4, trail: 4, rando: 3, alpi: 4 }, poids = h => h.min * (h.rpe || EFFORT[h.act] || 4);
   // autres sports : durée par défaut et part comptée, car ils fatiguent moins les jambes que la course
-  const AUTRES = { salle: [60, .6], escalade: [90, .5], velo: [60, .7], bas: [20, .8], gainage: [15, .4], mobilite: [0, 0] }, poidsA = a => { const t = AUTRES[a.k] || [0, 0]; return (a.min || t[0]) * (a.rpe || 4) * t[1]; };
+  const AUTRES = { salle: [60, .6], escalade: [90, .5], velo: [60, .7], natation: [45, .3], ski: [180, .8], collectif: [75, .9], bas: [20, .8], gainage: [15, .4], mobilite: [20, 0], autre: [60, .6] }, poidsA = a => { const t = AUTRES[a.k] || AUTRES.autre; return (a.min || t[0]) * (a.rpe || 4) * t[1]; };
   function charge(histo, autres, date) {
     const l = histo.map(h => ({ j: jours(new Date(h.date), date), c: poids(h) })), a = (autres || []).map(h => ({ j: jours(h.jour, date), c: poidsA(h) })).filter(h => h.c > 0 && h.j >= 0), som = (l, x, y) => l.filter(h => h.j >= x && h.j < y).reduce((s, h) => s + h.c, 0), tous = [...l, ...a].filter(h => h.j >= 0 && h.j < 35);
     // sport noté depuis moins de trois semaines : il se voit dans le graphique, mais ne fait pas encore monter l'alerte
@@ -113,7 +113,7 @@ const Plan = (() => {
   }
 
   /* Le conseil du jour. forme : {sommeil:1-3, jambes:1-3, douleur:0-3, malade, pouls} ; autres : [{k, jour, min, rpe}] */
-  function conseil({ date, debut, course, histo, autres = [], forme, facile, vma, long }) {
+  function conseil({ date, debut, course, histo, autres = [], forme, facile, vma, long, place = null }) {
     const p = programme({ date, debut, course, histo }), { L, cal, rep } = p, S = cal[p.k], c = L.filter(court), arret = c.length ? c[0].j : null, al = allures(L, facile, vma), ef = [...al.ef], ch = charge(histo, autres, date), raisons = [], J = p.vise ? jours(date, p.vise.date) : null, b = S.bilan || {};
     const res = { ...p, semaine: S, total: cal.length, arret, raisons, ef, al, seuilA: al.seuil, charge: ch, type: 'ef', repos: false }, stop = (titre, ...r) => ({ ...res, repos: true, titre, raisons: r }), pl = n => n > 1 ? 's' : '';
     if (forme.malade) return stop('Repos', 'Tu te sens malade : pas de course aujourd’hui. Reprends en douceur une fois les symptômes passés, et vois un médecin si ça dure ou si tu as de la fièvre.');
@@ -131,6 +131,7 @@ const Plan = (() => {
     else if (J > 0 && J <= 2) { doux(25); raisons.push('Ta course est dans ' + J + ' jour' + pl(J) + ' : juste de quoi te dérouiller.'); }
     else if (long ? b.longue === 'fait' : b.jeudi === 'fait') { doux(40); raisons.push(long ? 'Ta sortie longue de la semaine est faite : un footing facile, ou du repos.' : 'Ta séance de la semaine est faite : un footing facile en plus, ou du repos.'); }
     vu(p.recup ? 'Récupération après ta course' : J > 0 && J <= 2 ? 'Course dans moins de trois jours' : 'Déjà fait cette semaine');
+    if (place && place.allege && type !== 'reprise') { doux(); min *= .6; raisons.push('Un autre sport est prévu aujourd’hui : course plus courte et facile.'); vu('Autre sport le même jour'); } else if (place && place.doux && (type === 'vite' || type === 'cote')) { doux(); raisons.push('Autre effort juste avant ou juste après : pas d’intensité.'); vu('Effort dur à côté'); }
     if (arret == null) raisons.push('Aucune course enregistrée : je suis le programme tel quel. Ajoute tes dernières sorties pour un conseil ajusté.');
     else if (rep && rep.encours) raisons.push(rep.g > 56 ? `${rep.g} jours sans courir : on reprend en alternant course et marche, puis on remonte sur 6 semaines.` : `${rep.g} jours sans courir : on reprend plus court et sans intensité, puis on remonte sur ${rep.d / 7} semaine${pl(rep.d / 7)}.`);
     else if (rep && rep.d < 14) raisons.push(`Reprise après ${rep.g} jours d’arrêt : cette semaine, un peu plus court et sans forcer.`);
@@ -150,5 +151,16 @@ const Plan = (() => {
     if (arret > 14 || q.length > 1) { ef[0] += 15; ef[1] += 25; }
     const titre = type === 'reprise' ? 'Reprise douce' : type === 'long' ? 'Sortie longue' : vif() ? 'Séance qualité' : 'Footing facile'; return { ...res, titre, type, min, detail, dp, km: distance(min, (ef[0] + ef[1]) / 2 * (type === 'reprise' ? 1.15 : 1), dp) };
   }
-  return { cible, calendrier, programme, conseil, allures, charge, distance, reprise, niveau, lis, AUTRES };
+  /* ---------- placement dans la semaine ----------
+     s, l : minutes de la séance et de la sortie longue (0 : rien à placer). jours : jours permis, 0 lundi à 6 dimanche. acts : autres sports de chaque jour.
+     Un autre sport prend le jour : la course va ailleurs, au plus près. Sans autre choix, elle reste et devient plus courte et facile. */
+  const bloque = a => poidsA(a) >= 60, lourd = a => poidsA(a) >= 220;
+  function place({ s, l, dur, jours: ok, acts, pref = null, fixe = {}, course = null, avant = null, faits = [], des = 0 }) {
+    const J = [0, 1, 2, 3, 4, 5, 6], pris = J.map(d => acts[d].some(bloque)), veille = d => d > 0 && acts[d - 1].some(lourd), libre = d => d >= des && !faits.includes(d) && (course == null || d < course);
+    const choix = (v, f) => !v ? [null] : f != null && libre(f) ? [f] : [...J.filter(d => libre(d) && ok.includes(d)), null], cp = pref ?? (ok.includes(6) || !ok.length ? 6 : ok.includes(5) ? 5 : ok.at(-1));
+    const proche = d => faits.some(f => Math.abs(f - d) === 1) || avant != null && d - avant === 1, cout = (d, cible, dure) => (d === cible ? 0 : .4 + Math.abs(d - cible) * .3) + (pris[d] ? 20 : 0) + (proche(d) ? 4 : 0) + (dure && veille(d) ? 2 : 0) + (course != null && course - d <= 2 ? 6 : 0);
+    let best = null; for (const a of choix(s, fixe.s)) for (const b of choix(l, fixe.l)) { if (a != null && a === b) continue; const c = (a == null ? s ? 45 : 0 : cout(a, 3, dur)) + (b == null ? l ? 70 : 0 : cout(b, cp, true)) + (a != null && b != null && Math.abs(a - b) === 1 ? 5 : 0); if (!best || c < best.c - 1e-9) best = { c, a, b }; }
+    const dit = (d, autre) => d == null ? null : { d, allege: pris[d], doux: pris[d] || proche(d) || autre != null && Math.abs(autre - d) === 1 || veille(d) }; if (!best) return { s: null, l: null }; const o = { s: dit(best.a, best.b), l: dit(best.b, null) }; if (o.s && !dur) o.s.doux = o.s.allege; if (o.l) o.l.doux = o.l.allege; return o;
+  }
+  return { place, bloque, poidsA, cible, calendrier, programme, conseil, allures, charge, distance, reprise, niveau, lis, AUTRES };
 })();
