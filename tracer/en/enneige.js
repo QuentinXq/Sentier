@@ -2,7 +2,7 @@
 // Chaque point garde la dernière vue sans nuage, avec son jour. Vu enneigé ne dit ni l'épaisseur, ni la dureté.
 'use strict';
 const Enneige = (() => {
-  const P = 1024, RACINE = SITE ? 'https://raw.githubusercontent.com/QuentinXq/Sentier/neige/' : (window.Natif ? 'sentier://localhost' : '') + '/_m/', TEINTE = [[176, 150, 104, 80], [150, 200, 246, 150], [104, 168, 236, 155], [66, 134, 220, 155], [28, 88, 188, 160]], NOM = ['no snow', 'a few snow patches', 'snow in places', 'snow almost everywhere', 'snow everywhere'], memo = new Map();
+  const P = 1024, RACINE = SITE ? 'https://raw.githubusercontent.com/QuentinXq/Sentier/neige/' : (window.Natif ? 'sentier://localhost' : '') + '/_m/', TEINTE = [[186, 156, 100, 115], [150, 200, 246, 150], [104, 168, 236, 155], [66, 134, 220, 155], [28, 88, 188, 160]], NOM = ['no snow', 'a few snow patches', 'snow in places', 'snow almost everywhere', 'snow everywhere'], memo = new Map();
   const auj = () => Math.floor(Date.now() / 864e5), age = o => ((auj() - (o - 1) % 24) % 24 + 24) % 24, classe = o => Math.floor((o - 1) / 48), faible = o => Math.floor((o - 1) / 24) % 2 === 1;
   let I = null, cours = null;
   async function index() { if (I && Date.now() - I.q < 9e5) return I.j; if (cours) return cours; return cours = (async () => { try { const j = await (await va(RACINE + 'neige20.json', { cache: 'no-store' })).json(); if (j.v !== 1) throw new Error('version'); if (Date.now() - Date.parse(j.t) > 5 * 864e5) throw new Error('images anciennes'); if (I && I.j.f !== j.f) memo.clear(); I = { q: Date.now(), j }; return j; } finally { cours = null; } })(); }
