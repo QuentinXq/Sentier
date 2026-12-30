@@ -15,7 +15,7 @@ const Stations = (() => {
     // le réseau du pays doit répondre ; l'autre complète près de la frontière
     const P = paysDe(p), R = await Promise.allSettled(['observations.json', 'suisse-obs.json'].map(fichier)), ko = P === 'FR' ? 0 : P === 'CH' ? 1 : -1; if (ko >= 0 && R[ko].status === 'rejected') throw R[ko].reason;
     const l = R.flatMap(r => r.status === 'fulfilled' ? choisit(r.value, p, z, 0) : []).sort((a, b) => a.k - b.k).slice(0, 3); if (!l.length) return { t: 0, l }; const t = Math.min(...l.map(s => s.quand));
-    try { const a = jourISO(new Date(t)), x = await Croise.modeles(l.map(s => ({ p: s.p, z: s.alt })), a, a); l.forEach((s, i) => { const h = new Date(s.quand + x[i].dec * 1000).toISOString().slice(0, 13), k = x[i].heures.findIndex(v => v.slice(0, 13) === h); if (k < 0) return; const c = Croise.heure(x[i], k); if (c && c.n) { s.pt = c.t; s.praf = c.raf; } }); } catch (e) {}
+    try { const a = jourISO(new Date(t)), x = await Croise.modeles(l.map(s => ({ p: s.p, z: s.alt })), a, jourISO(new Date(Math.max(...l.map(s => s.quand)) + 864e5))); l.forEach((s, i) => { const h = new Date(s.quand + x[i].dec * 1000).toISOString().slice(0, 13), k = x[i].heures.findIndex(v => v.slice(0, 13) === h); if (k < 0) return; const c = Croise.heure(x[i], k); if (c && c.n) { s.pt = c.t; s.praf = c.raf; } }); } catch (e) {}
     return { t, l };
   }
   function vu(p, z) { const k = p.map(v => v.toFixed(2)).join() + Math.round((z || 0) / 100), m = memo.get(k); if (m && Date.now() - m.t < (m.v === 'erreur' ? 6e4 : 9e5)) return m.v; if (!navigator.onLine) return 'reseau'; const o = { t: Date.now(), v: 'charge' }; memo.set(k, o); o.p = pres(p, z).then(v => { o.v = v; }, () => { o.v = 'erreur'; }).then(() => App.rend(true)); return o.v; }
