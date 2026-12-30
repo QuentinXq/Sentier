@@ -35,6 +35,7 @@ with sync_playwright() as p:
     g.evaluate("App.actions.fermeTrace&&void 0");g.reload();g.wait_for_timeout(9000)
     for k in('vent','temp','pluie','neige','nuages','avalanche'):
         g.evaluate("k=>void App.actions.cx({dataset:{k}})",k);g.wait_for_timeout(20000);t=g.inner_text('#panel').replace('\n',' ')[:160];v('carte '+k,not any(m in t for m in('ne répond','indisponible','Réessa','charge')),t);P('meteo-'+k)
+    g.evaluate("document.querySelector('#nav button').click()");g.wait_for_timeout(1500);v('vignettes des fonds',g.evaluate("document.querySelectorAll('.vues i').length===4"));P('fonds')
     g.evaluate("Carte.map.jumpTo({center:[4.5,46.5],zoom:5});void App.actions.cx({dataset:{k:'radar'}})");g.wait_for_timeout(15000);t=g.inner_text('#panel').replace('\n',' ')[:160];v('pluie mesurée puis prévue','Mesuré' in t and 'Prévu' in t and g.evaluate("+$('#cxt').max")>30,t);P('pluie-mesure')
     g.evaluate("(e=>{e.value=14;e.dispatchEvent(new Event('input',{bubbles:true}))})(document.querySelector('#cxt'))");g.wait_for_timeout(15000);t=g.inner_text('#panel').replace('\n',' ')[:100];v('pluie prévue','Prévu,' in t,t);P('pluie-prevue')
     w=g.evaluate("""async()=>{const l=await Radar.liste(),u=l.at(-1).u,o=[];for(let a=-8;a<20;a+=.7)for(let b=37;b<57;b+=.5)o.push(Radar.valeur(u,[a,b]));const r=await Promise.allSettled(o),q=r.filter(x=>x.status==='fulfilled').map(x=>x.value);return [r.length,q.length,q.filter(x=>x>0).length,Math.max(...q),new Date(l.at(-1).t).toISOString()]}""");v('radar réel relu',w[0]==w[1] and w[2]>0,w)
