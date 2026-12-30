@@ -1,0 +1,10 @@
+on: {push: {branches: [meteo-essai]}}
+permissions: {contents: write}
+jobs:
+  a:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir sortie; pip install -q playwright; playwright install --with-deps chromium >/dev/null; python3 meteo/explore.py > sortie/res.txt 2>&1 || true
+      - run: cd sortie; git init -q; git add -A; git -c user.name=x -c user.email=x@x commit -qm r; git push -qf https://x:${{github.token}}@github.com/${{github.repository}} HEAD:meteo-resultats
