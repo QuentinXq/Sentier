@@ -36,7 +36,7 @@ with sync_playwright() as p:
     for k in('vent','temp','pluie','neige','nuages','avalanche'):
         g.evaluate("k=>void App.actions.cx({dataset:{k}})",k);g.wait_for_timeout(20000);t=g.inner_text('#panel').replace('\n',' ')[:160];v('carte '+k,not any(m in t for m in('ne répond','indisponible','Réessa','charge')),t);P('meteo-'+k)
     g.evaluate("document.querySelector('#nav button').click()");g.wait_for_timeout(1500);v('vignettes des fonds',g.evaluate("document.querySelectorAll('.vues i').length===4"));P('fonds')
-    g.evaluate("document.querySelector('.thm').previousElementSibling.scrollIntoView({block:'start'})");g.wait_for_timeout(800);v('menu météo par thèmes',g.evaluate("document.querySelectorAll('.gmet button').length===12"));P('menu-meteo')
+    g.evaluate("document.querySelector('.thm').previousElementSibling.scrollIntoView({block:'start'})");g.wait_for_timeout(800);v('menu météo par thèmes',g.evaluate("document.querySelectorAll('.gmet button').length===11"));P('menu-meteo')
     n=g.context.browser.new_context(viewport={'width':393,'height':852},device_scale_factor=2,color_scheme='dark',locale='fr-FR',has_touch=True).new_page();n.goto(g.url.split('#')[0]);n.wait_for_timeout(7000);n.evaluate("Carte.map.jumpTo({center:[6.2,45.85],zoom:10.6});document.querySelector('#nav button').click()");n.wait_for_timeout(1500);vus=[]
     for h in('sentier','satellite','relief','nuit'):
         n.click(f'.vues [data-v={h}]');n.wait_for_timeout(9000);n.screenshot(path=f'captures/sombre-{h}.png');vus.append(n.evaluate("[document.documentElement.dataset.fond,document.querySelector('.vues [aria-pressed=true]').dataset.v].join()"))

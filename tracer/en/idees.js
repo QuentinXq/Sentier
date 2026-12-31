@@ -10,7 +10,8 @@ const Idees = (() => {
     const q = t.prof.pts, hi = q.reduce((a, b) => b.z > a.z ? b : a), min = Trace.temps(t).at(-1) / 60, x = await Croise.point(hi.p, Math.round(hi.z), jourISO(J[0]), jourISO(J.at(-1))); if (!x.heures.length) throw new Error('vide'); const n0 = new Date(Date.now() + x.dec * 1000).toISOString().slice(0, 13);
     const h = x.heures.map((k, i) => { const c = Croise.heure(x, i), v = k.slice(0, 13) <= n0; return { pluie: c.mm == null ? 0 : (c.mm + c.mmMax) / 2, code: v ? 99 : c.code, raf: v ? 200 : c.raf, res: c.r ?? c.t, or: c.or, nor: c.nor, n: c.n }; });
     const m = J[0].getMonth(), hiver = t.act !== 'route' && hi.z > 1000 && (m > 9 || m < 5), raide = q.some(p => p.inc >= 30); let best = null;
-    J.forEach((d, i) => { if (!h.slice(i * 24 + 8, i * 24 + 17).some(k => k.n)) return; const c = Calc.creneau(h, i, Math.max(30, min), Calc.soleil(d, q[0].p[1], q[0].p[0]), 14); if (!c) return; const r = c.r.map(y => y.t); if (hiver) r.push(raide ? 'check avalanche risk the day before' : 'check snow the day before'); const v = { jour: jourISO(d), d: c.d, p: c.p + (hiver ? raide ? 14 : 6 : 0), feu: c.feu === 'vert' && hiver ? 'orange' : c.feu, r }; if (!best || v.p < best.p) best = v; });
+    J.forEach((d, i) => { if (!h.slice(i * 24 + 8, i * 24 + 17).some(k => k.n)) return; const c = Calc.creneau(h, i, Math.max(30, min), Calc.soleil(d, q[0].p[1], q[0].p[0]), 14); if (!c) return; const r = c.r.map(y => y.t); // en premier : la liste est coupée à trois raisons, celle-ci ne doit jamais disparaître
+      if (hiver) r.unshift(raide ? 'check avalanche risk the day before' : 'check snow the day before'); const v = { jour: jourISO(d), d: c.d, p: c.p + (hiver ? raide ? 14 : 6 : 0), feu: c.feu === 'vert' && hiver ? 'orange' : c.feu, r }; if (!best || v.p < best.p) best = v; });
     if (!best) throw new Error('vide'); return best;
   }
   async function cherche(l) {
