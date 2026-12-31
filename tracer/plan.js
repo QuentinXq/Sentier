@@ -83,7 +83,7 @@ const Plan = (() => {
   function distance(min, e, dp) { const q = min * 60 / e; if (!dp) return q; let a = 0, b = q * 1.2; for (let i = 0; i < 24; i++) { const m = (a + b) / 2; equiv(m, dp) > q ? b = m : a = m; } return a; }
 
   /* ---------- charge : durée × effort ressenti, 7 derniers jours contre la moyenne des 4 semaines d'avant ---------- */
-  const EFFORT = { route: 4, trail: 4, rando: 3, alpi: 4 }, poids = h => h.min * (h.rpe || EFFORT[h.act] || 4);
+  const EFFORT = { route: 4, trail: 4, rando: 3, alpi: 4 }, poids = h => h.min * (h.rpe || h.rc || EFFORT[h.act] || 4);
   // autres sports : durée par défaut et part comptée, car ils fatiguent moins les jambes que la course
   const AUTRES = { salle: [60, .6], escalade: [90, .5], velo: [60, .7], natation: [45, .3], ski: [180, .8], collectif: [75, .9], bas: [20, .8], gainage: [15, .4], mobilite: [20, 0], autre: [60, .6] }, poidsA = a => { const t = AUTRES[a.k] || AUTRES.autre; return (a.min || t[0]) * (a.rpe || 4) * t[1]; };
   function charge(histo, autres, date) {

@@ -4,13 +4,14 @@ const Coach = (() => {
   let forme = { sommeil: 2, jambes: 2, douleur: 0, malade: false }, long = null, res = null, boucles = null, km0 = null, pref = 'chemins', cherche = '', arretBoucle = 0, ouvert = false;
   const auj = () => new Date(), PREF = { chemins: 'Trails', denivele: 'Climbing', simple: 'Any' };
   const RENFO = { A: ['Strength A, lower body', ['Slow squats 3 × 12, 3 s on the way down', 'Forward lunges 3 × 10 per leg', 'Single-leg glute bridge 3 × 10', 'Step-downs 3 × 8 per leg', 'Eccentric calf raises 3 × 12']], B: ['Strength B, core', ['Plank 3 × 30 to 45 s', 'Side plank 3 × 30 s per side', 'Dead bug 3 × 10 per side', 'Single-leg balance 3 × 30 s', 'Superman 3 × 12']] };
+  const renfoH = l => l.map(k => `<div class="note"><b>${RENFO[k][0]}, 15 to 20 min</b><ul>${RENFO[k][1].map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('');
   // la fiche du matin règle la forme du jour
   let dormi = ''; const dort = () => { forme = { sommeil: 2, jambes: 2, douleur: 0, malade: false, ...(typeof Suivi === 'undefined' ? {} : Suivi.forme()) }; dormi = jourISO(); };
   const entree = (date = auj()) => { const c = Regl.course; return { date, debut: deISO(Regl.debut), course: c.date ? { date: deISO(c.date), km: c.km, dp: c.dp, min: Prepa.minObjectif() } : null, histo: lues() }; };
   let quandMeme = ''; // jour où l'on veut courir alors que le calendrier ne prévoit rien
   function calcule() {
-    if (dormi !== jourISO()) { dort(); long = null; } const R = Agenda.regle(), J = R ? Agenda.du(auj()) : null, L = long ?? (R ? !!J && J.q === 'longue' : [0, 6].includes(auj().getDay())), r = Plan.conseil({ ...entree(), autres: Suivi.autres(), forme, facile: Regl.facile, vma: Suivi.test(), long: L, place: J });
-    r.long = L; if (R && !J && !r.repos && !r.course && !r.avant && !r.fini && !r.recup && quandMeme !== jourISO()) { r.libre = Agenda.sports(auj()); r.suite = Agenda.prochaine(); } return r;
+    if (dormi !== jourISO()) { dort(); long = null; } const J = Agenda.du(auj()), L = long ?? (J ? J.q === 'longue' : false), r = Plan.conseil({ ...entree(), autres: Suivi.autres(), forme, facile: Regl.facile, vma: Suivi.test(), long: L, place: J });
+    r.long = L; if (!J && !r.repos && !r.course && !r.avant && !r.fini && !r.recup && quandMeme !== jourISO()) { r.libre = Agenda.sports(auj()); r.suite = Agenda.prochaine(); } return r;
   }
   // sorties avec leur temps en mouvement et leurs kilomètres ramenés au plat, quand le GPS les donne
   let vues = [], cleV = ''; function lues() { const k = [Carnet.version, Carnet.l.length, jourISO(), Regl.apprend].join(); if (k !== cleV) { cleV = k; vues = Carnet.l.map(s => { if (!s.pts || s.act !== 'route' && s.act !== 'trail' || Calc.jours(new Date(s.date), auj()) > 75) return s; try { const o = Bilan.act(s); if (!o) return s; const K = Calc.kilometres(o); return { ...s, sec: K.reduce((t, x) => t + x.sec, 0), eq: K.reduce((t, x) => t + x.sec / x.plat, 0) }; } catch (e) { return s; } }); } return Regl.apprend ? vues : Carnet.l.map(s => ({ ...s, km: 0 })); }
@@ -47,14 +48,14 @@ const Coach = (() => {
   }
   function rendu() {
     const r = res = calcule(), c = Regl.course;
-    const ks = Agenda.sports(auj()).map(a => a.k), jour = ks.includes('bas') ? 'A' : ks.includes('gainage') ? 'B' : null, ph = r.recup ? 'Recovering from your race. Pick a new goal whenever you like.' : r.avant ? 'The programme hasn’t started yet.' : r.fini ? 'Programme finished. Set a new goal in the settings.' : `Week ${r.n + 1} of ${r.total} · ${r.semaine.phase}${r.semaine.allegee ? ' · easy' : ''}${r.vides ? ` · shifted by ${r.vides} week${r.vides > 1 ? 's' : ''} without running` : ''}`;
+    const ks = Agenda.sports(auj()).map(a => a.k), jour = ks.includes('bas') ? 'A' : ks.includes('gainage') ? 'B' : null, ph = r.recup ? 'Recovering from your race. Pick a new goal whenever you like.' : r.avant ? 'The programme hasn’t started yet.' : r.fini ? 'Programme finished. Set a new goal in the settings.' : r.vides ? `Programme pushed back by ${r.vides} week${r.vides > 1 ? 's' : ''} without running.` : '';
     const M = Frais.manque(), J = c.date ? Calc.jours(auj(), deISO(c.date)) : null, ch = r.charge;
-    return { h: `<div>${App.tetiere('Coach', `<button class="rondb" data-a="compte" aria-label="Account and settings">${App.pic('compte', 21)}</button>`, true)}${App.partieC('coach')}<p class="soft">${dateFr(auj(), { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, x => x.toUpperCase())}. ${esc(ph)}</p></div>
+    return { h: `<div>${App.tetiere('Coach', App.compteB(), true)}${App.partieC('coach')}<p class="soft">${dateFr(auj(), { weekday: 'long', day: 'numeric', month: 'long' }).replace(/^./, x => x.toUpperCase())}${ph ? '. ' + esc(ph) : ''}</p></div>
       ${M.length ? `<button class="alerte org urg" data-a="etatDonnees"><b>${M.map(x => x[0]).join(', ')}: out of date</b><span>${M[0][1]}</span></button>` : ''}${r.libre ? libreH(r) : seance(r)}
       ${Jour.h(r.repos || r.libre ? 0 : r.min)}${formeH()}${Agenda.h()}${regH(r)}<hr>
       ${r.vise ? pli('but', 'Towards your race', `in ${J} day${J > 1 ? 's' : ''}`, () => butH(r)) : ''}
       ${Carnet.l.length || ch.autre ? pli('charge', 'Training load', Forme.ETATS[ch.etat], () => `${Forme.chargeH(true)}<button data-a="aide" data-k="charge">How it is calculated</button>`) : ''}
-      ${pli('renfo', 'Strength', jour ? 'planned today' : '', () => `${(jour ? [jour] : ['A', 'B']).map(k => `<div class="note"><b>${RENFO[k][0]}, 15 to 20 min</b><ul>${RENFO[k][1].map(x => `<li>${x}</li>`).join('')}</ul></div>`).join('')}<p class="soft">Twice a week is enough. Add them to the calendar: “Leg strength” and “Core”.</p><button data-a="suAutre">Log a finished session</button>`)}
+      ${jour ? pli('renfo', 'Strength', 'planned today', () => `${renfoH([jour])}<button data-a="suAutre">Log a finished session</button>`) : ''}
       ${pli('prog', 'Full plan', r.fini ? '' : `${r.total} weeks`, () => programme(r))}
       <p class="soft">General training guidance, not medical advice. Chest pain, feeling faint or unusual breathlessness: stop and call 112 (15 in France).</p>` };
   }
@@ -86,7 +87,7 @@ const Coach = (() => {
     if (jeton !== arretBoucle) return; cherche = ''; const neuf = boucles.length; if (!neuf) { boucles = avant; dessineB(); } if (!neuf) dit(err ? 'Routing isn’t responding. Try again in a moment.' : 'I couldn’t find a loop of that length here. Try another distance.'); garde(); App.rend(); if (boucles.length && visible()) Carte.aPlat(boucles.flatMap(b => b.c));
   }
   // la séance d'un des prochains jours, comme si rien n'était fait d'ici là
-  const pour = n => { if (!n) { const r = calcule(); return r.libre ? repos(r, r.libre) : r; } if (dormi !== jourISO()) dort(); const d = auj(); d.setDate(d.getDate() + n); const R = Agenda.regle(), J = R ? Agenda.du(d) : null, r = Plan.conseil({ ...entree(d), autres: Suivi.autres(), forme: { ...forme, sommeil: 2, jambes: 2, pouls: false }, facile: Regl.facile, vma: Suivi.test(), long: R ? !!J && J.q === 'longue' : [0, 6].includes(d.getDay()), place: J }); r.long = R ? !!J && J.q === 'longue' : [0, 6].includes(d.getDay()); return R && !J && !r.course ? repos(r, Agenda.sports(d)) : r; };
+  const pour = n => { if (!n) { const r = calcule(); return r.libre ? repos(r, r.libre) : r; } if (dormi !== jourISO()) dort(); const d = auj(); d.setDate(d.getDate() + n); const J = Agenda.du(d), L = !!J && J.q === 'longue', r = Plan.conseil({ ...entree(d), autres: Suivi.autres(), forme: { ...forme, sommeil: 2, jambes: 2, pouls: false }, facile: Regl.facile, vma: Suivi.test(), long: L, place: J }); r.long = L; return !J && !r.course && !r.recup && !r.avant && !r.fini ? repos(r, Agenda.sports(d)) : r; };
   const repos = (r, a) => ({ ...r, repos: true, min: 0, titre: a.length ? a.map(Agenda.nomA).join(' et ') : 'Rest' });
   // la séance qui reste à faire aujourd'hui, ou rien
   const duJour = () => { try { const r = calcule(), b = r.semaine && r.semaine.bilan || {}; return r.libre || r.repos || r.course || r.avant || r.fini || !(r.min > 0) || (r.long ? b.longue : b.jeudi) === 'fait' ? null : res = r; } catch (e) { return null; } };
@@ -102,5 +103,5 @@ const Coach = (() => {
     prendBoucle: async b => { const o = boucles[+b.dataset.i]; arretBoucle++; cherche = ''; garde(); const a = o.c[0].slice(0, 2); await Trace.depuisLigne({ nom: 'Loop of ' + km(o.L, 0), act: 'trail', segs: [{ c: o.c, t: o.t, ch: o.ch }], cp: [{ p: a }, { p: o.c.at(-1).slice(0, 2) }] }); }
   });
   App.glisse.bk = e => { km0 = +e.value; $('#bkv').textContent = nf(km0, 1) + ' km'; };
-  return { entree, get seance() { return res; }, conseil: () => res = calcule(), duJour, pour, dort, rendu, renduBoucles, recharge, dessineB, get visible() { return visible(); }, get ouvert() { return ouvert; } };
+  return { entree, renfoH, get seance() { return res; }, conseil: () => res = calcule(), duJour, pour, dort, rendu, renduBoucles, recharge, dessineB, get visible() { return visible(); }, get ouvert() { return ouvert; } };
 })();

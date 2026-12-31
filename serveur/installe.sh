@@ -68,6 +68,19 @@ MemoryMax=600M
 [Install]
 WantedBy=multi-user.target
 U
+cat > /etc/systemd/system/neve-direct.service <<U
+[Unit]
+Description=Névé : position en direct (points chiffrés, en mémoire seulement)
+After=network.target
+[Service]
+$PROTEGE
+ExecStart=/opt/neve/python/bin/python /opt/neve/code/serveur/direct.py
+Restart=always
+RestartSec=3
+MemoryMax=900M
+[Install]
+WantedBy=multi-user.target
+U
 
 dit "Adresse web $NOM"
 cat > /etc/caddy/Caddyfile <<U
@@ -88,6 +101,10 @@ $NOM {
 		respond @cache_dossier 404
 		root * /srv/neve/cartes
 		file_server
+	}
+	handle /v1/direct/* {
+		header Cache-Control no-store
+		reverse_proxy 127.0.0.1:8788
 	}
 	handle /v1/* {
 		reverse_proxy 127.0.0.1:8787
@@ -112,7 +129,7 @@ ufw allow 80/tcp >/dev/null; ufw allow 443 >/dev/null; ufw --force enable >/dev/
 systemctl enable -q --now fail2ban
 
 dit "Première préparation des cartes (quelques minutes)"
-systemctl daemon-reload; systemctl enable -q neve-api neve-meteo.timer; systemctl restart neve-api
+systemctl daemon-reload; systemctl enable -q neve-api neve-direct neve-meteo.timer; systemctl restart neve-api neve-direct
 systemctl restart caddy || true
 systemctl start neve-meteo.service || { journalctl -u neve-meteo -n 30 --no-pager; exit 1; }
 systemctl start neve-meteo.timer

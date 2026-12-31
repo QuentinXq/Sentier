@@ -1,0 +1,31 @@
+// Bilan du mois et de l'année : ce que tu as fait, comparé à la même durée juste avant.
+'use strict';
+const Periode = (() => {
+  let ouvert = false, quoi = 'mois', ref = new Date(); const maj1 = s => s.replace(/^./, c => c.toUpperCase());
+  const deb = (d = ref) => quoi === 'mois' ? new Date(d.getFullYear(), d.getMonth(), 1) : new Date(d.getFullYear(), 0, 1), bouge = (d, n) => quoi === 'mois' ? new Date(d.getFullYear(), d.getMonth() + n, 1) : new Date(d.getFullYear() + n, 0, 1);
+  const entre = (a, b) => Carnet.l.filter(s => s.date >= +a && s.date < +b), som = (l, k) => l.reduce((t, s) => t + (s[k] || 0), 0), titre = d => quoi === 'mois' ? maj1(d.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })) : String(d.getFullYear());
+  function lis() {
+    const a = deb(), b = bouge(a, 1), now = new Date(), courant = now >= a && now < b, av = bouge(a, -1), dm = new Date(a); dm.setDate(dm.getDate() - 1);
+    // période en cours : comparée au même nombre de jours, pas à la période entière
+    let fin = a; if (courant) { fin = quoi === 'mois' ? new Date(av.getFullYear(), av.getMonth(), Math.min(now.getDate(), dm.getDate()) + 1) : new Date(av.getFullYear(), now.getMonth(), now.getDate() + 1); if (fin > a) fin = a; }
+    const l = entre(a, b), p = entre(av, fin), B = []; if (quoi === 'mois') { for (let d = Calc.lundi(a); d < b;) { const f = new Date(d); f.setDate(f.getDate() + 7); const x = l.filter(s => s.date >= +d && s.date < +f), j = d < a ? a : d; B.push({ n: String(j.getDate()), v: som(x, 'min'), km: som(x, 'km') }); d = f; } } else for (let m = 0; m < 12; m++) { const x = l.filter(s => new Date(s.date).getMonth() === m); B.push({ n: new Date(2026, m, 1).toLocaleDateString('fr-FR', { month: 'narrow' }), v: som(x, 'min'), km: som(x, 'km') }); }
+    // sans comparaison si la période d'avant n'était pas suivie en entier
+    const suivi = Carnet.l.some(s => s.date < +av + 7 * 864e5); return { a, b, courant, l, p: suivi ? p : [], B };
+  }
+  const ec = (x, y, courant) => y > 0 ? `${x >= y ? '+' : '−'}${nf(Math.abs(x / y - 1) * 100)} %` : '';
+  function rendu() {
+    const { a, courant, l, p, B } = lis(), T = (n, v, x) => `<div><span>${n}</span><b>${v}</b>${x ? `<small>${x}</small>` : ''}</div>`, m = Math.max(1, ...B.map(x => x.v)), prem = Carnet.l.length ? Math.min(...Carnet.l.map(s => s.date)) : Date.now(), top = k => l.reduce((x, s) => !x || (s[k] || 0) > (x[k] || 0) ? s : x, null), js = new Set(l.map(s => jourISO(new Date(s.date)))).size, sp = Object.keys(ACT).map(k => [k, l.filter(s => s.act === k)]).filter(x => x[1].length).sort((x, y) => som(y[1], 'min') - som(x[1], 'min')), dp = som(l, 'dp');
+    const L = (t, s, v) => `<button class="ligne" data-a="sortie" data-i="${s.id}"><span class="grow"><b>${t}</b><small>${esc(s.nom || ACT[s.act])}, ${dateFr(s.date, { day: 'numeric', month: 'long' })}</small></span><span class="fin"><b>${v}</b></span></button>`;
+    return { h: `<button id="x" class="rondb" data-a="perFerme" aria-label="Revenir à Activité">✕</button><div class="tete"><h2>Bilan</h2></div><div class="seg" role="group" aria-label="Période">${[['mois', 'Mois'], ['an', 'Année']].map(([k, t]) => `<button data-a="perQuoi" data-v="${k}" aria-pressed="${quoi === k}">${t}</button>`).join('')}</div>
+      <div class="row agn"><button class="rondb" data-a="perNav" data-v="-1" aria-label="Période d’avant" ${+a <= prem ? 'disabled' : ''}>‹</button><div class="grow"><b>${titre(a)}</b>${courant ? '<small>en cours</small>' : ''}</div><button class="rondb" data-a="perNav" data-v="1" aria-label="Période d’après" ${courant ? 'disabled' : ''}>›</button></div>
+      ${l.length ? `<div class="tuiles deux">${T('Sorties', l.length, js < l.length ? `sur ${js} jour${js > 1 ? 's' : ''}` : '')}${T('Distance', nf(som(l, 'km')) + ' km', ec(som(l, 'km'), som(p, 'km')))}${T('Temps', Calc.hm(som(l, 'min') * 60), ec(som(l, 'min'), som(p, 'min')))}${T('Montée', '+' + met(dp), ec(dp, som(p, 'dp')))}</div>${p.length ? `<p class="soft">${quoi === 'mois' ? courant ? 'Comparé aux mêmes jours du mois d’avant.' : 'Comparé au mois d’avant.' : courant ? 'Comparé aux mêmes jours de l’année d’avant.' : 'Comparé à l’année d’avant.'}</p>` : ''}
+      <h3>${quoi === 'mois' ? 'Temps par semaine' : 'Temps par mois'}</h3><div class="barres" style="grid-template-columns:repeat(${B.length},1fr)" role="img" aria-label="Temps passé en sortie">${B.map(x => `<div><small>${x.v ? nf(x.v / 60, x.v < 600 ? 1 : 0) : ''}</small><i style="height:${x.v ? Math.max(4, x.v / m * 64) : 3}px"></i><small>${x.n}</small></div>`).join('')}</div><p class="soft">En heures.</p>
+      <h3>À retenir</h3><div class="bloc">${L('Plus longue sortie', top('km'), nf(top('km').km, 1) + ' km')}${dp > 0 ? L('Plus gros dénivelé', top('dp'), '+' + met(top('dp').dp)) : ''}${l.length > 1 ? L('Plus longue durée', top('min'), Calc.hm(top('min').min * 60)) : ''}</div>
+      ${sp.length > 1 ? `<h3>Par activité</h3><div class="bloc">${sp.map(([k, x]) => `<div class="ligne"><span class="grow"><b>${ACT[k]}</b><small>${x.length} sortie${x.length > 1 ? 's' : ''} · ${nf(som(x, 'km'))} km</small></span><span class="fin"><b>${Calc.hm(som(x, 'min') * 60)}</b></span></div>`).join('')}</div>` : ''}<hr><button data-a="perImage">Créer une image à partager</button>` : `<p class="soft">Aucune sortie ${quoi === 'mois' ? 'ce mois-là' : 'cette année-là'}.</p>`}` };
+  }
+  Object.assign(App.actions, {
+    perVoir: b => { const m = b && b.dataset && b.dataset.m; quoi = 'mois'; ref = m ? deISO(m + '-01') : new Date(); ouvert = true; App.rend(); }, perFerme: () => { ouvert = false; App.rend(); }, perQuoi: b => { quoi = b.dataset.v; App.rend(true); }, perNav: b => { ref = bouge(deb(), +b.dataset.v); App.rend(true); },
+    perImage: () => { const { a, l, B } = lis(), t = titre(a); return Affiche.ouvre('Bilan ' + t, P => Affiche.periode({ titre: t, sous: quoi === 'mois' ? 'Mon mois, semaine par semaine' : 'Mon année, mois par mois', barres: B.map(x => ({ n: x.n, v: x.v })), chiffres: [['Sorties', String(l.length)], ['Distance', nf(som(l, 'km')) + ' km'], ['Temps', Calc.hm(som(l, 'min') * 60)], ['Montée', '+' + met(som(l, 'dp'))]] }, P), 'soir'); }
+  });
+  return { rendu, get ouvert() { return ouvert; }, ferme: () => { ouvert = false; } };
+})();
