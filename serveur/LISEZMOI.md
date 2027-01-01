@@ -23,3 +23,23 @@ En cas de souci : `journalctl -u neve-meteo -n 50`, `journalctl -u neve-api -n 5
 `direct.py` (service `neve-direct`) relaie la position partagée avec un proche. Le téléphone chiffre chaque point ; la clé est dans le lien, après le `#`, et n'arrive jamais au serveur. Points gardés en mémoire seulement, effacés 12 h après le dernier et 1 h après la fin de la sortie ; un redémarrage du serveur coupe les suivis en cours.
 
 Pour l'ouvrir : lancer `installe.sh`, puis écrire l'adresse `https://…` dans `SERVEUR` à deux endroits du dépôt de l'appli, `web/direct.js` et `site/d.html`. Tant qu'elle est vide, le bouton n'apparaît pas.
+
+## Comptes
+
+`comptes.py` (service `neve-comptes`) : inscription et connexion par adresse et mot de passe, données de chacun dans PostgreSQL. L'en-tête du fichier décrit l'API, `comptes.sql` les tables.
+
+1. Après `installe.sh`, lancer `sudo ./serveur/installe-comptes.sh`.
+2. Remplir la boîte d'envoi des codes dans `/etc/neve/comptes.env`, puis `sudo systemctl restart neve-comptes`. Mettre aussi SPF et DKIM dans la zone DNS, sinon les codes finissent dans les indésirables.
+3. Écrire l'adresse `https://…` dans `SERVEUR`, au début de `web/compte.js` du dépôt de l'appli. Tant qu'elle est vide, rien n'apparaît.
+
+| À savoir | |
+|---|---|
+| Mot de passe | Empreinte argon2id. Personne ne peut le relire, pas même sur le serveur |
+| Jetons et codes | Empreinte seulement. Code valable 15 minutes, cinq essais. Appareil déconnecté après 180 jours sans servir |
+| Données | Un objet par tracé, sortie ou photo, compressé par l'appli. Le programme ne les ouvre pas, mais **elles ne sont pas chiffrées dans la base** : qui administre le serveur pourrait les lire |
+| Place | 500 Mo par compte, colonne `quota` |
+| Copies | Chaque nuit dans `/var/backups/neve`, sept gardées. **Elles sont sur la même machine** : en envoyer une ailleurs, chiffrée |
+| Restaurer | `sudo -u postgres createdb -O neve-comptes retour && sudo -u postgres pg_restore -d retour /var/backups/neve/neve-AAAA-MM-JJ.dump` |
+| Essais | `python3 essais/comptes.py` (PostgreSQL local jetable) |
+
+Un compte supprimé disparaît tout de suite de la base, et des copies au bout de sept jours.

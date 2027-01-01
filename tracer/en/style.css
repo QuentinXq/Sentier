@@ -389,3 +389,4 @@ body:not(.page):has(#hud:not([hidden]) #ret:not([hidden])) #dit{top:calc((118px 
 .partj{display:grid;gap:12px;min-width:0}.partj p{margin:0}.partj .ligne{padding:4px 0}.partj .seg button{padding:4px 2px}.aper{padding:12px 14px;border-radius:16px;background:light-dark(#eef4ef,#ffffff12);font-size:15px;line-height:1.45}.aper b{font-size:17px}.trop{color:light-dark(#9a4d00,#ffb86b)}
 
 .cx3{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}.cx3 .thm{margin:6px 0 0}
+.cpf{display:grid;gap:14px}.cpf .go{margin-top:2px}.cpf p{margin:0}

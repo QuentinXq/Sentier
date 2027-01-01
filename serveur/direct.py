@@ -61,4 +61,4 @@ class Guichet(BaseHTTPRequestHandler):
     def log_message(s, *a): pass  # aucun suivi n'est écrit dans un journal
 
 
-if __name__ == '__main__': ThreadingHTTPServer(('127.0.0.1', int(os.environ.get('NEVE_PORT', 8788))), Guichet).serve_forever()
+if __name__ == '__main__': ThreadingHTTPServer.request_queue_size = 128; ThreadingHTTPServer(('127.0.0.1', int(os.environ.get('NEVE_PORT', 8788))), Guichet).serve_forever()

@@ -106,4 +106,4 @@ class Guichet(BaseHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    cv2.setNumThreads(1); ThreadingHTTPServer(('127.0.0.1', int(os.environ.get('NEVE_PORT', 8787))), Guichet).serve_forever()
+    cv2.setNumThreads(1); ThreadingHTTPServer.request_queue_size = 128; ThreadingHTTPServer(('127.0.0.1', int(os.environ.get('NEVE_PORT', 8787))), Guichet).serve_forever()

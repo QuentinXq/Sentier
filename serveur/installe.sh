@@ -86,8 +86,10 @@ dit "Adresse web $NOM"
 cat > /etc/caddy/Caddyfile <<U
 $NOM {
 	encode zstd gzip
+	# les comptes répondent seulement à l'appli et au site : ils posent leur propre en-tête
+	@public not path /v1/compte /v1/compte/* /v1/donnees /v1/donnee
+	header @public Access-Control-Allow-Origin *
 	header {
-		Access-Control-Allow-Origin *
 		X-Content-Type-Options nosniff
 		Strict-Transport-Security max-age=31536000
 		-Server
@@ -105,6 +107,13 @@ $NOM {
 	handle /v1/direct/* {
 		header Cache-Control no-store
 		reverse_proxy 127.0.0.1:8788
+	}
+	@comptes path /v1/compte /v1/compte/* /v1/donnees /v1/donnee
+	handle @comptes {
+		request_body {
+			max_size 4MB
+		}
+		reverse_proxy 127.0.0.1:8789
 	}
 	handle /v1/* {
 		reverse_proxy 127.0.0.1:8787

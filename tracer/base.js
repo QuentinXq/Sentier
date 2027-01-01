@@ -1,6 +1,8 @@
 // Outils communs : affichage, réglages, stockage sur le téléphone, partage de fichiers.
 'use strict';
 // le site de tracés, sur ordinateur : mêmes pages, sans ce qui n'a de sens que sur le téléphone
+// chaque changement local est signalé à la sauvegarde de l'appli et au compte
+const Change = (s, id, ote) => { if (window.Natif) Natif.change(s, id, ote); if (typeof Compte !== 'undefined') Compte.change(s, id, ote); };
 const SITE = !!window.SITE, EN = document.documentElement.lang === 'en';
 const App = { actions: {}, changements: {}, glisse: {}, plis: {}, onglet: 'carte' }; // complété par app.js
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -34,7 +36,7 @@ const Regl = (() => {
   // ce qui n'existe plus est effacé du téléphone : programme, poids et suivi du Coach, objectif, produits et niveau de course, clé Météo-France
   const VIEUX = ['cleMF', 'debut', 'plan', 'suivi', 'seance', 'course', 'habitue', 'produits', 'facile', 'refKm', 'refDp', 'refMin', 'poids', 'viseA'];
   o.propre = x => { for (const k of VIEUX) delete x[k]; if (x.rythmes !== 3) { x.marche = 1; x.rythmes = 3; } return x; }; // rythme des panneaux, tant qu'on n'en choisit pas un autre
-  o.sauve = () => { try { localStorage.setItem(K, JSON.stringify(o)); if (window.Natif) Natif.change('reglages'); } catch (e) { dit('Impossible d’enregistrer : la mémoire du téléphone est pleine.'); } };
+  o.sauve = () => { try { localStorage.setItem(K, JSON.stringify(o)); Change('reglages'); } catch (e) { dit('Impossible d’enregistrer : la mémoire du téléphone est pleine.'); } };
   // sans sortie enregistrée, une allure prudente : 7 min 30 au kilomètre sur le plat, 9 min en trail (calc.js)
   o.base0 = () => ({ facile: 450, marche: o.marche });
   // ce que tes sorties ont appris à l'appli passe avant l'allure de départ
@@ -51,7 +53,7 @@ document.documentElement.dataset.theme = Nuit.on ? 'dark' : 'light';
 const DB = (() => {
   let p; const ouvre = () => p || (p = new Promise((ok, ko) => { const r = indexedDB.open(SITE ? 'neve-site' : 'sentier', 2); r.onupgradeneeded = () => { for (const s of ['traces', 'sorties', 'divers', 'photos']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); }; r.onsuccess = () => ok(r.result); r.onerror = () => { p = null; ko(r.error); }; }));
   const op = async (s, m, f) => { const d = await ouvre(); return new Promise((ok, ko) => { const t = d.transaction(s, m), q = f(t.objectStore(s)); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => ko(t.error); }); };
-  const vu = (s, id, ote) => x => { if (window.Natif && (s !== 'divers' || id === 'montees')) Natif.change(s === 'divers' ? 'montees' : s, id, ote); return x; };
+  const vu = (s, id, ote) => x => { if (s !== 'divers' || id === 'montees') Change(s === 'divers' ? 'montees' : s, id, ote); return x; };
   return { tout: s => op(s, 'readonly', o => o.getAll()), lit: (s, id) => op(s, 'readonly', o => o.get(id)), met: (s, v) => op(s, 'readwrite', o => o.put(v)).then(vu(s, v && v.id)), ote: (s, id) => op(s, 'readwrite', o => o.delete(id)).then(vu(s, id, true)), cles: s => op(s, 'readonly', o => o.getAllKeys()), mets: (s, l) => op(s, 'readwrite', o => { for (const v of l) o.put(v); }) };
 })();
 
