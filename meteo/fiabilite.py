@@ -32,12 +32,14 @@ def mesures(u, zmin, deb):
 
 def prevus(l, a, b):
     o = []
-    for i in range(0, len(l), 20):
-        g = l[i:i + 20]; q = {'latitude': ','.join(f"{s['p'][1]:.4f}" for s in g), 'longitude': ','.join(f"{s['p'][0]:.4f}" for s in g), 'elevation': ','.join(str(round(s['z'])) for s in g), 'hourly': 'temperature_2m_previous_day1,wind_gusts_10m_previous_day1', 'models': ','.join(MOD), 'start_date': a, 'end_date': b, 'timezone': 'GMT'}
-        for k in range(3):
-            r = requests.get('https://previous-runs-api.open-meteo.com/v1/forecast', params=q, headers=UA, timeout=60)
-            if r.status_code == 200: break
-            time.sleep(20)
+    for i in range(0, len(l), 10):
+        g = l[i:i + 10]; q = {'latitude': ','.join(f"{s['p'][1]:.4f}" for s in g), 'longitude': ','.join(f"{s['p'][0]:.4f}" for s in g), 'elevation': ','.join(str(round(s['z'])) for s in g), 'hourly': 'temperature_2m_previous_day1,wind_gusts_10m_previous_day1', 'models': ','.join(MOD), 'start_date': a, 'end_date': b, 'timezone': 'GMT'}
+        for k in range(5):
+            try: r = requests.get('https://previous-runs-api.open-meteo.com/v1/forecast', params=q, headers=UA, timeout=90)
+            except requests.RequestException: r = None
+            if r is not None and r.status_code == 200: break
+            time.sleep(15 * (k + 1))
+        if r is None: raise RuntimeError('pas de réponse')
         r.raise_for_status(); j = r.json(); o += j if isinstance(j, list) else [j]; time.sleep(1)
     return o
 
@@ -76,7 +78,7 @@ def main(sortie, vieux):
     now = d.datetime.now(d.timezone.utc)
     try: V = json.load(open(vieux))
     except Exception: V = {}
-    if V.get('lu') and now - d.datetime.fromisoformat(V['lu']) < d.timedelta(hours=20): print('fiabilité déjà calculée aujourd’hui'); os.makedirs(sortie, exist_ok=True); json.dump(V, open(f'{sortie}/fiabilite.json', 'w'), ensure_ascii=False, separators=(',', ':')); return
+    if V.get('lu') and len(V.get('z', {})) == len(ZONES) and now - d.datetime.fromisoformat(V['lu']) < d.timedelta(hours=20): print('fiabilité déjà calculée aujourd’hui'); os.makedirs(sortie, exist_ok=True); json.dump(V, open(f'{sortie}/fiabilite.json', 'w'), ensure_ascii=False, separators=(',', ':')); return
     fin = (now - d.timedelta(days=1)).date(); deb = fin - d.timedelta(days=JOURS - 1)
     j = requests.get(BASE, headers=UA, timeout=60).json(); U = {}
     for r in j['resources']:
@@ -92,6 +94,9 @@ def main(sortie, vieux):
         if not l: print(nom, 'sans mesures'); continue
         try: o[k] = {'nom': nom, 'zmin': zmin, **juge(l, prevus(l, str(deb), str(fin)))}; print('::notice::' + nom, len(l), 'stations', json.dumps(o[k], ensure_ascii=False))
         except Exception as e: print(f'::warning::{nom} : {type(e).__name__} {str(e)[:120]}')
+    for k in o: o[k].update(de=str(deb), a=str(fin))
+    for k, x in (V.get('z') or {}).items():
+        if k not in o and x.get('a', '') >= str(fin - d.timedelta(days=5)): o[k] = x
     if not o: raise SystemExit('aucune zone')
     os.makedirs(sortie, exist_ok=True); json.dump({'v': 1, 'lu': now.isoformat(timespec='seconds'), 'de': str(deb), 'a': str(fin), 'z': o}, open(f'{sortie}/fiabilite.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 

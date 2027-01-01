@@ -31,13 +31,13 @@ jobs:
           python -u alertes.py alertes || echo "alertes incomplètes"
           python -u terrain.py alertes || echo "mesures incomplètes"
           python -u slf.py alertes || echo "stations suisses incomplètes"
-          for f in acces fiabilite; do gh release download meteo -p $f.json -O $f-vieux.json || true; done
-          python -u acces.py alertes acces-vieux.json || echo "routes incomplètes"
-          timeout 240 python -u fiabilite.py alertes fiabilite-vieux.json || echo "fiabilité non recalculée"
           for f in alertes/*.json; do if [ -f "$f" ]; then gh release upload meteo "$f" --clobber; fi; done
       - name: Copie pour le site
         continue-on-error: true
-        run: ./site.sh
+        run: |
+          # routes et fiabilité sont préparées à part : le site prend leur dernière version
+          for f in acces fiabilite; do gh release download meteo -p $f.json -D alertes --clobber || true; done
+          ./site.sh
       - name: Convertit les nouveaux calculs
         run: |
           gh release download meteo -p index.json -O ancien.json || true
@@ -64,6 +64,22 @@ jobs:
           gh release download meteo -p suisse.json -O vieux.json || true
           python -u suisse.py suisse vieux.json
       - run: ./suisse.sh
+
+  # routes fermées, et prévu la veille contre mesuré : lent, et jamais urgent
+  recul:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    concurrency: { group: meteo-recul }
+    defaults: { run: { working-directory: meteo } }
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -q requests
+      - run: |
+          for f in acces fiabilite; do gh release download meteo -p $f.json -O $f-vieux.json || true; done
+          python -u acces.py recul acces-vieux.json || echo "routes incomplètes"
+          timeout 1000 python -u fiabilite.py recul fiabilite-vieux.json || echo "fiabilité non recalculée"
+          for f in recul/*.json; do if [ -f "$f" ]; then gh release upload meteo "$f" --clobber; fi; done
 
   # neige à 20 m : ne travaille que s'il y a de nouvelles images Sentinel-2
   neige:
