@@ -49,5 +49,5 @@ const Frais = (() => {
   const vieux = () => { if (Date.now() - quand > (muet() ? 4 : 30) * 6e4) verifie(); };
   addEventListener('load', () => setTimeout(verifie, 6000)); setInterval(vieux, 5 * 6e4); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') vieux(); }); addEventListener('online', () => setTimeout(verifie, 2000)); addEventListener('offline', pastille);
   Object.assign(App.actions, { fraisRelance: () => { const p = verifie(); App.rend(true); return p; }, etatDonnees: async () => { await App.actions.compte(); App.actions.vue({ dataset: { v: 'etat' } }); } });
-  return { verifie, manque, h, resume, get E() { return L.map((x, i) => [x[1], E[i]]); } };
+  return { verifie, manque, h, resume, get E() { return L.map((x, i) => [x[1], E[i], x[0]]); } };
 })();

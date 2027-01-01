@@ -44,7 +44,8 @@ const Securite = (() => {
       if (Trace.t !== T) return; T.ava = { jour: J, voulu: jour, o, sg, vig, rate }; etat = 'ok'; if (T.garde) Trace.sauve(true);
     } catch (e) { etat = 'erreur'; } App.rend(true);
   }
-  function avaH() {
+  const avaH = () => (h => h && h + Methode.bt('ava'))(bulletinH());
+  function bulletinH() {
     const T = Trace.t, q = T.prof.pts, jour = jourAva(T), mois = +jour.slice(5, 7); if (T.act === 'route' || mois > 5 && mois < 11 || !q.some(x => x.z > 1000)) return ''; const lien = i => { const p = String(i || paysDe(q[0].p) || '').slice(0, 2); return `<a href="${SITE[p] || 'https://www.avalanches.org/'}" target="_blank" rel="noopener">official bulletin</a>`; };
     if (cleA !== T.id + jour) { etat = null; if (navigator.onLine) { cleA = T.id + jour; etat = 'charge'; setTimeout(() => Trace.t === T && cherche(), 50); } } const A = T.ava && T.ava.voulu === jour ? T.ava : null, tete = `<h3>Avalanche danger${App.aide('avalanche')}</h3>`, sgH = a => a && a.sg && a.sg.l.length ? `<div class="alerte org"><b>Danger signs in the weather</b><span>${a.sg.l.map(esc).join(' · ')}. Seen by ${a.sg.n} forecast${a.sg.n > 1 ? 's' : ''}, at the high point.</span></div>` : '';
     if (!A || !A.o.length) return tete + sgH(A) + ({ charge: '<p class="soft attend">Reading the bulletin…</p>', hors: `<p class="soft">No monitored range here. If there is snow, that doesn’t mean there’s no risk.</p>`, vide: `<p class="soft">No bulletin published for this area. Check the ${lien()}.</p>` }[etat] || `<p class="bad">Bulletin not loaded. Read the ${lien()} before you go.</p><button data-a="ava">Try again</button>`);

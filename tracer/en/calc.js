@@ -121,18 +121,6 @@ const Calc = (() => {
 
   /* ---------- jours ---------- */
   const jour0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate()), jours = (a, b) => Math.round((jour0(b) - jour0(a)) / 864e5), lundi = d => { const x = jour0(d); x.setDate(x.getDate() - (x.getDay() + 6) % 7); return x; };
-  /* ---------- séance guidée : le texte du programme devient une suite d'étapes ---------- */
-  function seance({ detail = '', type, min }) {
-    const s = String(detail), r = { genre: 'plat', ech: 15, n: 0, eff: 0, rec: 0, ret: 5 }; let m;
-    if ((m = /alternate (\d+) min running and (\d+) min walking/.exec(s))) return { genre: 'reprise', ech: 0, n: Math.max(3, Math.round(min / (+m[1] + +m[2]))), eff: +m[1], rec: +m[2], ret: 0 };
-    if ((m = /(\d+) strides/.exec(s))) return { ...r, genre: 'vif', n: +m[1], eff: 1 / 3, rec: 1, ech: Math.max(10, Math.round(min - +m[1] * 4 / 3 - 5)) };
-    if ((m = /(\d+)\s*(?:×|hills of)\s*(\d+)\s*min(?:\s*(\d+))?/.exec(s))) { r.n = +m[1]; r.eff = +m[2] + (+m[3] || 0) / 60; r.genre = /uphill|hills/.test(s) ? 'cote' : /threshold/.test(s) ? 'seuil' : 'vif'; r.rec = r.genre === 'seuil' ? (r.eff >= 10 ? 3 : 2) : r.genre === 'cote' ? (r.eff >= 3 ? r.eff : Math.round(r.eff * 1.25 * 2) / 2) : r.eff; r.ret = Math.max(5, Math.round((min || 0) - 15 - r.n * r.eff - (r.n - 1) * r.rec)); return r; }
-    return null;
-  }
-  function etapesSeance(x) {
-    const N = { cote: ['Uphill', 'Jog back down'], seuil: ['Threshold', 'Jog'], vif: ['Fast', 'Jog'], reprise: ['Run', 'Walking'], plat: ['Fast', 'Jog'] }[x.genre] || ['Effort', 'Recover'], l = []; if (x.ech > 0) l.push({ t: 'ech', nom: 'Warm-up', sec: Math.round(x.ech * 60) });
-    for (let i = 1; i <= x.n; i++) { l.push({ t: 'eff', nom: N[0], k: i, n: x.n, sec: Math.round(x.eff * 60) }); if (i < x.n && x.rec > 0) l.push({ t: 'rec', nom: N[1], sec: Math.round(x.rec * 60) }); } if (x.ret > 0) l.push({ t: 'ret', nom: 'Cool-down', sec: Math.round(x.ret * 60) }); let d = 0; for (const e of l) { e.de = d; d += e.sec; } return l;
-  }
   // projection d'un point sur une trace échantillonnée ; « vers » favorise la suite quand la trace repasse au même endroit
   function surTrace(pts, p, avant = null) {
     let m = Infinity, k = 0; for (let i = 0; i < pts.length; i++) { let d = dist(pts[i].p, p); if (avant != null) d += Math.abs(i - avant) > 0 ? Math.min(60, Math.abs(pts[i].d - pts[avant].d) * .02) : 0; if (d < m) { m = d; k = i; } }
@@ -208,6 +196,6 @@ const Calc = (() => {
   /* ---------- plusieurs jours : coupe le parcours en étapes de durée voisine, si possible à un refuge ---------- */
   function decoupe(cum, D, minJour, refuges) { const T = cum.at(-1), n = Math.max(1, Math.ceil(T / 60 / minJour - .15)), a = d => cum[borne(Math.round(d / D * (cum.length - 1)), 0, cum.length - 1)], dist_ = t => { let i = cum.findIndex(x => x >= t); return i / (cum.length - 1) * D; }, o = []; let deb = 0; for (let k = 1; k < n; k++) { const ideal = deb + (T - deb) / (n - k + 1), tol = (T / n) * .4, c = refuges.map(r => ({ r, t: a(r.d) })).filter(x => x.t > deb + T / n * .35 && Math.abs(x.t - ideal) < tol).sort((x, y) => Math.abs(x.t - ideal) - Math.abs(y.t - ideal))[0]; const d = c ? c.r.d : dist_(ideal); o.push({ d: Math.round(d), refuge: !!c }); deb = a(d); } return o; }
   const dansPoly = (p, polys) => polys.some(po => { let d = false; for (const r of po) for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > p[1]) !== (r[j][1] > p[1]) && p[0] < (r[j][0] - r[i][0]) * (p[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) d = !d; return d; });
-  return { virages, croise, signes, dist, cap, vers, longueur, echantillonne, lisse, denivele, facteurCourse, secMarche, temps, equiv, apprend, seance, etapesSeance, hm, heure, allure, besoins, planRavito, soleil, surTrace, dansPoly, activite, lit, kilometres, records, montees, passage, projette, pret, creneau, decoupe, borne, jours, lundi };
+  return { virages, croise, signes, dist, cap, vers, longueur, echantillonne, lisse, denivele, facteurCourse, secMarche, temps, equiv, apprend, hm, heure, allure, besoins, planRavito, soleil, surTrace, dansPoly, activite, lit, kilometres, records, montees, passage, projette, pret, creneau, decoupe, borne, jours, lundi };
 })();
 if (typeof module !== 'undefined') module.exports = Calc;

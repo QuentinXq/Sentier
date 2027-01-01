@@ -39,7 +39,7 @@ const Modeles = (() => {
   }
   async function lit(id) { const k = 'modele5-' + id; try { const g = await DB.lit('divers', k); if (g && Date.now() - g.vu < 60 * 864e5) return g.m; } catch (e) {} let m; try { m = assemble(await (await va(API + 'details/relation/' + id, { ms: 45000 })).json(), connu(id) || undefined); } catch (e) { const g = await DB.lit('divers', k).catch(() => null); if (g) return g.m; throw e; } if (!m.etapes.length) throw new Error('vide'); DB.met('divers', { id: k, vu: Date.now(), m }).catch(() => {}); return m; }
   const connu = id => { for (const [r, l] of L) for (const x of l) if (x[0] === id) return x; return null; };
-  function efface() { Carte.pose('candidats'); Coach.dessineB(); }
+  function efface() { Carte.pose('candidats'); Boucles.dessineB(); }
   function dessine(cadre) { if (!M) return; const c = (i, j) => M.etapes.slice(i, j).map(e => Carte.li(e.c)); Carte.pret.then(() => { if (!M) return; Carte.pose('candidats', [...c(0, de), ...c(a + 1)].map(f => (f.properties = { ...f.properties, c: '#8a8f98', o: .55 }, f)).concat(M.etapes.slice(de, a + 1).map((e, i) => Carte.li(e.c, { c: Trace.cj((i + de) % 2 ? 1 : 0), o: 1 })))); if (cadre) Carte.aPlat(M.etapes.slice(de, a + 1).flatMap(e => e.c.filter((_, i) => i % 12 === 0))); }); }
   async function ouvre(id) { const j = ++jeton; vue = 'un'; M = null; etat = 'charge'; App.rend(); try { const m = await lit(id); if (j !== jeton) return; M = { ...m, titre: (connu(id) || [])[1] || m.nom, sous: (connu(id) || [])[2] || m.nom }; de = 0; a = M.etapes.length - 1; etat = ''; } catch (e) { if (j !== jeton) return; console.warn(e); etat = navigator.onLine ? 'erreur' : 'reseau'; vue = { id }; } App.rend(); dessine(true); }
   async function copie() {
