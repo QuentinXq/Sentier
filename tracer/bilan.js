@@ -8,13 +8,20 @@ const Bilan = (() => {
   const chrono = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(s % 60).padStart(2, '0'); };
   const ptd = (a, d) => { let i = a.findIndex(q => q.d >= d); return a[i < 0 ? a.length - 1 : i].p; };
   /* ---------- montées : les mêmes côtes, reconnues d'une sortie à l'autre ---------- */
-  function montees() {
-    if (mont) return mont; const l = Carnet.l.filter(s => act(s)).sort((a, b) => a.date - b.date), M = [];
-    for (const s of l) for (const m of Calc.montees(act(s))) { const a = act(s), x = { p0: ptd(a, m.a), pm: ptd(a, (m.a + m.b) / 2), p1: ptd(a, m.b), L: m.L, dp: m.dp }; if (!M.some(o => Calc.dist(o.p0, x.p0) < 120 && Calc.dist(o.p1, x.p1) < 120 && Math.abs(o.L - x.L) < Math.max(150, o.L * .25))) M.push({ ...x, id: x.p0.concat(x.p1).map(v => v.toFixed(3)).join('_'), li: a.filter(q => q.d >= m.a && q.d <= m.b).map(q => q.p) }); }
-    for (const m of M) { m.t = []; const g = m.L / 80000 + .01; for (const s of l) { const a = act(s); if (!a.some((q, i) => i % 4 === 0 && Math.abs(q.p[0] - m.p0[0]) < g && Math.abs(q.p[1] - m.p0[1]) < g)) continue; const t = Calc.passage(a, m); if (t) m.t.push({ s: s.id, date: s.date, sec: t }); } m.t.sort((a, b) => a.sec - b.sec); m.nom = noms[m.id] || `Montée de ${m.L < 950 ? met(Math.round(m.L / 10) * 10) : km(m.L)} à ${nf(m.dp / m.L * 100)} %`; }
+  // cases d'environ 200 m traversées par une sortie : une montée dont le bas, le milieu ou le haut n'y est pas est écartée sans calcul
+  const cases = new Map(), case_ = (x, y) => x * 1e6 + y, cx = v => Math.floor((v + 180) * 400), cy = v => Math.floor((v + 90) * 500), casesDe = s => { let c = cases.get(s.id); if (!c) { c = new Set(); let d = -1; for (const q of act(s)) { const k = case_(cx(q.p[0]), cy(q.p[1])); if (k !== d) c.add(d = k); } cases.set(s.id, c); } return c; }, touche = (c, p) => { const x = cx(p[0]), y = cy(p[1]); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) if (c.has(case_(x + i, y + j))) return true; return false; };
+  // le calcul s'arrête entre deux morceaux : avancé au calme par « avance », fini d'un coup si on en a besoin tout de suite
+  let gM = null; function montees() { if (mont) return mont; if (!gM) gM = monteesG(); while (!gM.next().done); gM = null; return mont; }
+  function* monteesG() {
+    const l = Carnet.l.filter(s => act(s)).sort((a, b) => a.date - b.date), M = [];
+    for (const s of l) { yield; for (const m of Calc.montees(act(s))) { const a = act(s), x = { p0: ptd(a, m.a), pm: ptd(a, (m.a + m.b) / 2), p1: ptd(a, m.b), L: m.L, dp: m.dp }; if (!M.some(o => Math.abs(o.p0[1] - x.p0[1]) < .0012 && Calc.dist(o.p0, x.p0) < 120 && Calc.dist(o.p1, x.p1) < 120 && Math.abs(o.L - x.L) < Math.max(150, o.L * .25))) M.push({ ...x, id: x.p0.concat(x.p1).map(v => v.toFixed(3)).join('_'), li: a.filter(q => q.d >= m.a && q.d <= m.b).map(q => q.p) }); } }
+    for (const m of M) { yield; m.t = []; for (const s of l) { const a = act(s), c = casesDe(s); if (!touche(c, m.p0) || !touche(c, m.pm) || !touche(c, m.p1)) continue; const t = Calc.passage(a, m); if (t) m.t.push({ s: s.id, date: s.date, sec: t }); } m.t.sort((a, b) => a.sec - b.sec); m.nom = noms[m.id] || `Montée de ${m.L < 950 ? met(Math.round(m.L / 10) * 10) : km(m.L)} à ${nf(m.dp / m.L * 100)} %`; }
     return mont = M.filter(m => m.t.length).sort((a, b) => b.t.length - a.t.length || b.dp - a.dp);
   }
-  const raz = () => { comp.clear(); mont = null; cache.clear(); recs.clear(); passages(); };
+  // une seule sortie a changé : les calculs des autres restent
+  const raz = id => { comp.clear(); mont = gM = null; for (const m of [cache, recs, cases]) id == null ? m.clear() : m.delete(id); passages(); };
+  // à l'avance, par petits morceaux, quand rien ne se passe : la première fiche ouverte n'attend plus
+  let nA = 0; function avance() { const n = ++nA, l = Carnet.l.slice(); let i = 0; const suite = () => { if (n !== nA || Sortie.active) return; if (document.visibilityState !== 'visible') return setTimeout(suite, 5000); const t = performance.now(); while (i < l.length && performance.now() - t < 6) act(l[i++]); if (i < l.length) return setTimeout(suite, 30); if (mont) return; if (!gM) gM = monteesG(); while (performance.now() - t < 6) if (gM.next().done) { gM = null; return; } setTimeout(suite, 30); }; setTimeout(suite, 3000); }
   function ligneM(m, s) { const i = s ? m.t.findIndex(t => t.s === s.id) : 0, t = m.t[i], v = m.dp / (t.sec / 3600); return `<button class="ligne" data-a="montee" data-i="${m.id}"><span class="grow"><b>${esc(m.nom)}</b><small>+${met(m.dp)} · ${nf(v)} m/h · ${m.t.length} passage${m.t.length > 1 ? 's' : ''}</small></span><span class="fin"><b>${chrono(t.sec)}</b>${s && m.t.length > 1 ? `<small class="${i ? '' : 'good'}">${i ? '+' + chrono(t.sec - m.t[0].sec) : 'record'}</small>` : ''}</span></button>`; }
   /* ---------- fiche ---------- */
   function ouvre(s) { S = s; carteV = false; volet = 'carte'; vue = 'fiche'; App.onglet = 'carnet'; App.rend(); trace(); }
@@ -99,5 +106,5 @@ const Bilan = (() => {
     voirPassages: () => { Regl.couches.passages = true; Regl.sauve(); passages(); const p = Carnet.l.filter(s => s.pts && s.pts.length > 1); if (!p.length) return dit('Aucune sortie avec trace GPS enregistrée.'); App.va('carte'); Carte.cadre(p.flatMap(s => s.pts.filter((_, i) => i % 20 === 0).map(q => q.p)), true); }
   });
   DB.lit('divers', 'montees').then(d => { if (d) noms = d.noms || {}; }).catch(() => {});
-  return { compare, act, ouvre, ferme, raz, passages, rendu: () => vue === 'montees' ? rendM() : fiche(), get surCarte() { return carteV; }, get vue() { return vue + (ouverte || ''); }, get s() { return S; } };
+  return { avance, compare, act, ouvre, ferme, raz, passages, rendu: () => vue === 'montees' ? rendM() : fiche(), get surCarte() { return carteV; }, get vue() { return vue + (ouverte || ''); }, get s() { return S; } };
 })();

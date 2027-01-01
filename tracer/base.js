@@ -52,7 +52,7 @@ const DB = (() => {
   let p; const ouvre = () => p || (p = new Promise((ok, ko) => { const r = indexedDB.open(SITE ? 'neve-site' : 'sentier', 2); r.onupgradeneeded = () => { for (const s of ['traces', 'sorties', 'divers', 'photos']) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'id' }); }; r.onsuccess = () => ok(r.result); r.onerror = () => { p = null; ko(r.error); }; }));
   const op = async (s, m, f) => { const d = await ouvre(); return new Promise((ok, ko) => { const t = d.transaction(s, m), q = f(t.objectStore(s)); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => ko(t.error); }); };
   const vu = (s, id, ote) => x => { if (window.Natif && (s !== 'divers' || id === 'montees')) Natif.change(s === 'divers' ? 'montees' : s, id, ote); return x; };
-  return { tout: s => op(s, 'readonly', o => o.getAll()), lit: (s, id) => op(s, 'readonly', o => o.get(id)), met: (s, v) => op(s, 'readwrite', o => o.put(v)).then(vu(s, v && v.id)), ote: (s, id) => op(s, 'readwrite', o => o.delete(id)).then(vu(s, id, true)), cles: s => op(s, 'readonly', o => o.getAllKeys()) };
+  return { tout: s => op(s, 'readonly', o => o.getAll()), lit: (s, id) => op(s, 'readonly', o => o.get(id)), met: (s, v) => op(s, 'readwrite', o => o.put(v)).then(vu(s, v && v.id)), ote: (s, id) => op(s, 'readwrite', o => o.delete(id)).then(vu(s, id, true)), cles: s => op(s, 'readonly', o => o.getAllKeys()), mets: (s, l) => op(s, 'readwrite', o => { for (const v of l) o.put(v); }) };
 })();
 
 // deux doigts hors de la carte ne grossissent pas l'écran
