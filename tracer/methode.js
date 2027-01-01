@@ -112,11 +112,12 @@ if (typeof App !== 'undefined') (() => {
   function sujet() {
     const t = Trace.t; if (App.lieu) return { p: App.lieu.p, z: App.lieu.alt || null, q: new Date(), n: App.lieu.nom };
     if (t && t.prof && App.onglet === 'carte') { const h = t.prof.pts.reduce((a, b) => b.z > a.z ? b : a), d = t.depart && deISO(t.depart.jour); if (d) d.setHours(+t.depart.h.slice(0, 2)); return { p: h.p, z: Math.round(h.z), q: d && d > Date.now() ? d : new Date(), n: 'Point haut du tracé' }; }
-    const l = Jour.lieu(); return l ? { p: l.p, z: null, q: new Date(), n: 'Autour de toi' } : null;
+    const l = Jour.lieu(); if (l) return { p: l.p, z: null, q: new Date(), n: 'Autour de toi' };
+    const c = Carte.map && Carte.map.getCenter(); return c ? { p: [c.lng, c.lat], z: null, q: new Date(), n: 'Centre de la carte' } : null;
   }
   // chaque prévision côte à côte, avec ce que Névé retient
   async function ecarts() {
-    const s = sujet(), b = () => document.getElementById('mvif'); if (!s || !b()) return; if (!navigator.onLine) { b().innerHTML = ''; return; } const j = jourISO(s.q); if (Calc.jours(new Date(), deISO(j)) > 6) { b().innerHTML = ''; return; }
+    const s = sujet(), b = () => document.getElementById('mvif'); if (!b()) return; if (!s || !navigator.onLine) { b().innerHTML = ''; return; } const j = jourISO(s.q); if (Calc.jours(new Date(), deISO(j)) > 6) { b().innerHTML = ''; return; }
     try {
       const x = await Croise.point(s.p, s.z, j, j), w = new Date(+s.q + x.dec * 1000).toISOString().slice(0, 13), i = x.heures.findIndex(h => h.slice(0, 13) === w), c = i < 0 ? null : Croise.heure(x, i); if (!c || !c.n || !b()) throw new Error('vide'); const v = (a, u, d = 0) => a == null ? '–' : nf(a, d).replace('-', '−') + u;
       b().innerHTML = `<h4>Ce que dit chaque source</h4><p class="soft">${esc(s.n)}${s.z ? ', ' + met(s.z) : ''}, ${H(+s.q)}</p><div class="mtab"><table><thead><tr><th>Service</th><th>Temp.</th><th>Pluie</th><th>Rafales</th></tr></thead><tbody>${c.src.map(y => `<tr><td>${esc(y.nom)}${y.code >= 95 ? ' <span class="bad">orage</span>' : ''}</td><td>${v(y.t, '°')}</td><td>${v(y.mm, '', 1)}</td><td>${v(y.raf, '')}</td></tr>`).join('')}<tr class="ret"><td><b>Retenu</b>${c.code >= 95 ? ' <span class="bad">orage</span>' : ''}</td><td>${v(c.t, '°')}</td><td>${v(c.mm, '', 1)}</td><td>${v(c.raf, '')}</td></tr></tbody></table></div><p class="soft">Pluie en mm par heure, rafales en km/h. « – » : non fourni par cette source.</p>`;
