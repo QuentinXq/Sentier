@@ -5,7 +5,7 @@ Deux origines, jamais confondues :
  h : fermetures saisonnières habituelles notées dans OpenStreetMap (ODbL), relues une fois par semaine
 Les routes départementales n'ont pas de source nationale en direct : l'appli le dit.
 """
-import calendar, datetime as d, json, os, re, sys, xml.etree.ElementTree as E
+import calendar, datetime as d, json, os, re, sys, time, xml.etree.ElementTree as E
 import requests
 UA = {'User-Agent': 'Neve (https://neve-app.fr)'}
 # ouest, sud, est, nord
@@ -30,13 +30,14 @@ def direct(xml, now):
             dit = re.sub(r'\s+', ' ', com[0]).strip() if com else ''
             # une voie fermée ou une bretelle n'empêche pas de passer
             if not (v.get('roadOrCarriagewayOrLaneManagementType') == 'roadClosed' or re.search(r'\bcol\b.*\bferm', dit, re.I)): continue
+            if re.search(r'\b\d+([.,]\d)? ?t(onnes)?\b', dit) and not re.search('ferm', dit, re.I): continue  # interdit aux camions seulement
             a, b = (d.datetime.fromisoformat(v[k].replace('Z', '+00:00')) if k in v else None for k in ('overallStartTime', 'overallEndTime'))
             if a and a > now or b and b < now: continue
             o.append({'p': [round(float(v['longitude']), 4), round(float(v['latitude']), 4)], 't': dit[:260], 'r': v.get('roadNumber', ''), 'a': a.isoformat() if a else None, 'b': b.isoformat() if b else None})
     if n < 50: raise ValueError(f'{n} évènements seulement')
     vus, u = set(), []
-    for x in o:
-        k = (x['t'][:60], round(x['p'][0], 1), round(x['p'][1], 1))
+    for x in sorted(o, key=lambda x: -len(x['t'])):
+        k = (round(x['p'][0], 2), round(x['p'][1], 2))
         if k not in vus: vus.add(k); u.append(x)
     return u
 
@@ -59,10 +60,11 @@ def saison(c):
 def habituel():
     o = {}
     for a, b, c, e in MASSIFS:
-        q = f'[out:json][timeout:90];(way[highway~"^(primary|secondary|tertiary|unclassified)$"][~"^(access|motor_vehicle|vehicle)(:conditional)$"~"no *@"]({b},{a},{e},{c}););out tags center 900;'
-        for u in ('https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'):
-            try: r = requests.post(u, data={'data': q}, headers=UA, timeout=120); r.raise_for_status(); l = r.json()['elements']; break
-            except Exception as x: l = None; print('overpass', type(x).__name__)
+        q = '[out:json][timeout:60];(' + ''.join(f'way["{k}:conditional"~"no *@"][highway~"^(primary|secondary|tertiary|unclassified)$"]({b},{a},{e},{c});' for k in ('access', 'motor_vehicle', 'vehicle')) + ');out tags center 900;'
+        l = None
+        for essai in range(3):
+            try: r = requests.post('https://overpass-api.de/api/interpreter', data={'data': q}, headers=UA, timeout=90); r.raise_for_status(); l = r.json()['elements']; break
+            except Exception as x: print('overpass', type(x).__name__, str(x)[:80]); time.sleep(20)
         if l is None: raise RuntimeError('OpenStreetMap muet')
         for w in l:
             t = w['tags']; s = next((s for k in ('access', 'motor_vehicle', 'vehicle') if (s := saison(t.get(k + ':conditional', '')))), None)
