@@ -4,14 +4,14 @@
 const Nuage = (() => {
   const CS = 'neve.sale', CA = 'neve.nuage', lisL = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, metL = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let sale = lisL(CS, {}), sourd = '', enCours = null, encore = false, tM = 0, etat = null, info = { dispo: null }, fini = 0, erreur = ''; const actif = () => lisL(CA, true), nomDe = (s, id) => s + '/' + encodeURIComponent(id) + '.json', SURS = /^(traces|sorties|photos)\/([\w.%~!*'()-]+)\.json$/;
-  const reglages = () => { const { sauve, profil, cle, base0, cleMF, ...r } = Regl; return r; };
+  const reglages = () => { const { sauve, profil, cle, base0, propre, ...r } = Regl; return propre(r); };
   // appelé à chaque écriture locale ; gardé même si l'appli est fermée avant l'envoi
   function change(s, id, ote) { const n = s === 'reglages' ? 'reglages.json' : s === 'montees' ? 'montees.json' : nomDe(s, id); if (n === sourd) return; sale[n] = { t: Date.now(), ...(ote ? { ote: 1 } : {}) }; metL(CS, sale); bientot(5000); }
   const bientot = ms => { clearTimeout(tM); if (actif()) tM = setTimeout(synchro, ms); };
   async function local(n) { if (n === 'reglages.json') return Regl.pret ? reglages() : undefined; if (n === 'montees.json') { const d = await DB.lit('divers', 'montees'); return d && d.noms; } const m = SURS.exec(n); return m ? DB.lit(m[1], decodeURIComponent(m[2])) : undefined; }
   async function applique(n, v, ote) {
     sourd = n; try {
-      if (n === 'reglages.json') { if (!ote && v && typeof v === 'object') { delete v.cleMF; Object.assign(Regl, v); Regl.sauve(); } return; }
+      if (n === 'reglages.json') { if (!ote && v && typeof v === 'object') { Object.assign(Regl, Regl.propre(v)); Regl.sauve(); } return; }
       if (n === 'montees.json') { if (!ote && v) await DB.met('divers', { id: 'montees', noms: v }); return; }
       const m = SURS.exec(n); if (!m) return; if (ote) return DB.ote(m[1], decodeURIComponent(m[2])); if (v && v.id && decodeURIComponent(m[2]) === String(v.id)) await DB.met(m[1], v);
     } finally { sourd = ''; }

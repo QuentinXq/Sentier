@@ -60,7 +60,7 @@ const Methode = (() => {
     acces: { t: 'Roads, glaciers and fords', f: [],
       p: 'What can stop you before the trail, or on it.',
       s: ['Current closures: French interdepartmental road offices, through Bison Futé', 'Usual winter closures, glaciers and fords: OpenStreetMap', 'Commentaires : refuges.info'],
-      r: [['off', 'Red cross: closure currently announced by the road operator.'], ['nev', 'Orange: usual closure period. The actual opening depends on the snow.'], ['nev', 'A glacier counts from 30 m of route. It advises against leaving, except for mountaineering, where it is to be reviewed.'], ['nev', 'A ford turns orange with 5 mm of rain in an hour, or during the melt, from April to July above 1,500 m.'], ['nev', 'Comments less than six months old, within about twenty kilometres.']],
+      r: [['off', 'Red cross: closure currently announced by the road operator.'], ['nev', 'Orange: usual closure period. The actual opening depends on the snow.'], ['nev', 'A glacier counts from 30 m of route. It advises against leaving, except for mountaineering, where it is to be reviewed.'], ['nev', 'A ford always needs checking: the water level is not known. The app adds a warning with 5 mm of rain in an hour, or during snowmelt, from April to July above 1,500 m.'], ['nev', 'Comments less than six months old, within about twenty kilometres.']],
       l: ['No national source gives the live state of departmental roads, or local access bans.', 'A glacier’s outline may be several years old.', 'A stream with no ford marked on the map doesn’t appear.'] },
     air: { t: 'Air, pollen, dust and fires', f: ['air', 'feu'],
       p: 'Forecasts at regional scale, shown when they change something.',
@@ -73,22 +73,13 @@ const Methode = (() => {
       r: [['nev', 'Red: thunderstorms in at least 40% of sources, 70 km/h gusts, 8 mm of rain, a feels-like of −15 °C or 33 °C, or finishing more than an hour after sunset.'], ['nev', 'Orange: thunderstorms in a minority of sources, 45 km/h gusts, 1.5 mm of rain, a feels-like of −7 °C or 28 °C, fog, or finishing in the dark.'], ['nev', '“Where to go this weekend?” is never green above 1,000 m from November to May.']],
       l: ['This sorts by weather alone: the route page checks the rest.'] },
     temps: { t: 'Route times', f: [],
-      p: 'Moving time, without breaks, for your level.',
+      p: 'Moving time, without breaks. It starts from a cautious pace, then adjusts to your outings.',
       s: ['Terrain: IGN in France, Mapterhorn elsewhere', 'Routing: BRouter, on OpenStreetMap', 'Your recorded outings, which stay on your phone'],
-      r: [['etu', 'Running and trail: energy cost by slope, Minetti et al., 2002. Downhill, the gain is capped because the terrain slows you down.'], ['off', 'Hiking: the signpost rule, 4 km/h on the flat, 300 m/h up, 500 m/h down, plus half of the smaller of the two times.'], ['nev', 'Mountaineering: 25% more than hiking.'], ['nev', 'From 3 runs recorded with GPS, your real speeds correct the estimate, slope by slope.'], ['nev', 'Elevation gain: a change of less than 4 m isn’t counted, to remove terrain noise.']],
+      r: [['etu', 'Running and trail: energy cost by slope, Minetti et al., 2002. Downhill, the gain is capped because the terrain slows you down.'], ['off', 'Hiking: the signpost rule, 4 km/h on the flat, 300 m/h up, 500 m/h down, plus half of the smaller of the two times.'], ['nev', 'Mountaineering: 25% more than hiking.'], ['nev', 'With no recorded outing, running starts from 7:30 per kilometre on the flat, trail from 9:00.'], ['nev', 'From 3 runs recorded with GPS, your real speeds correct the estimate, slope by slope.'], ['nev', 'Elevation gain: a change of less than 4 m isn’t counted, to remove terrain noise.']],
       l: ['The estimate knows nothing of mud, snow or technical sections.'] },
-    pret: { t: 'Am I ready, and training load', f: [],
-      p: 'A comparison between what a route demands and what you have done in recent weeks.',
-      s: ['Your recorded outings, on your phone'],
-      r: [['nev', 'Six weeks compared: longest outing, biggest climb, volume, weekly climbing and consistency. The longest outing weighs the most.'], ['nev', 'Hiking counts for 60% of a run.'], ['nev', 'Load: duration × perceived effort. The last 7 days are compared with the 4 weeks before: “rising” above 30%, “too fast” above 50%.']],
-      l: ['This is neither a guarantee of finishing, nor an injury forecast, nor medical advice.'] },
-    ravito: { t: 'Drink and eat', f: [],
-      p: 'Guidelines for preparing a race, to be tested in training.',
-      s: ['ISSN recommendations for long races, 2019'],
-      r: [['etu', '30 to 60 g of carbs and 450 to 750 ml of water per hour in long races.'], ['nev', 'Névé suggests 30 to 50 g per hour depending on duration and what you are used to, and 400 to 750 ml of water depending on temperature.']],
-      l: ['Drink to thirst: drinking too much is dangerous too.'] }
+
   };
-  const ORDRE = [['Deciding to go', ['depart', 'creneau', 'acces']], ['Weather', ['meteo', 'vig', 'crete', 'nuages', 'mesure', 'fiab', 'air']], ['Snow', ['ava', 'neige', 'regel']], ['You and your route', ['temps', 'pret', 'ravito']]];
+  const ORDRE = [['Deciding to go', ['depart', 'creneau', 'acces']], ['Weather', ['meteo', 'vig', 'crete', 'nuages', 'mesure', 'fiab', 'air']], ['Snow', ['ava', 'neige', 'regel']], ['Your route', ['temps']]];
   // modèles : nom, calculs réels, maille, portée
   const MODELES = [['Météo-France', 'AROME, then ARPEGE', '1.3 to 2.5 km, then 11 to 25 km', '2 days, then 4'], ['DWD (Germany)', 'ICON-D2, ICON-EU, then global ICON', '2, 6.5, then 13 km', '2, 5, then 7 days'], ['ECMWF (Europe)', 'IFS', '9 km on maps, 25 km on place pages', '5 days shown'], ['NOAA (United States)', 'GFS', '13 to 25 km', '5 days shown'], ['MeteoSwiss', 'ICON-CH1, then ICON-CH2', '1 km, then 2 km', '33 hours, then 5 days'], ['DWD direct', 'Station forecasts (MOSMIX)', 'one point per station', '5 days shown'], ['MET Norway', 'A blend of models', 'depends on the place', '5 days shown']];
   const IGNORE = ['The real state of the path, a washed-out bridge, a rockfall, logging or a closure that day.', 'Crevasses, cornices, falling rocks and ice.', 'How solid a particular snow slope is.', 'Your experience, your fatigue and your group’s.', 'Anything that changes after the last reading, especially without a signal.'];

@@ -1,33 +1,14 @@
-// Ce que les sorties apprennent à l'appli : temps personnalisés, charge, ressenti et chaussures.
+// Ce que les sorties apprennent à l'appli : temps personnalisés, ressenti et chaussures.
 'use strict';
 const Forme = (() => {
   let ap = null, cle = '';
-  // recalculé seulement quand le carnet ou le niveau changent
-  function appris() { if (!Regl.apprend) return null; const k = [Carnet.l.length, Carnet.version, Regl.facile, Regl.refKm, Regl.refDp, Regl.refMin, Regl.marche, jourISO()].join(); if (k !== cle) { cle = k; try { ap = Calc.apprend(Carnet.l.filter(s => s.pts).map(s => ({ act: s.act, date: s.date, o: Bilan.act(s) })), Regl.base0(), new Date()); } catch (e) { console.error(e); ap = null; } } return ap; }
+  // recalculé seulement quand le carnet ou le rythme changent
+  function appris() { if (!Regl.apprend) return null; const k = [Carnet.l.length, Carnet.version, Regl.marche, jourISO()].join(); if (k !== cle) { cle = k; try { ap = Calc.apprend(Carnet.l.filter(s => s.pts).map(s => ({ act: s.act, date: s.date, o: Bilan.act(s) })), Regl.base0(), new Date()); } catch (e) { console.error(e); ap = null; } } return ap; }
   const pc = v => nf(Math.abs(v) * 100) + ' %';
   function apprisH() {
     const a = appris(), o = `<label class="case"><input type="checkbox" data-c="apprend" ${Regl.apprend ? 'checked' : ''}> Apprendre de mes sorties</label>`; if (!a) return o;
     const l = a.pret ? [['En forte montée', a.m[4]], ['En montée', a.m[3]], ['En descente', a.m[1]], ['En forte descente', a.m[0]]].map(([t, m]) => `<div class="ligne"><span class="grow">${t}</span><b>${Math.abs(m - 1) < .03 ? 'comme prévu' : pc(m - 1) + (m > 1 ? ' plus lent' : ' plus rapide')}</b></div>`).join('') : '';
-    return `${o}${a.pret ? `<p>Tes temps de course viennent de tes ${a.n} sorties avec GPS. Sur les dernières, j’aurais visé juste à <b>${pc(a.err)}</b> près${a.err0 > a.err + .01 ? `, contre ${pc(a.err0)} avant` : ''}.</p><div class="bloc">${l}</div><p class="soft">Écarts par rapport à un coureur moyen de ton niveau sur le plat. Ces temps reflètent ton allure habituelle à l’entraînement : en course, vise plus vite avec le curseur.</p>` : `<p class="soft">${a.n ? `${a.n} sortie${a.n > 1 ? 's' : ''} avec GPS et altitude sur 3. ` : ''}À partir de 3 sorties courues avec GPS, j’adapte tes temps à tes vraies allures en montée et en descente. Importe tes GPX pour aller plus vite.</p>`}${a.marche ? `<p class="soft">En rando, tu marches ${Math.abs(a.marche - 1) < .05 ? 'au rythme des panneaux' : pc(1 - a.marche) + (a.marche < 1 ? ' plus vite' : ' plus lentement') + ' que les panneaux'}.</p>` : ''}`;
-  }
-  /* ---------- charge ---------- */
-  // durée × effort ressenti : les 7 derniers jours contre la moyenne des 4 semaines d'avant
-  const EFFORT = { route: 4, trail: 4, rando: 3, alpi: 4 }, poids = h => h.min * (h.rpe || h.rc || EFFORT[h.act] || 4);
-  function charge(date = new Date()) {
-    const l = Carnet.l.map(h => ({ j: Calc.jours(new Date(h.date), date), c: poids(h) })).filter(h => h.j >= 0 && h.j < 35), som = (x, y) => l.filter(h => h.j >= x && h.j < y).reduce((s, h) => s + h.c, 0);
-    const sem = som(0, 7), av = [1, 2, 3, 4].map(i => som(i * 7, i * 7 + 7)), hab = av.reduce((x, y) => x + y, 0) / 4, act = av.filter(x => x > 0).length, r = hab ? sem / hab : null;
-    return { sem, hab, r, jrs: Array.from({ length: 28 }, (_, i) => som(27 - i, 28 - i)), etat: act < 2 || hab < 80 ? 'peu' : r > 1.5 ? 'vite' : r > 1.3 ? 'haut' : r < .7 ? 'bas' : 'ok' };
-  }
-  function chargeH() {
-    const c = charge(); if (!Carnet.l.length) return ''; const mx = Math.max(...c.jrs, 1), E = { peu: ['Pas encore d’habitude', '#8a8f98', 'Il me faut au moins deux semaines de sorties pour comparer.'], bas: ['En dessous de ton habitude', '#0b7fd6', 'Bien si c’est une semaine légère voulue.'], ok: ['Dans ton habitude', '#2fb457', 'Ta semaine ressemble aux précédentes.'], haut: ['Ça monte', '#e08a00', 'Évite d’ajouter de l’intensité cette semaine.'], vite: ['Trop vite', '#d9301a', 'Allège quelques jours.'] }[c.etat];
-    return `<h3>Charge${App.aide('charge')}</h3><div class="pret"><div class="row"><span class="feu" style="background:${E[1]}"></span><b class="grow">${E[0]}</b>${c.etat !== 'peu' ? `<b>${c.r >= 1 ? '+' : '−'}${pc(c.r - 1)}</b>` : ''}</div><div class="cjours" role="img" aria-label="Charge par jour sur quatre semaines">${c.jrs.map((v, i) => `<i style="height:${v ? 6 + v / mx * 46 : 3}px;${v ? (i > 20 ? `background:${E[1]}` : '') : 'opacity:.25'}"></i>`).join('')}</div><p class="soft">${E[2]} 7 derniers jours : ${nf(c.sem)}${c.hab ? `, d’habitude ${nf(c.hab)}` : ''} (minutes × effort ressenti). Simple repère, pas une prévision de blessure.</p></div>${Methode.bt('pret')}`;
-  }
-  /* ---------- progression, lue dans les sorties ---------- */
-  function progres() {
-    const l = Carnet.l, dans = (a, b) => l.filter(s => { const j = Calc.jours(new Date(s.date), new Date()); return j >= a && j < b; }), bil = x => ({ km: x.reduce((a, s) => a + s.km, 0), dp: x.reduce((a, s) => a + (s.dp || 0), 0), min: x.reduce((a, s) => a + s.min, 0), n: x.length, lg: Math.max(0, ...x.map(s => s.km)) }), a = bil(dans(0, 28)), b = bil(dans(28, 56)); if (!a.n && !b.n) return ''; const ev = (x, y) => y > 0 ? `${x >= y ? '+' : '−'}${nf(Math.abs(x / y - 1) * 100)} %` : 'pas de comparaison';
-    // allure ramenée au plat : elle seule se compare d'un parcours à l'autre
-    const al = x => { const v = x.filter(s => s.act === 'route' || s.act === 'trail').map(s => Bilan.act(s)).filter(o => o && o.at(-1).d > 2000).map(o => { const K = Calc.kilometres(o); return [K.reduce((t, k) => t + k.sec, 0), K.reduce((t, k) => t + k.sec / k.plat * 1000, 0)]; }); return v.length ? v.reduce((t, k) => t + k[0], 0) / v.reduce((t, k) => t + k[1], 0) * 1000 : null; }, p = al(dans(0, 28)), q = al(dans(28, 56));
-    const L = (t, v, x) => `<div class="ligne"><span class="grow"><b>${t}</b><small>${x}</small></span><span class="fin"><b>${v}</b></span></div>`; return `<h3>Progression sur 4 semaines</h3><div class="bloc">${L('Distance', nf(a.km) + ' km', ev(a.km, b.km) + ' sur les 4 d’avant')}${L('Dénivelé', '+' + nf(a.dp) + ' m', ev(a.dp, b.dp))}${L('Temps', Calc.hm(a.min * 60), ev(a.min, b.min))}${L('Plus longue sortie', nf(a.lg, 1) + ' km', b.lg ? 'avant : ' + nf(b.lg, 1) + ' km' : '')}${p ? L('Allure ramenée au plat', Calc.allure(p) + ' /km', q ? `avant : ${Calc.allure(q)}, ${Math.abs(p / q - 1) < .01 ? 'stable' : p < q ? 'tu vas plus vite' : 'tu vas plus lentement'}` : 'première mesure') : ''}</div>`;
+    return `${o}${a.pret ? `<p>Tes temps de course viennent de tes ${a.n} sorties avec GPS. Sur les dernières, j’aurais visé juste à <b>${pc(a.err)}</b> près${a.err0 > a.err + .01 ? `, contre ${pc(a.err0)} avant` : ''}.</p><div class="bloc">${l}</div><p class="soft">Écarts par rapport à un coureur moyen qui va à ta vitesse sur le plat.</p>` : `<p class="soft">${a.n ? `${a.n} sortie${a.n > 1 ? 's' : ''} avec GPS et altitude sur 3. ` : ''}À partir de 3 sorties courues avec GPS, j’adapte tes temps à tes vraies allures en montée et en descente. Importe tes GPX pour aller plus vite.</p>`}${a.marche ? `<p class="soft">En rando, tu marches ${Math.abs(a.marche - 1) < .05 ? 'au rythme des panneaux' : pc(1 - a.marche) + (a.marche < 1 ? ' plus vite' : ' plus lentement') + ' que les panneaux'}.</p>` : ''}`;
   }
   /* ---------- chaussures ---------- */
   const kmDe = c => (c.km0 || 0) + Carnet.l.reduce((s, x) => s + (x.ch === c.id ? x.km : 0), 0), pour = act => (Regl.chaussures.find(c => !c.fin && c.pour && c.pour[act]) || {}).id;
@@ -45,9 +26,9 @@ const Forme = (() => {
   }
   // bas de la fiche d'une sortie : ressenti et chaussures
   const RPE = [[2, 'Facile'], [4, 'Moyen'], [7, 'Dur'], [9, 'À fond']];
-  function sortieH(s) { const l = Regl.chaussures.filter(c => !c.fin || c.id === s.ch); return `<h3>Ton ressenti</h3><div class="opt trois">${RPE.map(([v, t]) => `<button data-a="rpe" data-v="${v}" aria-pressed="${s.rpe === v}">${t}</button>`).join('')}</div>${s.rpe ? '' : `<p class="soft">${s.rc ? 'Sans réponse, je me sers de ton cœur pour ta charge.' : 'Sans réponse, je compte un effort moyen dans ta charge.'}</p>`}${l.length ? `<label>Chaussures<select data-c="chSortie"><option value="">Aucune</option>${l.map(c => `<option value="${c.id}" ${s.ch === c.id ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select></label>` : ''}`; }
+  function sortieH(s) { const l = Regl.chaussures.filter(c => !c.fin || c.id === s.ch); return `<h3>Ton ressenti</h3><div class="opt trois">${RPE.map(([v, t]) => `<button data-a="rpe" data-v="${v}" aria-pressed="${s.rpe === v}">${t}</button>`).join('')}</div>${l.length ? `<label>Chaussures<select data-c="chSortie"><option value="">Aucune</option>${l.map(c => `<option value="${c.id}" ${s.ch === c.id ? 'selected' : ''}>${esc(c.nom)}</option>`).join('')}</select></label>` : ''}`; }
   const garde = async s => { await DB.met('sorties', s); Carnet.touche(); App.rend(true); };
   Object.assign(App.actions, { chaussure, rpe: b => { const s = Bilan.s; s.rpe = s.rpe === +b.dataset.v ? 0 : +b.dataset.v; return garde(s); } });
   App.changements.chSortie = e => { Bilan.s.ch = e.value; garde(Bilan.s); }; App.changements.apprend = e => { Regl.apprend = e.checked; Regl.sauve(); cle = ''; App.rend(true); };
-  return { progres, appris, apprisH, charge, chargeH, chaussuresH, attribue, previent, sortieH };
+  return { appris, apprisH, chaussuresH, attribue, previent, sortieH };
 })();

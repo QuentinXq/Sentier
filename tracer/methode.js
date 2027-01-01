@@ -60,7 +60,7 @@ const Methode = (() => {
     acces: { t: 'Routes, glaciers et gués', f: [],
       p: 'Ce qui peut t’arrêter avant le sentier, ou dessus.',
       s: ['Fermetures en cours : directions interdépartementales des routes, par Bison Futé', 'Fermetures d’hiver habituelles, glaciers et gués : OpenStreetMap', 'Commentaires : refuges.info'],
-      r: [['off', 'Croix rouge : fermeture annoncée en ce moment par le gestionnaire de la route.'], ['nev', 'Orange : période de fermeture habituelle. L’ouverture réelle dépend de la neige.'], ['nev', 'Un glacier compte à partir de 30 m de tracé. Il déconseille le départ, sauf en alpinisme, où il est à voir.'], ['nev', 'Un gué passe en orange avec 5 mm de pluie en une heure, ou pendant la fonte, d’avril à juillet au-dessus de 1 500 m.'], ['nev', 'Commentaires de moins de six mois, à une vingtaine de kilomètres.']],
+      r: [['off', 'Croix rouge : fermeture annoncée en ce moment par le gestionnaire de la route.'], ['nev', 'Orange : période de fermeture habituelle. L’ouverture réelle dépend de la neige.'], ['nev', 'Un glacier compte à partir de 30 m de tracé. Il déconseille le départ, sauf en alpinisme, où il est à voir.'], ['nev', 'Un gué est toujours à vérifier : la hauteur de l’eau n’est pas connue. L’appli insiste avec 5 mm de pluie en une heure, ou pendant la fonte, d’avril à juillet au-dessus de 1 500 m.'], ['nev', 'Commentaires de moins de six mois, à une vingtaine de kilomètres.']],
       l: ['Aucune source nationale ne donne en direct l’état des routes départementales, ni les arrêtés des communes.', 'Le contour d’un glacier peut dater de plusieurs années.', 'Un ruisseau sans gué noté sur la carte n’apparaît pas.'] },
     air: { t: 'Air, pollens, sable et feux', f: ['air', 'feu'],
       p: 'Des prévisions à l’échelle d’une région, affichées quand elles changent quelque chose.',
@@ -73,22 +73,13 @@ const Methode = (() => {
       r: [['nev', 'Rouge : orage selon au moins 40 % des sources, rafales de 70 km/h, 8 mm de pluie, ressenti de −15 °C ou de 33 °C, ou arrivée plus d’une heure après le coucher.'], ['nev', 'Orange : orage selon une minorité de sources, rafales de 45 km/h, 1,5 mm de pluie, ressenti de −7 °C ou de 28 °C, brouillard, ou arrivée de nuit.'], ['nev', '« Où aller ce week-end ? » n’est jamais vert au-dessus de 1 000 m de novembre à mai.']],
       l: ['C’est un tri sur la météo seule : la fiche du tracé vérifie le reste.'] },
     temps: { t: 'Temps de parcours', f: [],
-      p: 'Un temps en mouvement, sans les pauses, pour ton niveau.',
+      p: 'Un temps en mouvement, sans les pauses. Il part d’une allure prudente, puis s’ajuste à tes sorties.',
       s: ['Relief : IGN en France, Mapterhorn ailleurs', 'Itinéraires : BRouter, sur OpenStreetMap', 'Tes sorties enregistrées, qui restent sur ton téléphone'],
-      r: [['etu', 'Course et trail : coût de l’effort selon la pente, Minetti et al., 2002. En descente, le gain est limité, car le terrain freine.'], ['off', 'Rando : règle des panneaux, 4 km/h à plat, 300 m/h en montée, 500 m/h en descente, plus la moitié du plus petit des deux temps.'], ['nev', 'Alpinisme : 25 % de plus que la rando.'], ['nev', 'À partir de 3 sorties courues avec GPS, tes vraies vitesses corrigent le calcul, pente par pente.'], ['nev', 'D+ : une variation de moins de 4 m n’est pas comptée, pour écarter le bruit du relief.']],
+      r: [['etu', 'Course et trail : coût de l’effort selon la pente, Minetti et al., 2002. En descente, le gain est limité, car le terrain freine.'], ['off', 'Rando : règle des panneaux, 4 km/h à plat, 300 m/h en montée, 500 m/h en descente, plus la moitié du plus petit des deux temps.'], ['nev', 'Alpinisme : 25 % de plus que la rando.'], ['nev', 'Sans sortie enregistrée, la course part de 7 min 30 au kilomètre sur le plat, le trail de 9 min.'], ['nev', 'À partir de 3 sorties courues avec GPS, tes vraies vitesses corrigent le calcul, pente par pente.'], ['nev', 'D+ : une variation de moins de 4 m n’est pas comptée, pour écarter le bruit du relief.']],
       l: ['Le calcul ne connaît ni la boue, ni la neige, ni les passages techniques.'] },
-    pret: { t: 'Suis-je prêt, et charge', f: [],
-      p: 'Une comparaison entre ce que demande un parcours et ce que tu as fait ces dernières semaines.',
-      s: ['Tes sorties enregistrées, sur ton téléphone'],
-      r: [['nev', 'Six semaines comparées : plus longue sortie, plus gros dénivelé, volume, dénivelé par semaine et régularité. La plus longue sortie pèse le plus.'], ['nev', 'La rando compte pour 60 % d’une course.'], ['nev', 'Charge : durée × effort ressenti. Les 7 derniers jours sont comparés aux 4 semaines d’avant : « ça monte » au-delà de 30 %, « trop vite » au-delà de 50 %.']],
-      l: ['Ce n’est ni une garantie de finir, ni une prévision de blessure, ni un avis médical.'] },
-    ravito: { t: 'Boire et manger', f: [],
-      p: 'Des repères pour préparer une course, à tester à l’entraînement.',
-      s: ['Recommandations ISSN pour les courses longues, 2019'],
-      r: [['etu', '30 à 60 g de glucides et 450 à 750 ml d’eau par heure sur les courses longues.'], ['nev', 'Névé propose 30 à 50 g par heure selon la durée et ton habitude, et 400 à 750 ml d’eau selon la température.']],
-      l: ['Bois à la soif : trop boire est dangereux aussi.'] }
+
   };
-  const ORDRE = [['Décider de partir', ['depart', 'creneau', 'acces']], ['Météo', ['meteo', 'vig', 'crete', 'nuages', 'mesure', 'fiab', 'air']], ['Neige', ['ava', 'neige', 'regel']], ['Toi et ton parcours', ['temps', 'pret', 'ravito']]];
+  const ORDRE = [['Décider de partir', ['depart', 'creneau', 'acces']], ['Météo', ['meteo', 'vig', 'crete', 'nuages', 'mesure', 'fiab', 'air']], ['Neige', ['ava', 'neige', 'regel']], ['Ton parcours', ['temps']]];
   // modèles : nom, calculs réels, maille, portée
   const MODELES = [['Météo-France', 'AROME, puis ARPEGE', '1,3 à 2,5 km, puis 11 à 25 km', '2 jours, puis 4'], ['DWD (Allemagne)', 'ICON-D2, ICON-EU, puis ICON mondial', '2, 6,5, puis 13 km', '2, 5, puis 7 jours'], ['ECMWF (Europe)', 'IFS', '9 km sur les cartes, 25 km sur les fiches', '5 jours affichés'], ['NOAA (États-Unis)', 'GFS', '13 à 25 km', '5 jours affichés'], ['MétéoSuisse', 'ICON-CH1, puis ICON-CH2', '1 km, puis 2 km', '33 heures, puis 5 jours'], ['DWD en direct', 'Prévision par station (MOSMIX)', 'un point par station', '5 jours affichés'], ['MET Norway', 'Mélange de modèles', 'selon le lieu', '5 jours affichés']];
   const IGNORE = ['L’état réel du sentier, un pont emporté, un éboulement, une coupe de bois ou une interdiction du jour.', 'Les crevasses, les corniches, les chutes de pierres et la glace.', 'La solidité d’une pente enneigée précise.', 'Ton expérience, ta fatigue et celle de ton groupe.', 'Ce qui change après la dernière lecture, surtout sans réseau.'];

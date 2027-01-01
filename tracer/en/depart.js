@@ -5,7 +5,9 @@ const Depart = (() => {
   const quand = d => { const x = deISO(d.jour), [h, m] = d.h.split(':'); x.setHours(+h, +m || 0, 0, 0); return x; };
   // sans date, ou avec une date passée, on regarde le prochain départ possible ; un parcours déjà commencé ou annoncé à un proche garde la sienne
   function date(T) { const d = T.depart; if (d && (Date.now() - quand(d) < 36e5 || Marche.prochain(T) > 0 || Securite.active(T))) return; const n = new Date(), h = n.getHours(), dem = h >= 15; if (dem) n.setDate(n.getDate() + 1); T.depart = { jour: jourISO(n), h: dem || h < 8 ? '08:00' : String(h + 1).padStart(2, '0') + ':00' }; }
-  async function lance() { const T = Trace.t; if (!T.depart) date(T); Trace.page = 'depart'; App.rend(); await verifie(); }
+  // niveau de la batterie, quand le téléphone le donne
+  let pile = null; async function litPile() { let p = null; try { if (window.Natif) p = await Natif.appel('batterie'); else if (navigator.getBattery) { const b = await navigator.getBattery(); p = { n: Math.round(b.level * 100), c: b.charging }; } } catch (e) {} pile = p && p.n >= 0 ? p : null; if (Trace.page === 'depart') App.rend(true); }
+  async function lance() { litPile(); const T = Trace.t; if (!T.depart) date(T); Trace.page = 'depart'; App.rend(); await verifie(); }
   // la fiche du tracé vérifie d'elle-même, une fois par départ prévu et par demi-heure
   let cleV = '', tV = 0, lu = 0; const cleE = T => cle(T) + T.act + Math.round(T.prof.pts.at(-1).d) + T.prof.src;
   function auto() { const T = Trace.t, k = cleE(T); if (!navigator.onLine || Sortie.active || k === cleV && Date.now() - tV < 18e5) return; cleV = k; tV = Date.now(); setTimeout(() => { if (Trace.t !== T || Trace.edition || Trace.page) { if (Trace.t !== T || Trace.edition) cleV = ''; return; } if (Trace.wx !== 'charge') Trace.wx = null; verifie(); }, 300); }
@@ -37,7 +39,8 @@ const Depart = (() => {
     o.push(Trace.hlTout() ? ['ok', 'Offline map', 'Downloaded for this route.'] : ['af', 'Offline map', 'Not on the phone yet.', on ? ['Download', 'horsligne'] : null]);
     o.push(Securite.active(T) ? ['ok', 'Someone knows', 'Your message has been sent.', ['Edit', 'fiche']] : ['af', 'Someone knows', 'Nobody knows where you’re going.', ['Tell someone', 'fiche']]);
     if (T.act !== 'route') o.push(T.echap ? [T.echap.length ? 'ok' : 'af', 'Escape routes', T.echap.length ? `${T.echap.length} possible exit${T.echap.length > 1 ? 's' : ''}, ready offline.` : 'No easy exit on this route.'] : ['af', 'Escape routes', 'Not prepared yet.', on ? ['Prepare', 'echap'] : null]);
-    for (const [k, t, s] of [['bat', 'Battery charged', 'I can’t read it on iPhone: tick it yourself.'], ['sac', 'Pack ready', T.act === 'route' ? 'Water, keys, phone.' : 'Water, food, warm layer, jacket, headlamp, survival blanket.']]) o.push([coche[k] ? 'ok' : 'af', t, s, null, k]); return o;
+    o.push(pile ? [pile.n >= 80 || pile.c ? 'ok' : 'af', 'Battery', `${nf(pile.n)}%${pile.c ? ', charging' : ''}.${pile.n < 80 ? ' Charge it before you leave, or take a power bank.' : ''}`] : [coche.bat ? 'ok' : 'af', 'Battery charged', 'Tick it yourself.', null, 'bat']);
+    for (const [k, t, s] of [['sac', 'Pack ready', T.act === 'route' ? 'Water, keys, phone.' : 'Water, food, warm layer, jacket, headlamp, survival blanket.']]) o.push([coche[k] ? 'ok' : 'af', t, s, null, k]); return o;
   }
   // le plus grave d'abord, partout dans le même ordre
   const GRAV = ['Avalanche', 'Météo-France warnings', 'Glacier on the route', 'Weather', 'Wind on the ridges', 'On-site measurements', 'Snow depth'], rang = x => { const i = GRAV.indexOf(x[1]); return i < 0 ? 99 : i; };
