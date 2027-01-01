@@ -72,6 +72,30 @@ def bra(xml):
     return {'n': n, 'bas': bas if haut else 0, 'haut': haut, 'alt': int(alt.group()) if alt else None, 'jour': (r.get('DATEVALIDITE') or r.get('DATEECHEANCE') or '')[:10], 'pb': [{'t': t, 'e': []} for t in pb if t]}
 
 
+ROSE = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']
+
+
+def bulletin(xml):
+    """Le bulletin entier d'un massif, pour être lu dans l'appli : textes d'origine, versants, neige au sol et neige tombée."""
+    r = E.fromstring(xml); k = r.find('.//CARTOUCHERISQUE/RISQUE')
+    if r.tag != 'BULLETINS_NEIGE_AVALANCHE' or k is None: return None
+    def tx(c, n=3500):
+        x = r.find(c); v = re.sub(r'[ \t\xa0]+', ' ', (x.text or '') if x is not None else '').replace('\r', ''); return re.sub(r'\n{3,}', '\n\n', v).strip()[:n]
+    def nb(v):
+        m = re.match(r'-?\d+', (v or '').strip()); return int(m.group()) if m else None
+    o = {'nom': r.get('MASSIF') or '', 'emis': r.get('DATEDIFFUSION') or r.get('DATEBULLETIN') or '', 'jour': (r.get('DATEVALIDITE') or r.get('DATEECHEANCE') or '')[:10]}
+    q = r.find('.//CARTOUCHERISQUE/PENTE'); o['v'] = [a for a in ROSE if q is not None and q.get(a) == 'true']; o['vt'] = (q.get('COMMENTAIRE') or '').strip() if q is not None else ''
+    o['r'] = [nb(k.get(a)) or 0 for a in ('RISQUE1', 'EVOLURISQUE1', 'RISQUE2', 'EVOLURISQUE2')]; o['alt'] = nb(k.get('ALTITUDE')); o['rt'] = (k.get('COMMENTAIRE') or '').strip(); o['j2'] = nb(k.get('RISQUEMAXIJ2')) or 0
+    o['nat'], o['acc'], o['j2t'] = tx('.//CARTOUCHERISQUE/NATUREL', 600), tx('.//CARTOUCHERISQUE/ACCIDENTEL', 600), tx('.//CARTOUCHERISQUE/CommentaireRisqueJ2', 1200)
+    o['titre'], o['texte'], o['neige'] = tx('.//STABILITE/TITRE', 300), tx('.//STABILITE/TEXTESANSTITRE') or tx('.//STABILITE/TEXTE'), tx('.//QUALITE/TEXTE')
+    n = r.find('ENNEIGEMENT')
+    if n is not None: o['lim'] = [nb(n.get('LimiteNord')), nb(n.get('LimiteSud'))]; o['sol'] = [[nb(x.get('ALTI')), nb(x.get('N')), nb(x.get('S'))] for x in n.findall('NIVEAU')]
+    n = r.find('NEIGEFRAICHE')
+    if n is not None: o['fa'] = nb(n.get('ALTITUDESS')); o['fr'] = [[x.get('DATE', '')[:10], nb(x.get('SS24Min')), nb(x.get('SS24Max'))] for x in n.findall('NEIGE24H')]
+    return o if o['texte'] else None
+
+
+TEXTES = {}
 def avalanche():
     o, rate = {}, []
     for i in [*range(1, 24), *range(40, 42), *range(64, 75)]:
@@ -80,6 +104,9 @@ def avalanche():
         except RuntimeError: rate.append(i); continue
         x = bra(r.content) if r is not None else None
         if x: o[f'FR-{i:02}'] = x
+        try: t = bulletin(r.content) if r is not None else None
+        except Exception as e: t = None; print(f'::warning::texte du massif {i} : {type(e).__name__}')
+        if t: TEXTES[f'FR-{i:02}'] = t
         time.sleep(1.1)
     return {'rate': [f'FR-{i:02}' for i in rate], 'm': o}
 
@@ -105,11 +132,11 @@ def litFeux():
 def main(sortie):
     if not os.environ.get('METEOFRANCE_CLE', '').strip(): print('::warning::Secret METEOFRANCE_CLE absent : pas d’alertes Météo-France.'); return 1
     TETE.update(cle()); os.makedirs(sortie, exist_ok=True); ko = 0
-    for nom, f in (('vigilance', lambda: vigilance(lit('DPVigilance/v1/cartevigilance/encours').json())), ('avalanche', avalanche), ('feux', litFeux)):
+    for nom, f in (('vigilance', lambda: vigilance(lit('DPVigilance/v1/cartevigilance/encours').json())), ('avalanche', avalanche), ('bulletins', lambda: {'m': TEXTES} if len(TEXTES) > 20 else {}['aucun texte']), ('feux', litFeux)):
         try:
             x = {'v': 1, 'lu': d.datetime.now(d.timezone.utc).isoformat(timespec='seconds'), **f()}
             json.dump(x, open(f'{sortie}/{nom}.json', 'w'), ensure_ascii=False, separators=(',', ':'))
-            print('::notice::' + nom, 'lu,', f"émis {x['emis']}, {len(x['d'])} départements en vigilance" if nom == 'vigilance' else f"émis {x['emis'] or 'rien (hors saison)'}, {len(x['d'])} départements" if nom == 'feux' else f"{len(x['m'])} massifs, jours {sorted({m['jour'] for m in x['m'].values()})}, ratés {x['rate']}")
+            print('::notice::' + nom, 'lu,', f"émis {x['emis']}, {len(x['d'])} départements en vigilance" if nom == 'vigilance' else f"émis {x['emis'] or 'rien (hors saison)'}, {len(x['d'])} départements" if nom == 'feux' else f"{len(x['m'])} massifs en entier" if nom == 'bulletins' else f"{len(x['m'])} massifs, jours {sorted({m['jour'] for m in x['m'].values()})}, ratés {x['rate']}")
         except Refus as e: ko = 1; print(f'::warning::{nom} : {e}, clé refusée ou abonnement manquant à cette API.')
         except Exception as e: ko = 1; print(f'::warning::{nom} : {type(e).__name__} {str(e)[:120]}')
     return ko
