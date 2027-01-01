@@ -1,0 +1,14 @@
+name: Sonde
+on: { push: { branches: [sonde] } }
+permissions: { contents: write }
+jobs:
+  s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -q requests
+      - env: { METEOFRANCE_CLE: '${{ secrets.METEOFRANCE_CLE }}' }
+        run: cd meteo && mkdir -p ../r; python -u sonde.py ../r 2>&1 | tee ../r/journal.txt || true
+      - run: |
+          cd r && git init -q && git checkout -qb sonde-r && git add -A && git -c user.name=s -c user.email=s@s commit -qm r && git push -qf "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" sonde-r
