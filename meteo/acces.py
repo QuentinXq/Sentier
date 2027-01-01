@@ -42,6 +42,22 @@ def direct(xml, now):
     return u
 
 
+def altitudes(l):
+    """Altitude de chaque point, relief Copernicus par Open-Meteo ; None si le service ne répond pas."""
+    o = []
+    for i in range(0, len(l), 90):
+        q = l[i:i + 90]
+        try: r = requests.get('https://api.open-meteo.com/v1/elevation', params={'latitude': ','.join(str(p[1]) for p in q), 'longitude': ','.join(str(p[0]) for p in q)}, headers=UA, timeout=60); r.raise_for_status(); o += r.json()['elevation']
+        except Exception as x: print('altitudes', type(x).__name__, str(x)[:80]); o += [None] * len(q)
+    return o
+
+
+# Une grande route qui ferme tout l'hiver passe un col. Plus bas, c'est une erreur de saisie ou une déviation : la D 1506 de Chamonix à Argentière reste ouverte.
+# Sans altitude, une grande route n'est pas annoncée fermée.
+PLANCHER = {'primary': 1500, 'secondary': 900}
+def plausible(h, z): return h not in PLANCHER or z is not None and z >= PLANCHER[h]
+
+
 M = {m: i for i, m in enumerate('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(), 1)}
 def saison(c):
     """« no @ (Nov-May) » -> [11, 1, 5, 31] ; None si ce n'est pas une saison simple."""
@@ -70,19 +86,28 @@ def habituel():
             t = w['tags']; s = next((s for k in ('access', 'motor_vehicle', 'vehicle') if (s := saison(t.get(k + ':conditional', '')))), None)
             if not s: continue
             k = (t.get('ref') or t.get('name') or str(w['id'])), round(w['center']['lat'] * 8), round(w['center']['lon'] * 8)
-            o.setdefault(k, {'r': t.get('ref', ''), 'n': t.get('name', ''), 's': s, 'p': [round(w['center']['lon'], 4), round(w['center']['lat'], 4)]})
+            o.setdefault(k, {'r': t.get('ref', ''), 'n': t.get('name', ''), 's': s, 'k': t.get('highway'), 'c': next(v for c, v in t.items() if c.endswith(':conditional') and saison(v)), 'w': w['id'], 'p': [round(w['center']['lon'], 4), round(w['center']['lat'], 4)]})
     if len(o) < 15: raise ValueError(f'{len(o)} routes seulement')
-    return list(o.values())
+    l, g = list(o.values()), []
+    for x, z in zip(l, altitudes([x['p'] for x in l])):
+        k, c, w = x.pop('k'), x.pop('c'), x.pop('w')
+        if k in PLANCHER: print(('garde ' if plausible(k, z) else 'ÉCARTE'), k, x['r'] or x['n'], x['p'], z, 'm,', c, f'way/{w}')
+        if plausible(k, z): g.append(x)
+    print(f'::notice::{len(l) - len(g)} fermetures habituelles invraisemblables écartées sur {len(l)}')
+    return g
 
 
 def main(sortie, vieux):
     now = d.datetime.now(d.timezone.utc); os.makedirs(sortie, exist_ok=True)
     try: V = json.load(open(vieux))
     except Exception: V = {}
-    x = {'v': 1, 'lu': now.isoformat(timespec='seconds'), 'h': V.get('h', []), 'hlu': V.get('hlu')}
-    if not x['hlu'] or now - d.datetime.fromisoformat(x['hlu']) > d.timedelta(days=7):
-        try: x['h'], x['hlu'] = habituel(), x['lu']
-        except Exception as e: print('::warning::fermetures habituelles :', type(e).__name__, str(e)[:120])
+    neuf = V.get('hv') == 2  # 2 : grandes routes vérifiées par l'altitude
+    x = {'v': 1, 'hv': V.get('hv'), 'lu': now.isoformat(timespec='seconds'), 'h': V.get('h', []), 'hlu': V.get('hlu')}
+    if not neuf or not x['hlu'] or now - d.datetime.fromisoformat(x['hlu']) > d.timedelta(days=7):
+        try: x['h'], x['hlu'], x['hv'] = habituel(), x['lu'], 2
+        except Exception as e:
+            if not neuf: x['h'] = [h for h in x['h'] if h['r'] != 'D 1506']
+            print('::warning::fermetures habituelles :', type(e).__name__, str(e)[:120])
     r = requests.get('http://tipi.bison-fute.gouv.fr/bison-fute-ouvert/publicationsDIR/Evenementiel-DIR/grt/RRN/content.xml', headers=UA, timeout=60); r.raise_for_status()
     x['f'] = direct(r.content, now)
     json.dump(x, open(f'{sortie}/acces.json', 'w'), ensure_ascii=False, separators=(',', ':'))
