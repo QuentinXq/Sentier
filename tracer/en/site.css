@@ -1,6 +1,6 @@
-/* Le site sur ordinateur : deux onglets, pas d'enregistrement, profil large sous la carte. */
+/* Le site sur ordinateur : trois onglets, pas d'enregistrement, profil large sous la carte. */
 #cpt,#rec,#bous{display:none!important}
-#barre nav{grid-template-columns:1fr 1fr}#barre nav::before{width:calc((100% - 12px)/2);transform:translateX(calc(var(--i,0)*(100% + 2px)))}#barre nav button:nth-child(n){grid-column:auto}
+#barre nav{grid-template-columns:1fr 1fr 1fr}#barre nav::before{width:calc((100% - 14px)/3);transform:translateX(calc(var(--i,0)*(100% + 2px)))}#barre nav button:nth-child(n){grid-column:auto}
 #large{position:fixed;left:432px;right:16px;bottom:16px;padding:10px 14px 6px;z-index:2;border-radius:24px}#large p{margin:0 0 2px;font-size:14px;color:var(--soft);min-height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.large .graf :is(#plu,svg.profil){display:none}#large p b{color:var(--ink)}#large svg{display:block;width:100%;height:auto;cursor:crosshair}
 .envoi{max-width:560px!important}.envoi .qr{background:#fff;border-radius:18px;padding:4px;margin:8px auto;width:min(100%,calc(100vh - 380px),500px);min-width:260px;box-sizing:border-box}.envoi ol{font-size:16px}.envoi .qr svg{display:block;width:100%;height:auto}.envoi ol{margin:8px 0;padding-left:22px;display:grid;gap:4px}
 .lienb{background:none!important;box-shadow:none!important;padding:0!important;min-height:0!important;color:inherit;font:inherit;text-decoration:underline}

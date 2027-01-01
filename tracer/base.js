@@ -1,7 +1,7 @@
 // Outils communs : affichage, réglages, stockage sur le téléphone, partage de fichiers.
 'use strict';
 // le site de tracés, sur ordinateur : mêmes pages, sans ce qui n'a de sens que sur le téléphone
-const SITE = !!window.SITE;
+const SITE = !!window.SITE, EN = document.documentElement.lang === 'en';
 const App = { actions: {}, changements: {}, glisse: {}, plis: {}, onglet: 'carte' }; // complété par app.js
 const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nf = (v, d = 0) => { const s = Number(v).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }); return /^-[0,.]+$/.test(s) ? s.slice(1) : s; }, km = (m, d = 1) => nf(m / 1000, d) + '\u00a0km', met = v => nf(Math.round(v)) + '\u00a0m';

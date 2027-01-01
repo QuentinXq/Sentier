@@ -50,6 +50,6 @@ const Frais = (() => {
   const resume = () => { const m = manque(); return !quand ? 'How recent each source is' : muet() ? 'Network too weak to check' : m.length ? m.map(x => x[0]).join(', ') + ': out of date' : 'Everything is up to date'; };
   const vieux = () => { if (Date.now() - quand > (muet() ? 4 : 30) * 6e4) verifie(); };
   addEventListener('load', () => { setTimeout(verifie, 6000); setTimeout(guette, 2500); }); setInterval(guette, 15 * 6e4); setInterval(vieux, 5 * 6e4); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { vieux(); guette(); } }); addEventListener('online', () => setTimeout(verifie, 2000)); addEventListener('offline', pastille);
-  Object.assign(App.actions, { vigiCarte: async () => { await App.va('cartes'); const e = document.querySelector('#panel .alerte'); if (e) e.scrollIntoView({ block: 'center' }); }, fraisRelance: () => { const p = verifie(); App.rend(true); return p; }, etatDonnees: async () => { await App.actions.compte(); App.actions.vue({ dataset: { v: 'etat' } }); } });
+  Object.assign(App.actions, { vigiCarte: async () => { await Conditions.ici(); await App.va('conditions'); const e = document.querySelector('#panel .alerte'); if (e) e.scrollIntoView({ block: 'center' }); }, fraisRelance: () => { const p = verifie(); App.rend(true); return p; }, etatDonnees: async () => { await App.actions.compte(); App.actions.vue({ dataset: { v: 'etat' } }); } });
   return { verifie, guette, manque, h, resume, get E() { return L.map((x, i) => [x[1], E[i], x[0]]); } };
 })();
