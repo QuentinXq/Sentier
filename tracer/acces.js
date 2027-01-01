@@ -16,6 +16,7 @@ const Acces = (() => {
     const l = [...x.f.slice(0, 5).map(y => `<div class="ligne"><span class="ctr no" aria-hidden="true">✕</span><span class="grow"><b>${esc(y.t.split(/\. |\.$/)[0] || y.r)}</b><small>à ${km(y.d, 0)}${y.b ? ` · annoncé jusqu’au ${dateFr(y.b, { day: 'numeric', month: 'long' })}` : ''}</small></span></div>`), ...x.h.slice(0, Math.max(2, 6 - x.f.length)).map(y => `<div class="ligne"><span class="ctr or" aria-hidden="true">!</span><span class="grow"><b>${esc(nomR(y))}</b><small>à ${km(y.d, 0)} · fermée en principe du ${jm(y.s[0], y.s[1])} au ${jm(y.s[2], y.s[3])}</small></span></div>`)];
     return `${T}<div class="bloc">${l.join('')}</div>${x.vieux ? '<p class="orgt">Relevé de plus d’un jour : à vérifier.</p>' : ''}${pied}`;
   }
+  function res(p) { const x = pres(p); if (!x) return ''; if (x.ko) return 'Fermetures indisponibles pour l’instant.'; const n = x.f.length, h = Math.min(x.h.length, Math.max(2, 6 - n)); return n || h ? [n ? `${nf(n)} fermée${n > 1 ? 's' : ''}` : '', h ? `${nf(h)} fermée${h > 1 ? 's' : ''} en principe` : ''].filter(Boolean).join(', ') + ', à moins de 40 km' : 'Aucune fermeture connue à moins de 40 km'; }
   // contrôle avant départ : seulement ce qui est tout près du point de départ
   function points(p, t) { const x = pres(p, 12e3, t); if (!x || x.ko) return []; if (x.f.length) return [['or', 'Route d’accès', `${x.f[0].t.split(/\. |\.$/)[0]}, à ${km(x.f[0].d, 0)} du départ.`]]; return x.h.length ? [['or', 'Route d’accès', `${nomR(x.h[0])}, à ${km(x.h[0].d, 0)} du départ : fermée en principe jusqu’au ${jm(x.h[0].s[2], x.h[0].s[3])}.`]] : []; }
 
@@ -33,5 +34,5 @@ const Acces = (() => {
     const v = vu(p), l = Array.isArray(v) ? v : null, f = t => dateFr(t, { day: 'numeric', month: 'long', ...(new Date(t).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) });
     return `<h3>Vu sur place</h3>${v === 'charge' ? '<p class="soft attend">Je cherche les derniers commentaires…</p>' : l && l.length ? `<div class="bloc">${l.map(x => `<a class="ligne" href="${esc(x.lien)}#C${+x.c}" target="_blank" rel="noopener"><span class="grow"><b>${esc(x.nom)}</b><small>${f(x.t)}${x.a ? ', ' + esc(x.a) : ''} · à ${km(x.d, 0)}</small><small class="cit">${esc(x.x.length > 200 ? x.x.slice(0, 190).replace(/\s\S*$/, '') + '…' : x.x)}</small></span></a>`).join('')}</div><p class="soft">Commentaires de refuges.info (CC BY-SA). Un avis, pas une vérification : regarde la date.</p>` : v === 'erreur' ? '<p class="orgt">refuges.info ne répond pas pour l’instant.</p>' : l ? '<p class="soft">Aucun commentaire de refuge depuis six mois autour d’ici.</p>' : ''}<a class="bt" href="${c2c(p)}" target="_blank" rel="noopener">Sorties récentes sur Camptocamp</a>`;
   }
-  return { routesH, pres, points, terrainH, fermee, c2c, vu, lit, routes };
+  return { routesH, res, pres, points, terrainH, fermee, c2c, vu, lit, routes };
 })();

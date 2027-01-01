@@ -135,13 +135,13 @@ if (typeof App !== 'undefined') (() => {
   }
   // bulletins lus pour le tracé ouvert, massif par massif
   function massifs() { const a = Trace.t && Trace.t.ava; return a && a.o && a.o.length ? `<h4>Read for this route</h4><div class="bloc">${a.o.map(m => `<div class="ligne"><span class="grow"><b>${esc(m.nom)}</b><small>${m.src.map(y => `${esc(y[0])} : ${y[1]}`).join(', ')}</small></span><b>${m.n} out of 5</b></div>`).join('')}</div>` : ''; }
-  function ouvre(k) {
+  function ouvre(k, aide) {
     if (!M.T[k]) return; const D = $('#dialogue'); ouverte = k; const ferme = () => { D.hidden = true; D.innerHTML = ''; ouverte = ''; };
-    D.innerHTML = `<div class="card envoi metho"><div class="row entete"><h3 class="grow">${M.T[k].t}</h3><button class="rondb" data-f="x" aria-label="Close">✕</button></div>${M.corps(k, (k === 'meteo' ? '<div id="mvif"><p class="soft attend">Comparing the forecasts…</p></div>' : k === 'ava' ? massifs() : ''), heures(k))}<div class="pile">${SITE ? `<a class="bt" href="../${document.documentElement.lang === 'en' ? '../' : ''}sources/${document.documentElement.lang === 'en' ? 'en/' : ''}" target="_blank" rel="noopener">Sources and method</a>` : '<button data-f="tout">Sources and method</button>'}</div></div>`;
+    D.innerHTML = `<div class="card envoi metho"><div class="row entete"><h3 class="grow">${M.T[k].t}</h3><button class="rondb" data-f="x" aria-label="Close">✕</button></div>${aide && App.AIDES[aide] ? `<p>${App.AIDES[aide][1]}</p>` : ''}${M.corps(k, (k === 'meteo' ? '<div id="mvif"><p class="soft attend">Comparing the forecasts…</p></div>' : k === 'ava' ? massifs() : ''), heures(k))}<div class="pile">${SITE ? `<a class="bt" href="../${document.documentElement.lang === 'en' ? '../' : ''}sources/${document.documentElement.lang === 'en' ? 'en/' : ''}" target="_blank" rel="noopener">Sources and method</a>` : '<button data-f="tout">Sources and method</button>'}</div></div>`;
     D.hidden = false; D.querySelector('.card').scrollTop = 0; D.querySelector('[data-f=x]').focus({ preventScroll: true }); if (k === 'meteo') ecarts();
     D.onclick = async ev => { const b = ev.target.closest('button'); if (ev.target === D || b && b.dataset.f === 'x') return ferme(); if (b && b.dataset.f === 'tout') { ferme(); await App.actions.compte(); App.actions.vue({ dataset: { v: 'sources' } }); } };
   }
-  App.actions.dou = b => ouvre(b.dataset.k);
+  App.actions.dou = b => ouvre(b.dataset.k, b.dataset.h);
   const plis = new Set();
   Methode.page = () => `<p>${M.e(M.INTRO)}</p><div class="note"><b>What Névé doesn’t know</b>${M.li(M.IGNORE)}</div>${M.ORDRE.map(([t, l]) => `<h3>${t}</h3>${l.map(k => `<details class="pli" data-d="me_${k}" ${plis.has(k) ? 'open' : ''}><summary><span class="grow">${M.T[k].t}</span></summary>${M.corps(k)}</details>`).join('')}`).join('')}<h3>The weather models</h3><div class="bloc">${M.modelesH()}</div><h3>Licences</h3>${M.LICENCES.map(([t, x]) => `<details class="pli"><summary><span class="grow">${t}</span></summary><p class="soft">${x}</p></details>`).join('')}<p class="soft">${M.e(M.SEUILS)}</p>`;
   for (const k in M.T) App.plis['me_' + k] = o => { o ? plis.add(k) : plis.delete(k); };

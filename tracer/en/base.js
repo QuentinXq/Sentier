@@ -27,13 +27,14 @@ const couleurPente = g => { const a = Math.abs(g); return a < .05 ? '#34a853' : 
 
 const Regl = (() => {
   const K = SITE ? 'neve.site' : 'sentier.reglages', def = {
-    pret: false, facile: 390, refKm: 26, refDp: 1500, refMin: 284, marche: .65, debut: '2026-11-09', course: { nom: '', date: '', km: 0, dp: 0 }, habitue: 'regulier', base: 'sentier', couches: { sentiers: true, pentes: false, refuges: true, courbes: true, parkings: true, passages: false }, relief3d: false, voix: true, apprend: true, chaussures: [], cleMF: '', seance: null,
+    pret: false, facile: 390, refKm: 26, refDp: 1500, refMin: 284, marche: .65, debut: '2026-11-09', course: { nom: '', date: '', km: 0, dp: 0 }, habitue: 'regulier', base: 'sentier', couches: { sentiers: true, pentes: false, refuges: true, courbes: true, parkings: true, passages: false }, relief3d: false, voix: true, apprend: true, chaussures: [], seance: null,
     produits: [{ id: 'gel', nom: 'Gel', type: 'gel', g: 25, na: 50, ml: 0 }, { id: 'barre', nom: 'Bar', type: 'barre', g: 25, na: 60, ml: 0 }, { id: 'iso', nom: 'Sports drink', type: 'boisson', g: 30, na: 300, ml: 500 }, { id: 'sel', nom: 'Electrolyte tablet', type: 'sel', g: 0, na: 250, ml: 0 }]
   };
   // premier lancement : le programme commence cette semaine
   def.debut = jourISO(Calc.lundi(new Date()));
   let v; try { v = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) { v = {}; }
   const o = { ...structuredClone(def), ...v, couches: { ...def.couches, ...v.couches }, course: { ...def.course, ...v.course } };
+  delete o.cleMF; // l'ancienne clé Météo-France ne sert plus : les bulletins arrivent pour tout le monde
   // nouveaux rythmes de rando : l'ancien « moyen » suivait les panneaux, trop lent pour quelqu'un qui court
   if (!o.rythmes) { o.marche = { 1.2: 1, 1: .65, .8: .8, .6: .65 }[o.marche] || .65; o.rythmes = 2; }
   o.sauve = () => { try { localStorage.setItem(K, JSON.stringify(o)); if (window.Natif) Natif.change('reglages'); } catch (e) { dit('Couldn’t save: the phone’s storage is full.'); } };

@@ -16,6 +16,7 @@ const Acces = (() => {
     const l = [...x.f.slice(0, 5).map(y => `<div class="ligne"><span class="ctr no" aria-hidden="true">✕</span><span class="grow"><b>${esc(y.t.split(/\. |\.$/)[0] || y.r)}</b><small>${km(y.d, 0)} away${y.b ? ` · announced until ${dateFr(y.b, { day: 'numeric', month: 'long' })}` : ''}</small></span></div>`), ...x.h.slice(0, Math.max(2, 6 - x.f.length)).map(y => `<div class="ligne"><span class="ctr or" aria-hidden="true">!</span><span class="grow"><b>${esc(nomR(y))}</b><small>${km(y.d, 0)} away · normally closed from ${jm(y.s[0], y.s[1])} to ${jm(y.s[2], y.s[3])}</small></span></div>`)];
     return `${T}<div class="bloc">${l.join('')}</div>${x.vieux ? '<p class="orgt">Reading more than a day old: check it.</p>' : ''}${pied}`;
   }
+  function res(p) { const x = pres(p); if (!x) return ''; if (x.ko) return 'Closures unavailable right now.'; const n = x.f.length, h = Math.min(x.h.length, Math.max(2, 6 - n)); return n || h ? [n ? `${nf(n)} closed` : '', h ? `${nf(h)} normally closed` : ''].filter(Boolean).join(', ') + ', within 40 km' : 'No known closure within 40 km'; }
   // contrôle avant départ : seulement ce qui est tout près du point de départ
   function points(p, t) { const x = pres(p, 12e3, t); if (!x || x.ko) return []; if (x.f.length) return [['or', 'Access road', `${x.f[0].t.split(/\. |\.$/)[0]}, ${km(x.f[0].d, 0)} from the start.`]]; return x.h.length ? [['or', 'Access road', `${nomR(x.h[0])}, ${km(x.h[0].d, 0)} from the start: normally closed until ${jm(x.h[0].s[2], x.h[0].s[3])}.`]] : []; }
 
@@ -33,5 +34,5 @@ const Acces = (() => {
     const v = vu(p), l = Array.isArray(v) ? v : null, f = t => dateFr(t, { day: 'numeric', month: 'long', ...(new Date(t).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) });
     return `<h3>Seen on the ground</h3>${v === 'charge' ? '<p class="soft attend">Looking for the latest comments…</p>' : l && l.length ? `<div class="bloc">${l.map(x => `<a class="ligne" href="${esc(x.lien)}#C${+x.c}" target="_blank" rel="noopener"><span class="grow"><b>${esc(x.nom)}</b><small>${f(x.t)}${x.a ? ', ' + esc(x.a) : ''} · ${km(x.d, 0)} away</small><small class="cit">${esc(x.x.length > 200 ? x.x.slice(0, 190).replace(/\s\S*$/, '') + '…' : x.x)}</small></span></a>`).join('')}</div><p class="soft">Comments from refuges.info (CC BY-SA). An opinion, not a check: look at the date.</p>` : v === 'erreur' ? '<p class="orgt">refuges.info isn’t responding right now.</p>' : l ? '<p class="soft">No hut comments in the last six months around here.</p>' : ''}<a class="bt" href="${c2c(p)}" target="_blank" rel="noopener">Recent outings on Camptocamp</a>`;
   }
-  return { routesH, pres, points, terrainH, fermee, c2c, vu, lit, routes };
+  return { routesH, res, pres, points, terrainH, fermee, c2c, vu, lit, routes };
 })();

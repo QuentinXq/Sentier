@@ -11,7 +11,7 @@ const Nuage = (() => {
   async function local(n) { if (n === 'reglages.json') return Regl.pret ? reglages() : undefined; if (n === 'montees.json') { const d = await DB.lit('divers', 'montees'); return d && d.noms; } const m = SURS.exec(n); return m ? DB.lit(m[1], decodeURIComponent(m[2])) : undefined; }
   async function applique(n, v, ote) {
     sourd = n; try {
-      if (n === 'reglages.json') { if (!ote && v && typeof v === 'object') { const c = Regl.cleMF; Object.assign(Regl, v, { cleMF: c }); Regl.sauve(); } return; }
+      if (n === 'reglages.json') { if (!ote && v && typeof v === 'object') { delete v.cleMF; Object.assign(Regl, v); Regl.sauve(); } return; }
       if (n === 'montees.json') { if (!ote && v) await DB.met('divers', { id: 'montees', noms: v }); return; }
       const m = SURS.exec(n); if (!m) return; if (ote) return DB.ote(m[1], decodeURIComponent(m[2])); if (v && v.id && decodeURIComponent(m[2]) === String(v.id)) await DB.met(m[1], v);
     } finally { sourd = ''; }
