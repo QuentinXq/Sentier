@@ -5,7 +5,7 @@ Deux origines, jamais confondues :
  h : fermetures saisonnières habituelles notées dans OpenStreetMap (ODbL), relues une fois par semaine
 Les routes départementales n'ont pas de source nationale en direct : l'appli le dit.
 """
-import calendar, datetime as d, json, os, re, sys, time, xml.etree.ElementTree as E
+import calendar, datetime as d, json, math, os, re, sys, time, xml.etree.ElementTree as E
 import requests
 UA = {'User-Agent': 'Neve (https://neve-app.fr)'}
 # ouest, sud, est, nord
@@ -42,20 +42,34 @@ def direct(xml, now):
     return u
 
 
-def altitudes(l):
-    """Altitude de chaque point, relief Copernicus par Open-Meteo ; None si le service ne répond pas."""
-    o = []
-    for i in range(0, len(l), 90):
-        q = l[i:i + 90]
-        try: r = requests.get('https://api.open-meteo.com/v1/elevation', params={'latitude': ','.join(str(p[1]) for p in q), 'longitude': ','.join(str(p[0]) for p in q)}, headers=UA, timeout=60); r.raise_for_status(); o += r.json()['elevation']
-        except Exception as x: print('altitudes', type(x).__name__, str(x)[:80]); o += [None] * len(q)
-    return o
+def metres(a, b):
+    k = math.cos(math.radians(a[1])) * 111320
+    return math.hypot((a[0] - b[0]) * k, (a[1] - b[1]) * 110540)
 
 
-# Une grande route qui ferme tout l'hiver passe un col. Plus bas, c'est une erreur de saisie ou une déviation : la D 1506 de Chamonix à Argentière reste ouverte.
-# Sans altitude, une grande route n'est pas annoncée fermée.
-PLANCHER = {'primary': 1500, 'secondary': 900}
-def plausible(h, z): return h not in PLANCHER or z is not None and z >= PLANCHER[h]
+def au_trait(p, l):
+    """Distance en mètres d'un point à une ligne."""
+    k, m = math.cos(math.radians(p[1])) * 111320, 1e9
+    for a, b in zip(l, l[1:]):
+        ax, ay, bx, by = (a[0] - p[0]) * k, (a[1] - p[1]) * 110540, (b[0] - p[0]) * k, (b[1] - p[1]) * 110540
+        dx, dy = bx - ax, by - ay; n = dx * dx + dy * dy; u = max(0, min(1, -(ax * dx + ay * dy) / n)) if n else 0
+        m = min(m, math.hypot(ax + u * dx, ay + u * dy))
+    return m
+
+
+def milieu(l):
+    d = [metres(a, b) for a, b in zip(l, l[1:])]; r = sum(d) / 2
+    for a, b, x in zip(l, l[1:], d):
+        if r <= x and x: return [a[0] + (b[0] - a[0]) * r / x, a[1] + (b[1] - a[1]) * r / x]
+        r -= x
+    return l[len(l) // 2]
+
+
+def doublee(ferme, ouvertes):
+    """Vrai si la même route passe juste à côté sans fermer : à Chamonix, l'hiver, la D 1506 emprunte le paravalanche du Lavancher."""
+    t, l = ferme; nom = t.get('ref') or t.get('name')
+    if not nom or sum(metres(a, b) for a, b in zip(l, l[1:])) < 120: return False
+    m = milieu(l); return any((u.get('ref') or u.get('name')) == nom and au_trait(m, g) < 45 for u, g in ouvertes)
 
 
 M = {m: i for i, m in enumerate('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(), 1)}
@@ -76,35 +90,35 @@ def saison(c):
 def habituel():
     o = {}
     for a, b, c, e in MASSIFS:
-        q = '[out:json][timeout:60];(' + ''.join(f'way["{k}:conditional"~"no *@"][highway~"^(primary|secondary|tertiary|unclassified)$"]({b},{a},{e},{c});' for k in ('access', 'motor_vehicle', 'vehicle')) + ');out tags center 900;'
+        gr, k3 = '[highway~"^(primary|secondary|tertiary|unclassified)$"]', ('access', 'motor_vehicle', 'vehicle')
+        q = '[out:json][timeout:80];(' + ''.join(f'way["{k}:conditional"~"no *@"]{gr}({b},{a},{e},{c});' for k in k3) + ')->.f;.f out tags geom 900;way(around.f:60)' + gr + ''.join(f'[!"{k}:conditional"]' for k in k3) + ';out tags geom 3000;'
         l = None
         for essai in range(3):
             try: r = requests.post('https://overpass-api.de/api/interpreter', data={'data': q}, headers=UA, timeout=90); r.raise_for_status(); l = r.json()['elements']; break
             except Exception as x: print('overpass', type(x).__name__, str(x)[:80]); time.sleep(20)
         if l is None: raise RuntimeError('OpenStreetMap muet')
-        for w in l:
-            t = w['tags']; s = next((s for k in ('access', 'motor_vehicle', 'vehicle') if (s := saison(t.get(k + ':conditional', '')))), None)
+        lig = [(w['tags'], [[x['lon'], x['lat']] for x in w['geometry']]) for w in l if w.get('geometry') and w.get('tags')]
+        sais = lambda t: next((s for k in ('access', 'motor_vehicle', 'vehicle') if (s := saison(t.get(k + ':conditional', '')))), None)
+        libres = [x for x in lig if not any(k.endswith(':conditional') for k in x[0])]
+        for t, geo in lig:
+            s = sais(t)
             if not s: continue
-            k = (t.get('ref') or t.get('name') or str(w['id'])), round(w['center']['lat'] * 8), round(w['center']['lon'] * 8)
-            o.setdefault(k, {'r': t.get('ref', ''), 'n': t.get('name', ''), 's': s, 'k': t.get('highway'), 'c': next(v for c, v in t.items() if c.endswith(':conditional') and saison(v)), 'w': w['id'], 'p': [round(w['center']['lon'], 4), round(w['center']['lat'], 4)]})
+            if doublee((t, geo), libres): print('ÉCARTE, voie ouverte à côté :', t.get('ref') or t.get('name'), milieu(geo)); continue
+            lo, la = milieu(geo)
+            k = (t.get('ref') or t.get('name') or f'{la:.4f}'), round(la * 8), round(lo * 8)
+            o.setdefault(k, {'r': t.get('ref', ''), 'n': t.get('name', ''), 's': s, 'p': [round(lo, 4), round(la, 4)]})
     if len(o) < 15: raise ValueError(f'{len(o)} routes seulement')
-    l, g = list(o.values()), []
-    for x, z in zip(l, altitudes([x['p'] for x in l])):
-        k, c, w = x.pop('k'), x.pop('c'), x.pop('w')
-        if k in PLANCHER: print(('garde ' if plausible(k, z) else 'ÉCARTE'), k, x['r'] or x['n'], x['p'], z, 'm,', c, f'way/{w}')
-        if plausible(k, z): g.append(x)
-    print(f'::notice::{len(l) - len(g)} fermetures habituelles invraisemblables écartées sur {len(l)}')
-    return g
+    return list(o.values())
 
 
 def main(sortie, vieux):
     now = d.datetime.now(d.timezone.utc); os.makedirs(sortie, exist_ok=True)
     try: V = json.load(open(vieux))
     except Exception: V = {}
-    neuf = V.get('hv') == 2  # 2 : grandes routes vérifiées par l'altitude
+    neuf = V.get('hv') == 3  # 3 : sans les routes doublées par une voie ouverte
     x = {'v': 1, 'hv': V.get('hv'), 'lu': now.isoformat(timespec='seconds'), 'h': V.get('h', []), 'hlu': V.get('hlu')}
     if not neuf or not x['hlu'] or now - d.datetime.fromisoformat(x['hlu']) > d.timedelta(days=7):
-        try: x['h'], x['hlu'], x['hv'] = habituel(), x['lu'], 2
+        try: x['h'], x['hlu'], x['hv'] = habituel(), x['lu'], 3
         except Exception as e:
             if not neuf: x['h'] = [h for h in x['h'] if h['r'] != 'D 1506']
             print('::warning::fermetures habituelles :', type(e).__name__, str(e)[:120])
