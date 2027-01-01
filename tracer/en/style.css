@@ -385,3 +385,5 @@ body:not(.page):has(#hud:not([hidden]) #ret:not([hidden])) #dit{top:calc((118px 
 /* grand texte : le titre et « Secours » tiennent toujours sur la même ligne */
 .grandt .entete.colle h2{font-size:20px;white-space:nowrap;letter-spacing:-.03em;overflow:visible}.grandt .entete.colle{gap:6px}.grandt .entete.colle .sos{padding:0 9px;font-size:13px;letter-spacing:-.02em}.grandt .entete.colle .sos svg{display:none}@media(max-width:350px){.grandt .entete.colle .sos{font-size:0!important;padding:0!important;width:36px;height:36px;min-height:36px;border-radius:50%;display:grid;place-items:center}.grandt .entete.colle .sos svg{display:block!important}}
 .grandt .plib table{font-size:12.5px;letter-spacing:-.02em}.grandt .plib th{overflow-wrap:anywhere;font-size:11px}.grandt .plib :is(th,td){padding-left:3px;padding-right:3px}.grandt .plib{overflow-x:auto}
+
+.partj{display:grid;gap:12px;min-width:0}.partj p{margin:0}.partj .ligne{padding:4px 0}.partj .seg button{padding:4px 2px}.aper{padding:12px 14px;border-radius:16px;background:light-dark(#eef4ef,#ffffff12);font-size:15px;line-height:1.45}.aper b{font-size:17px}.trop{color:light-dark(#9a4d00,#ffb86b)}
