@@ -78,7 +78,7 @@ jobs:
       - run: |
           for f in acces fiabilite; do gh release download meteo -p $f.json -O $f-vieux.json || true; done
           python -u acces.py recul acces-vieux.json || echo "routes incomplètes"
-          timeout 1000 python -u fiabilite.py recul fiabilite-vieux.json || echo "fiabilité non recalculée"
+          timeout 1150 python -u fiabilite.py recul fiabilite-vieux.json || echo "fiabilité non recalculée"
           for f in recul/*.json; do if [ -f "$f" ]; then gh release upload meteo "$f" --clobber; fi; done
 
   # neige à 20 m : ne travaille que s'il y a de nouvelles images Sentinel-2

@@ -84,21 +84,21 @@ def main(sortie, vieux):
     for r in j['resources']:
         m = re.match(r'HOR_departement_(\w\w)_periode_(\d{4})-(\d{4})$', r['title'])
         if m and int(m[3]) >= fin.year: U.setdefault(m[1], []).append((int(m[3]), r['url']))
-    o = {}
+    # chaque zone est écrite dès qu'elle est prête : un service lent ne fait pas perdre le reste. Une zone déjà à jour n'est pas refaite.
+    o = {k: x for k, x in (V.get('z') or {}).items() if x.get('a', '') >= str(fin - d.timedelta(days=5))}; os.makedirs(sortie, exist_ok=True)
+    def ecrit(): json.dump({'v': 1, 'lu': now.isoformat(timespec='seconds'), 'de': str(deb), 'a': str(fin), 'z': o}, open(f'{sortie}/fiabilite.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     for k, (nom, zmin, deps) in ZONES.items():
+        if o.get(k, {}).get('a') == str(fin): continue
         l = []
         for x in deps:
             for _, u in sorted(U.get(x, []))[-1:]:
                 try: l += mesures(u, zmin, deb.strftime('%Y%m%d00'))
                 except Exception as e: print(f'::warning::mesures {x} : {type(e).__name__} {str(e)[:80]}')
         if not l: print(nom, 'sans mesures'); continue
-        try: o[k] = {'nom': nom, 'zmin': zmin, **juge(l, prevus(l, str(deb), str(fin)))}; print('::notice::' + nom, len(l), 'stations', json.dumps(o[k], ensure_ascii=False))
+        try: o[k] = {'nom': nom, 'zmin': zmin, 'de': str(deb), 'a': str(fin), **juge(l, prevus(l, str(deb), str(fin)))}; ecrit(); print('::notice::' + nom, len(l), 'stations', json.dumps(o[k], ensure_ascii=False))
         except Exception as e: print(f'::warning::{nom} : {type(e).__name__} {str(e)[:120]}')
-    for k in o: o[k].update(de=str(deb), a=str(fin))
-    for k, x in (V.get('z') or {}).items():
-        if k not in o and x.get('a', '') >= str(fin - d.timedelta(days=5)): o[k] = x
     if not o: raise SystemExit('aucune zone')
-    os.makedirs(sortie, exist_ok=True); json.dump({'v': 1, 'lu': now.isoformat(timespec='seconds'), 'de': str(deb), 'a': str(fin), 'z': o}, open(f'{sortie}/fiabilite.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    ecrit()
 
 
 if __name__ == '__main__': main(*sys.argv[1:3])
