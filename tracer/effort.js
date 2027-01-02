@@ -58,7 +58,7 @@ const Effort = (() => {
   /* ---------- sombre dès la nuit pendant une sortie, sinon comme l'iPhone ---------- */
   let vuN = 0; const nuit = p => { const n = new Date(), s = Calc.soleil(n, p[1], p[0]), m = n.getHours() * 60 + n.getMinutes(); return !!s && (m > s.coucher + 15 || m < s.lever - 15); };
   function peint() { Carte.pret.then(repeint); }
-  function repeint() { Carte.applique(); Cieux.repeint(); if (window.Natif) Natif.appel('theme', { sombre: document.documentElement.dataset.theme === 'dark' }).catch(() => {}); }
+  function repeint() { Carte.applique(); Cieux.repeint(); Charte.heure(true); }
   function soir(S) { if (S && !S.p || S && Date.now() - vuN < 3e4 && Nuit.vu) return; vuN = Date.now(); const s = !!S && nuit(S.p); Nuit.vu = !!S; if (s === Nuit.soir) return; Nuit.soir = s; peint(); }
   Nuit.mq.addEventListener('change', peint); Carte.pret.then(() => setTimeout(peint, 300));
   App.changements.theme = e => { Regl.theme = e.value; Regl.sauve(); peint(); }; App.changements.ecranAuto = e => { Regl.ecranAuto = e.checked; Regl.sauve(); }; App.changements.vib = e => { Regl.vib = { ...V(), [e.dataset.k]: e.checked }; Regl.sauve(); if (e.checked) vibre(e.dataset.k === 'on' ? 'depart' : e.dataset.k); App.rend(true); };

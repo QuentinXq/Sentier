@@ -392,14 +392,14 @@ body:not(.page):has(#hud:not([hidden]) #ret:not([hidden])) #dit{top:calc((118px 
 .cpf{display:grid;gap:14px}.cpf .go{margin-top:2px}.cpf p{margin:0}
 /* ---------- charte K : barre et panneaux en verre ---------- */
 /* le panneau descend jusqu'en bas de l'écran et son contenu défile sous la barre : --sous est la hauteur qu'elle couvre */
-:root{--sab:max(10px,calc(env(safe-area-inset-bottom,0px) - 12px));--sous:calc(68px + var(--sab));--barv:light-dark(linear-gradient(180deg,#fffc,#f6faf79e),linear-gradient(180deg,#1b1940b8,#1513349e));--lueur:inset 0 1.5px 1px -.5px light-dark(#fff,#ffffff66),inset 0 -1.5px 1px -.5px light-dark(#ffffff99,#ffffff24),inset 0 0 0 .5px light-dark(#ffffff99,#ffffff24);--bord:var(--lueur)}
+:root{--sab:max(10px,calc(env(safe-area-inset-bottom,0px) - 12px));--sous:calc(68px + var(--sab));--barv:light-dark(linear-gradient(180deg,#ffffffe0,#f6faf7cc),linear-gradient(180deg,#1b1940e0,#151334cc));--lueur:inset 0 1.5px 1px -.5px light-dark(#fff,#ffffff66),inset 0 -1.5px 1px -.5px light-dark(#ffffff99,#ffffff24),inset 0 0 0 .5px light-dark(#ffffff99,#ffffff24);--bord:var(--lueur)}
 #dock{padding:0 8px}#barre{margin:0 6px var(--sab);z-index:2}
 #tiroir{margin-bottom:calc(-1*var(--sous))}#feuille{max-height:calc(var(--max) + var(--sous))}#panel{padding-bottom:calc(20px + var(--sous))}
 #dock #feuille{border-radius:38px 38px 46px 46px}#tiroir.mvt{clip-path:inset(-100vh 0 0 0 round 0 0 46px 46px)}
 #feuille.amini.petit:not(.tire) #mini,#feuille.amini.tire.enmini #mini{padding-bottom:calc(12px + var(--sous))}
 body.accueil #tiroir{margin-bottom:10px}body.accueil #panel{padding-bottom:20px}
 @media(min-width:820px){:root{--sous:68px;--sab:0px}#feuille{--max:calc(100vh - 212px)}#hud{padding-left:16px}#dock{padding:0 0 0 8px;width:408px}#barre{margin:0 0 0 6px}#dock #feuille{border-radius:30px 30px 42px 42px}}
-nav{height:68px;background:var(--barv)!important;-webkit-backdrop-filter:blur(10px) saturate(1.8);backdrop-filter:blur(10px) saturate(1.8);box-shadow:var(--lueur),0 8px 26px light-dark(#13402a33,#0006)}
+nav{height:68px;background:var(--barv)!important;-webkit-backdrop-filter:blur(14px) saturate(1.8);backdrop-filter:blur(14px) saturate(1.8);box-shadow:var(--lueur),0 8px 26px light-dark(#13402a33,#0006)}
 /* la goutte de verre sous l'onglet choisi */
 nav::before{background:linear-gradient(180deg,light-dark(#ffffffb0,#ffffff2e),light-dark(#1b5a3c26,#a9dcc038));box-shadow:inset 0 1.5px 1px light-dark(#fff,#ffffff8c),inset 0 -1.5px 1.5px light-dark(#1b5a3c4d,#a9dcc052),inset 2px 0 2px -1px #7fe9ff66,inset -2px 0 2px -1px #ff9fd566,0 2px 8px #0002}
 nav button{color:var(--ink)}
@@ -416,7 +416,7 @@ nav button{color:var(--ink)}
 .cretes svg{position:absolute;left:0;bottom:0;width:100%;height:330px;display:block}.cretes.bas svg{bottom:-96px}.cretes::before{content:"";position:absolute;inset:0;background:var(--c0)}
 .cretes.haute{height:calc(330px + env(safe-area-inset-top,0px));-webkit-mask-image:linear-gradient(#000 78%,#0000);mask-image:linear-gradient(#000 78%,#0000)}
 @media(max-width:819px){body.page #dock #feuille{padding-top:0}body.page #panel{padding-top:calc(16px + env(safe-area-inset-top,0px));padding-bottom:calc(36px + var(--sous))}
-body.page #panel>.entete.colle{top:env(safe-area-inset-top,0px)}body.page #feuille:not(.lu) .entete.colle,body.page #feuille:not(.lu) .entete.colle::before{background:none}
+body.page #feuille:not(.lu) .entete.colle,body.page #feuille:not(.lu) .entete.colle::before{background:none}
 body.page #feuille::after{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--page);opacity:0;transition:opacity .15s;z-index:6;pointer-events:none}body.page #feuille.lu::after{opacity:1}}
 /* l'instant, dans le ciel */
 .ciel1{display:grid;justify-items:start;gap:2px;min-height:166px;align-content:start}.ciel1 .lieuc{min-height:40px;width:auto;max-width:78%;padding:0 14px 0 11px;gap:7px;font-size:15px;background:light-dark(#ffffff8c,#ffffff24)!important;color:inherit;box-shadow:var(--lueur);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}.ciel1 .lieuc .grow{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ciel1 .lieuc b{font-size:14px;color:light-dark(#155a3b,#a9dcc0)}
@@ -435,3 +435,5 @@ body.page{--solid:var(--carte)}
 .ciel1 .lieuc{max-width:100%}.grandt .ciel1 .lieuc{max-width:86vw}
 .grandt #dit{left:10px!important;right:auto!important;transform:none;max-width:none;width:calc((100vw - 20px)/var(--zt,1))}
 .grandt #dialogue .sports button{font-size:12px;letter-spacing:-.04em}
+#load p{width:fit-content;max-width:min(34em,calc(100vw - 32px));margin:0 auto;padding:8px 18px;background:#fffffff0;border-radius:22px}
+.affiche img{max-height:38vh}
