@@ -1,0 +1,219 @@
+ok  site ouvert
+ok  vraie carte
+ok  chemin immédiat, puis confirmé (ms) [[91, 1926, 0], [143, 2750, 0]]
+ok  tracé sur les sentiers [5456, 95]
+ok  prévision aux heures de passage
+ok  conditions : résumé Conditions Secours ✕ Chamonix Changer Vigilance Orange reporte ta sortie Avalanche 4 sur 5 fort Rafales 32 km/h en ce moment Coucher du soleil 16:58 encore 1 h 00 de jour Météo Vigilance orange Neige et verglas : orange en ce moment, jusqu’à lun. 00 h Avalanches : orange en ce moment, jaune de dim. 
+ok  conditions : avalanche Conditions Secours ✕ Chamonix Changer Vigilance Orange reporte ta sortie Avalanche 4 sur 5 fort Rafales 32 km/h en ce moment Coucher du soleil 16:58 encore 1 h 00 de jour Météo Vigilance orange Neige et verglas : orange en ce moment, jusqu’à lun. 00 h Avalanches : orange en ce moment, jaune de dim. 00 h à lun. 00 h Reporte ta sortie. Haute-Savoie, Météo-France, carte officielle. 0° Neige Ressenti −4° · vent 12, rafales jusqu’à 32 km/h  Risque d’avalanche 4 sur 5 : pas de « meilleure heure » à te proposer en montagne.  Prochains jours Dim. 3 janv. Neige · 1 à 4 cm de neige · prévisions divergen
+ok  conditions : fiabilité tes 0 °C à 800 m −13° / −3° rafales 21 km/h Lun. 4 janv. Peu nuageux · jusqu’à 1,2 mm 0 °C à 650 m −16° / −4° rafales 28 km/h Mar. 5 janv. Peu nuageux · jusqu’à 1,0 mm · prévisions divergentes 0 °C à 700 m −15° / −1° rafales 32 km/h Mer. 6 janv. Brouillard · 1,1 à 6,3 mm · prévisions divergentes 0 °C à 1 750 m −7° / 5° rafales 54 km/h  Prévu à 1 034 m. Plus haut, il fait plus froid et le vent est souvent plus fort. Après trois jours, c’est une tendance.  Risque d’avalanche 4 Mont-Blanc : fort Tous versants N E S O  Très nombreuses instabilités dans la neige fraîche.  À 2 000 m : 160 cm de neige au nord, 150 au sud. 30 à 40 cm de fraîche aujourd’hui à 1 800 m.  ✓ Niveau confirmé par avalanche.report et Météo-France en direct  Lire le bulletin entier Mesuré près d’ici  ✓ Rien de plus fort ni de plus froid que prévu.  Chamonix, 1 042 m à 1 km · rafales 27 km/h, prévues 32 · 42 cm de neige 0° prévu 1° Couvercle, 2 758 m à 7 km · rafales 40 km/h, prévues 50 · 201 cm de neige -10° prévu -11° Le Tour, 1 500 m à 11 km · rafales 26 km/h, prévues 32 · 140 cm de neige · 1,0 mm en une heure -2° prévu -2°  Stations Météo-France, à 15 h. Plus haut ou sur une crête, le vent est souvent plus fort.  Fiabilité des prévisions Température à ± 2,2°, vent sous-estimé 10 % du temps  Alpes du Nord, du 19 décembre au 1er janvier : annoncé la veille, mesuré le lendemain au-dessus de 1 000 m.  Températur
+ok  conditions : routes ° prévu 1° Couvercle, 2 758 m à 7 km · rafales 40 km/h, prévues 50 · 201 cm de neige -10° prévu -11° Le Tour, 1 500 m à 11 km · rafales 26 km/h, prévues 32 · 140 cm de neige · 1,0 mm en une heure -2° prévu -2°  Stations Météo-France, à 15 h. Plus haut ou sur une crête, le vent est souvent plus fort.  Fiabilité des prévisions Température à ± 2,2°, vent sous-estimé 10 % du temps  Alpes du Nord, du 19 décembre au 1er janvier : annoncé la veille, mesuré le lendemain au-dessus de 1 000 m.  Température Souvent annoncée trop froide, de 1,3° ± 2,2° 58 stations Rafales Bien plus fortes que prévu (plus de 20 km/h) 33 fois sur 325 journées mesurées 10 % 26 stations Coups de vent de 60 km/h ou plus Annoncés la veille, 82 fois sur 94 87 % Service par service D’où ça vient ? Routes de montagne 2 fermées, 4 fermées en principe, à moins de 40 km ✕ Fermeture du col du Petit St Bernard pour la période hivernale à 27 km · annoncé jusqu’au 28 mai ✕ Fermeture hivernale du Cormet de Roselend à 29 km · annoncé jusqu’au 31 mai ! D 429, Route de la Cascade du Rouget à 14 km · fermée en principe du 15 novembre au 15 mars ! SS27, Strada statale 27 del Gran San Bernardo à 22 km · fermée en principe du 1er octobre au 31 mai ! Route de Van à 26 km · fermée en principe du 1er décembre au 30 avril ! Route de Salanfe à 27 km · fermée en principe du 1er décembre au 30 avril  Les routes départementales n’ont pas de source nationale en direct : vérifie auprès du département.  D’où ça vient ? Vu sur place Commen
+ok  conditions : vu sur place des années 2000, la montée se fera en traversant cet éboulis. D'autres éboulements ont… Abri de Villy (ou du Col des Chaux) 23 septembre 2026, JCV · à 10 km Idéal pour ceux qui aiment "les petits coins secrets", cabane toujours en très bonne état. Étape au top pour une très belle montée au Buet. Il vous faudra cependant faire preuve d'un peu de… Refuge de Moëde-Anterne 12 septembre 2026, GVIAL · à 8 km Entouré en haut le refuge et en bas les chalets de Moede vu depuis le Brévent Bivouac Gino Rainetto 12 septembre 2026, mLv1JP · à 15 km Nuit du 5 au 6 septembre 2026. 5 personnes. Le bivouac est bien isolé et les couvertures abondantes. Très fonctionnel et bien entretenu.  Commentaires de refuges.info (CC BY-SA). Un avis, pas une vérification : regarde la date.  Sorties récentes sur Camptocamp État des données Tout est à jour Sources et méthode D’où vient chaque information, et ses limites
+ok  conditions : mesures
+ok  conditions : rien de cassé Conditions Secours ✕ Chamonix Changer Vigilance Orange reporte ta sortie Avalanche 4 sur 5 fort Rafales 32 km/h en ce moment Coucher du soleil 16:58 encore 1 h 00 de jour Météo Vigilance orange Neige et verglas : orange en ce moment, jusqu’à lun. 00 h Avalanches : orange en ce moment, jaune de dim. 00 h à lun. 00 h Reporte ta sortie. Haute-Savoie, Météo-France, carte officielle. 0° Neige Ressenti −4° · vent 12, rafales jusqu’à 32 km/h  Risque d’avalanche 4 sur 5 : pas de « meilleure heure » à te proposer en montagne.  Prochains jours Dim. 3 janv. Neige · 1 à 4 cm de neige · prévisions divergentes 0 °C à 800 m −13° / −3° rafales 21 km/h Lun. 4 janv. Peu nuageux · jusqu’à 1,2 mm 0 °C à 650 m −16° / −4° rafales 28 km/h Mar. 5 janv. Peu nuageux · jusqu’à 1,0 mm · prévisions divergentes 0 °C à 700 m −15° / −1° rafales 32 km/h Mer. 6 janv. Brouillard · 1,1 à 6,3 mm · prévisions divergentes 0 °C à 1 750 m −7° / 5° rafales 54 km/h  Prévu à 1 034 m. Plus haut, il fait plus froid et le vent est souvent plus fort. Après trois jours, c’est une tendance.  Risque d’avalanche 4 Mont-Blanc : fort Tous versants N E S O  Très nombreuses instabilités dans la neige fraîche.  À 2 000 m : 160 cm de neige au nord, 150 au sud. 30 à 40 cm de fraîche aujourd’hui à 1 800 m.  ✓ Niveau confirmé par avalanche.report et Météo-France en direct  Lire le bulletin entier Mesuré près d’ici  ✓ Rien de plus fort ni de plus froid que prévu.  Chamonix, 1 042 m à 1 km · rafales 27 km/h, prévues 32 · 42 cm de neige 0° prévu 1° Couvercle, 2 758 m à 7 km · rafales 40 km/h, prévues 50 · 201 cm de neige -10° prévu -11° Le Tour, 1 500 m à 11 km · rafales 26 km/h, prévues 32 · 140 cm de neige · 1,0 mm en une heure -2° prévu -2°  Stations Météo-France, à 15 h. Plus haut ou sur une crête, le vent est souvent plus fort.  Fiabilité des prévisions Température à ± 2,2°, vent sous-estimé 10 % du temps  Alpes du Nord, du 19 décembre au 1er janvier : annoncé la veille, mesuré le lendemain au-dessus de 1 000 m.  Température Souvent annoncée trop froide, de 1,3° ± 2,2° 58 stations Rafales Bien plus fortes que prévu (plus de 20 km/h) 33 fois sur 325 journées mesurées 10 % 26 stations Coups de vent de 60 km/h ou plus Annoncés la veille, 82 fois sur 94 87 % Service par service D’où ça vient ? Routes de montagne 2 fermées, 4 fermées en principe, à moins de 40 km ✕ Fermeture du col du Petit St Bernard pour la période hivernale à 27 km · annoncé jusqu’au 28 mai ✕ Fermeture hivernale du Cormet de Roselend à 29 km · annoncé jusqu’au 31 mai ! D 429, Route de la Cascade du Rouget à 14 km · fermée en principe du 15 novembre au 15 mars ! SS27, Strada statale 27 del Gran San Bernardo à 22 km · fermée en principe du 1er octobre au 31 mai ! Route de Van à 26 km · fermée en principe du 1er décembre au 30 avril ! Route de Salanfe à 27 km · fermée en principe du 1er décembre au 30 avril  Les routes départementales n’ont pas de source nationale en direct : vérifie auprès du département.  D’où ça vient ? Vu sur place Commentaires des refuges, sorties récentes Cabane de Saleinaz 26 octobre 2026, Alain Malfondet · à 17 km Le refuge vu en arrivant au pied du gigantesque éboulement qui a emporté une partie du chemin au début des années 2000, la montée se fera en traversant cet éboulis. D'autres éboulements ont… Abri de Villy (ou du Col des Chaux) 23 septembre 2026, JCV · à 10 km Idéal pour ceux qui aiment "les petits coins secrets", cabane toujours en très bonne état. Étape au top pour une très belle montée au Buet. Il vous faudra cependant faire preuve d'un peu de… Refuge de Moëde-Anterne 12 septembre 2026, GVIAL · à 8 km Entouré en haut le refuge et en bas les chalets de Moede vu depuis le Brévent Bivouac Gino Rainetto 12 septembre 2026, mLv1JP · à 15 km Nuit du 5 au 6 septembre 2026. 5 personnes. Le bivouac est bien isolé et les couvertures abondantes. Très fonctionnel et bien entretenu.  Commentaires de refuges.info (CC BY-SA). Un avis, pas une vérification : regarde la date.  Sorties récentes sur Camptocamp État des données Tout est à jour Sources et méthode D’où vient chaque information, et ses limites
+ok  bulletin entier Mont-Blanc ✕ 4 Risque fort Tous versants. N E S O Départs spontanés  Avalanches de neige fraîche pendant les chutes de neige. Grandes avalanches.  Déclenchés par une personne  Instabilités très nombreuses dans la neige fraîche et ventée.  Stabilité du manteau  Très nombreuses instabilités dans la neige fraîche.  Déclenchements provoqués :  Très nombreuses plaques friables dans la neige fraîche. Ces dernières sont très réactives, à toutes altitudes et en toutes orientations. On les retrouve un peu plus loin des crêtes, sous le vent d'W/SW. Taille 2 et 3 (moyenne et grande). Une taille 4 n'est pas exclue (très grande avalanche). Les instabilités sont présentes également en forêt et dans les secteurs peu venté. En effet, cette neige fraîche repose sur une couche de neige récente qui présente une fragilité temporaire assez marquée, donnant une propagation importante. Cassure de 80 cm possibl
+ok  bulletin Zermatt ('Conditions Secours ✕ Zermatt Changer Vigilance Hors France voir MeteoAlarm Avalanche 3 sur 5 marqué Rafales 39 km/h en ce moment Coucher du soleil 16:54 encore 56 min de jour Météo Alertes officielles en cours (Suisse) −2° Neige Ressenti −7° · vent 8, rafales jusqu’à 39 km/h  Risque d’avalanche 3 sur 5 : pas de «\xa0meilleure heure\xa0» à te proposer en montagne.  Prochains jours Dim. 3 janv. Couvert · jusqu’à 2,9 mm · prévisions divergentes 0 °C à 1\u202f100\xa0m −21° / −6° rafales 36 km/h Lun. 4 janv. Ciel ', "Zermatt ✕ 3 Risque marqué Tous versants. N E S O Situations du jour Couche fragile persistante Tous versants, au-dessus de 2\u202f200\xa0m En général des accumulations de neige soufflée étendues se sont formées avec la neige fraîche et le vent d'ouest fort à tempétueux. Des avalanches peuvent aussi par endroits être déclenchées aussi dans la neige ancienne. Des adeptes des sports de neige même seuls peuvent très facilement déclencher des avalanches. Des avalanches spontanées de moyenne et rarement grand")
+ok  bulletin Courmayeur ('Conditions Secours ✕ Courmayeur Changer Vigilance Hors France voir MeteoAlarm Avalanche 4 sur 5 fort Rafales 46 km/h en ce moment Coucher du soleil 16:58 encore 59 min de jour Météo Alertes officielles en cours (Italie) 2° Bruine Ressenti −3° · vent 10, rafales jusqu’à 46 km/h  Risque d’avalanche 4 sur 5 : pas de «\xa0meilleure heure\xa0» à te proposer en montagne.  Prochains jours Dim. 3 janv. Peu nuageux · jusqu’à 2,2 mm 0 °C à 800\xa0m −15° / −4° rafales 29 km/h Lun. 4 janv. Peu nuageux · prévisions d', 'Ferret-Tal ✕ 4 Risque fort Tous versants. N E S O Situations du jour Neige soufflée Tous versants, au-dessus de 2\u202f000\xa0m Neige fraîche Tous versants, au-dessus de 1\u202f800\xa0m Stabilité du manteau  Further increase in danger of dry avalanches as a consequence of new snow and stormy weather. The conditions are critical for snow sport activities outside marked and open pistes.  As a consequence of new snow and a strong westerly wind, large wind slabs will form during the course of the night over a wide ')
+ok  bulletin Corte ('Conditions Secours ✕ Corte Changer Vigilance … je vérifie Avalanche 4 sur 5 fort Rafales 73 km/h en ce moment Coucher du soleil 17:01 encore 1 h 02 de jour Météo  Je vérifie la vigilance…  11° Pluie Ressenti 8° · vent 19, rafales jusqu’à 73 km/h  Risque d’avalanche 4 sur 5 : pas de «\xa0meilleure heure\xa0» à te proposer en montagne.  Prochains jours Dim. 3 janv. Peu nuageux · 1,8 à 7,6 mm · prévisions divergentes 0 °C à 1\u202f050\xa0m −1° / 8° rafales 72 km/h Lun. 4 janv. Peu nuageux 0 °C à 1\u202f200\xa0m −2° / 7°', "Cinto-Rotondo ✕ 4 Risque fort 3 le matin, 4 en journée. Tous versants. N E S O Départs spontanés  Avalanches de taille moyenne à grande au fil des chutes de neige samedi  Déclenchés par une personne  Instabilités très facilement déclenchables dans la neige récente, de plus en plus nombreuses  Stabilité du manteau  DÉPARTS SPONTANÉS DE PLUS EN PLUS NOMBREUX AVEC LES FORTES CHUTES DE NEIGE  Fortes chutes de neige attendues 30 à 50 cm jusqu'à 70 cm localement.  Départs spontanés : Avalanches ponctu")
+ok  bulletin Gavarnie ('Conditions Secours ✕ Gavarnie Changer Vigilance Jaune sois attentif Avalanche 3 sur 5 marqué Rafales 77 km/h en ce moment Coucher du soleil 17:36 encore 1 h 36 de jour Météo Vigilance jaune Vent violent\xa0: jaune en ce moment, jusqu’à dim.\xa000\xa0h Pluie et inondation\xa0: jaune en ce moment, jusqu’à dim.\xa000\xa0h Neige et verglas\xa0: jaune en ce moment, jusqu’à lun.\xa000\xa0h Avalanches\xa0: jaune en ce moment, jusqu’à lun.\xa000\xa0h Hautes-Pyrénées, Météo-France, carte officielle. 2° Bruine Ressenti −2° · vent 14, rafale', 'Haute-Bigorre ✕ 3 Risque marqué 3 au-dessus de 2\u202f000\xa0m, 2 en dessous. Versants N, NE, E, SE, S. N E S O Départs spontanés  Départs en neige humide sous 2000, samedi matin surtout  Déclenchés par une personne  Plaques à vent en formation dans un large secteur Est  Stabilité du manteau  PLAQUES À VENT EN ALTITUDE ET HUMIDIFICATIONS EN DESSOUS  Déclenchements provoqués :  Dans les pentes Nord, Est et Sud, au-dessus de 2000 m des plaques à vent sont en cours de formation. On les trouve même loin des')
+ok  glacier réel : Mer de Glace [{'k': '5640|6.9170,45.9316', 'lu': 1798902011755, 'f': [], 'g': [{'nom': 'Glacier de Trélaporte', 'm': 282, 'a': 3008, 'b': 3243}, {'nom': 'Glacier du Tacul', 'm': 1081, 'a': 4606, 'b': 5640}]}, None]
+ok  source Vigilance Météo-France à jour
+ok  source Vigilance MeteoAlarm à jour
+ok  source Vigilance Opendatasoft en retard
+ok  source Bulletins d’avalanche à jour
+ok  source Stations de mesure à jour
+ok  source Stations suisses SLF à jour
+ok  source Neige Copernicus à jour
+ok  source Radar RainViewer à jour
+ok  source Radar Météo-France à jour
+ok  source Satellite Meteosat à jour
+ok  source Éclairs Meteosat à jour
+ok  source Prévisions AROME à jour
+ok  source Prévisions ECMWF à jour
+ok  source Prévisions MétéoSuisse à jour
+ok  source Prévisions DWD en direct à jour
+ok  source Air et pollens Copernicus à jour
+ok  Chamonix, demain midi : 7 prévisions 
+   Météo-France : -1°, vent 6.1, raf 17.3, 0 mm, iso -, code 3
+   DWD (Allemagne) : -3.5°, vent 3.3, raf 7.2, 0 mm, iso 910, code 3
+   ECMWF (Europe) : -4.3°, vent 0.7, raf 14, 0 mm, iso -, code 71
+   NOAA (États-Unis) : -2.8°, vent 8.8, raf 7.9, 0.2 mm, iso 640, code 85
+   MétéoSuisse (Alpes) : -4.7°, vent 1, raf 3, 0 mm, iso -, code 3
+   DWD en direct : 0.9°, vent 5.5, raf 13, 0 mm, iso -, code 3
+   MET Norway (Norvège) : -5.3°, vent 4, raf -, 0 mm, iso -, code 45
+ok  Refuge du Goûter, demain midi : 6 prévisions 
+   Météo-France : -23.8°, vent 22.7, raf 37.4, 0.1 mm, iso -, code 71
+   DWD (Allemagne) : -23.7°, vent 32, raf 73.8, 0 mm, iso 2210, code 48
+   ECMWF (Europe) : -23.2°, vent 3.8, raf 19.1, 0.1 mm, iso -, code 71
+   NOAA (États-Unis) : -23.1°, vent 9, raf 11.2, 0.3 mm, iso 590, code 85
+   MétéoSuisse (Alpes) : -24.3°, vent 19, raf 45, 0.2 mm, iso -, code 73
+   MET Norway (Norvège) : -21.3°, vent 4, raf -, 0 mm, iso -, code 2
+ok  Barre des Écrins, demain midi : 5 prévisions 
+   Météo-France : -25.3°, vent 11.9, raf 33.8, 0.1 mm, iso -, code 3
+   DWD (Allemagne) : -24.6°, vent 15.3, raf 76, 0 mm, iso 1890, code 48
+   ECMWF (Europe) : -24.2°, vent 6.1, raf 44.6, 0 mm, iso -, code 71
+   NOAA (États-Unis) : -24.7°, vent 16.8, raf 16.2, 0 mm, iso 500, code 3
+   MET Norway (Norvège) : -23.3°, vent 15.5, raf -, 0 mm, iso -, code 2
+ok  Luchon, demain midi : 5 prévisions 
+   Météo-France : 6.1°, vent 5.1, raf 1.4, 0 mm, iso -, code 2
+   DWD (Allemagne) : 3.8°, vent 1.3, raf 11.5, 0 mm, iso 1160, code 3
+   ECMWF (Europe) : 3.9°, vent 5.8, raf 22.7, 0 mm, iso -, code 51
+   NOAA (États-Unis) : 3.7°, vent 9.4, raf 12.6, 1.1 mm, iso 1010, code 55
+   MET Norway (Norvège) : 3.6°, vent 9.4, raf -, 0.2 mm, iso -, code 3
+ok  nuages Goûter (3817 m) 
+   4
+   
+   Dans les nuages
+   dans les nuages de 7 h à 17 h ; sous les nuages, base vers 4 000 m de 17 h à 18 h ; dégagé à cette altitude de 18 h à 20 h ; sous les nuages, base vers 3 900 m de 20 h à 21 h
+   16h Mét/dans/-1/-1/-1 DWD/dans/-1/-1/-1 NOA/dans/-1/-1/-1 Mét/dans/-1/-1/-1
+      22h Mét/dans/-1/-1/-1 DWD/dans/-1/-1/-1 NOA/dans/-1/-1/-1 Mét/dans/-1/-1/-1
+      4h Mét/dessus/1023/3225/-1 DWD/dans/-1/-1/-1 NOA/dessus/2088/3684/-1 Mét/dans/-1/-1/-1
+      10h Mét/dessus/1048/3250/4025 DWD/dans/960/1656/-1 NOA/dessus/1946/3538/-1 Mét/dans/-1/-1/-1
+      16h Mét/hors/-1/-1/-1 DWD/dans/-1/-1/-1 NOA/dessus/1976/3602/-1 Mét/dans/-1/-1/-1
+      22h Mét/hors/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/-1 Mét/hors/-1/-1/-1
+      4h Mét/hors/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/-1 Mét/hors/-1/-1/5700
+      10h Mét/hors/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/-1 Mét/hors/-1/-1/-1
+ok  nuages Chamonix (1035 m) 
+   4
+   
+   Sous les nuages : leur base est vers 2 300 m
+   peut-être dans les nuages de 7 h à 10 h ; sous les nuages, base vers 2 600 m de 10 h à 12 h ; peut-être dans les nuages de 12 h à 13 h ; sous les nuages, base vers 2 200 m de 13 h à 21 h
+   16h Mét/hors/-1/-1/2333 DWD/hors/-1/-1/3192 NOA/hors/-1/-1/1788 Mét/hors/-1/-1/1850
+      22h Mét/hors/-1/-1/2123 DWD/hors/-1/-1/2336 NOA/hors/-1/-1/1602 Mét/hors/-1/-1/2575
+      4h Mét/hors/-1/-1/2484 DWD/hors/-1/-1/2886 NOA/hors/-1/-1/1616 Mét/hors/-1/-1/2175
+      10h Mét/hors/-1/-1/2262 DWD/hors/-1/-1/1746 NOA/hors/-1/-1/1618 Mét/hors/-1/-1/2050
+      16h Mét/hors/-1/-1/2157 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/1633 Mét/hors/-1/-1/2725
+      22h Mét/hors/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/-1
+      4h Mét/hors/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/-1
+      10h Mét/hors/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/-1
+ok  nuages Chamechaude (2082 m) 
+   4
+   
+   Dans les nuages
+   dans les nuages toute la journée
+   16h Mét/dans/-1/-1/-1 DWD/dessus/512/1809/2945 NOA/dans/-1/-1/-1 Mét/dessus/800/1602/-1
+      22h Mét/dans/-1/-1/-1 DWD/hors/-1/-1/3425 NOA/dans/-1/-1/4522 Mét/dessus/700/1610/-1
+      4h Mét/dans/-1/-1/-1 DWD/dans/-1/-1/-1 NOA/hors/-1/-1/2566 Mét/dessus/700/1602/-1
+      10h Mét/hors/-1/-1/-1 DWD/dans/-1/-1/-1 NOA/dans/-1/-1/-1 Mét/dessus/650/1587/-1
+      16h Mét/hors/-1/-1/-1 DWD/dessus/646/1605/-1 NOA/dans/-1/-1/-1 Mét/dessus/975/1610/-1
+      22h Mét/hors/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/dessus/1185/1480/-1 Mét/hors/-1/-1/-1
+      4h Mét/hors/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/-1 Mét/hors/-1/-1/5175
+      10h Mét/hors/-1/-1/4446 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/-1 Mét/hors/-1/-1/4375
+ok  nuages Grenoble (240 m) 
+   4
+   
+   Sous les nuages : leur base est vers 2 800 m
+   dans les nuages de 7 h à 11 h ; sous les nuages, base vers 1 300 m de 11 h à 21 h
+   16h Mét/hors/-1/-1/2730 DWD/hors/-1/-1/3206 NOA/hors/-1/-1/763 Mét/hors/-1/-1/2800
+      22h Mét/hors/-1/-1/616 DWD/hors/-1/-1/1712 NOA/hors/-1/-1/1485 Mét/hors/-1/-1/2250
+      4h Mét/hors/-1/-1/583 DWD/dans/-1/-1/495 NOA/hors/-1/-1/2566 Mét/hors/-1/-1/1375
+      10h Mét/hors/-1/-1/-1 DWD/dans/-1/-1/522 NOA/hors/-1/-1/832 Mét/hors/-1/-1/1575
+      16h Mét/hors/-1/-1/-1 DWD/hors/-1/-1/1409 NOA/hors/-1/-1/1176 Mét/hors/-1/-1/1575
+      22h Mét/hors/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/1185 Mét/hors/-1/-1/-1
+      4h Mét/hors/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/-1 Mét/hors/-1/-1/5550
+      10h Mét/hors/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/-1 Mét/hors/-1/-1/5775
+ok  nuages Pic du Midi (2877 m) 
+   3
+   
+   Dans les nuages
+   dans les nuages toute la journée
+   16h Mét/dans/-1/-1/-1 DWD/dans/-1/-1/-1 NOA/dans/-1/-1/-1
+      22h Mét/dans/-1/-1/-1 DWD/dans/-1/-1/-1 NOA/dans/-1/-1/-1
+      4h Mét/dans/-1/-1/-1 DWD/dans/-1/-1/-1 NOA/dans/-1/-1/3818
+      10h Mét/dans/-1/-1/-1 DWD/dans/-1/-1/-1 NOA/dans/-1/-1/-1
+      16h Mét/dans/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/-1
+      22h Mét/dans/-1/-1/-1 DWD/dans/-1/-1/-1 NOA/dans/-1/-1/-1
+      4h Mét/dans/-1/-1/-1 DWD/dans/-1/-1/-1 NOA/dans/-1/-1/-1
+      10h Mét/dans/-1/-1/-1 DWD/dans/-1/-1/-1 NOA/dans/-1/-1/-1
+ok  nuages Monte Cinto (2706 m) 
+   3
+   
+   Peut-être dans les nuages (1 avis sur 3)
+   dans les nuages de 7 h à 20 h ; au-dessus, nuages jusque vers 2 500 m de 20 h à 21 h
+   16h Mét/dans/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/-1
+      22h Mét/dessus/439/2537/-1 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/-1
+      4h Mét/dans/-1/-1/-1 DWD/dans/-1/-1/-1 NOA/dessus/1191/2442/-1
+      10h Mét/dans/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/dans/-1/-1/-1
+      16h Mét/dessus/1990/2601/-1 DWD/hors/-1/-1/-1 NOA/dans/-1/-1/-1
+      22h Mét/dans/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/-1
+      4h Mét/hors/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/-1
+      10h Mét/hors/-1/-1/-1 DWD/hors/-1/-1/-1 NOA/hors/-1/-1/-1
+ok  vent en altitude Goûter [4, 4, '16h air 41 (24-48) sol 18 raf 82 cape 70 o0 | 22h air 42 (32-60) sol 20 raf 95 cape 10 o0 | 4h air 45 (28-59) sol 16 raf 93 cape 0 o0 | 10h air 42 (30-47) sol 17 raf 79 cape 0 o0 | 16h air 29 (16-33) sol 12 raf 55 cape 10 o0 | 22h air 20 (9-27) sol 10 raf 50 cape 0 o0 | 4h air 21 (8-31) sol 9 raf 55 cape 0 o0 | 10h air 25 (14-33) sol 10 raf 59 cape 0 o0 | 16h air 35 (28-46) sol 11 raf 54 cape 0 o0 | 22h air 48 (47-60) sol 13 raf 72 cape 0 o0']
+ok  vent en altitude Chamechaude [4, 4, '16h air 22 (17-27) sol 6 raf 41 cape 90 o0 | 22h air 35 (23-36) sol 11 raf 72 cape 40 o0 | 4h air 27 (23-39) sol 6 raf 42 cape 30 o0 | 10h air 29 (20-32) sol 8 raf 49 cape 40 o0 | 16h air 19 (16-25) sol 5 raf 33 cape 20 o0 | 22h air 18 (15-22) sol 6 raf 25 cape 0 o0 | 4h air 12 (10-19) sol 4 raf 11 cape 0 o0 | 10h air 20 (13-27) sol 4 raf 28 cape 0 o0 | 16h air 31 (28-43) sol 10 raf 39 cape 10 o0 | 22h air 40 (31-50) sol 8 raf 43 cape 0 o0']
+ok  vent en altitude Pic du Midi [4, 4, '16h air 81 (54-89) sol 23 raf 81 cape 40 o0 | 22h air 72 (60-77) sol 20 raf 68 cape 20 o0 | 4h air 65 (55-70) sol 16 raf 61 cape 30 o0 | 10h air 53 (44-60) sol 14 raf 57 cape 40 o0 | 16h air 33 (30-35) sol 6 raf 34 cape 10 o0 | 22h air 42 (28-56) sol 10 raf 53 cape 10 o0 | 4h air 47 (33-53) sol 12 raf 49 cape 10 o0 | 10h air 56 (55-82) sol 21 raf 72 cape 60 o0 | 16h air 60 (57-71) sol 14 raf 59 cape 30 o0 | 22h air 56 (48-63) sol 9 raf 53 cape 0 o0']
+ok  vent en altitude Monte Cinto [4, 4, '16h air 93 (81-100) sol 31 raf 127 cape 20 o0 | 22h air 83 (68-108) sol 25 raf 100 cape 20 o0 | 4h air 68 (65-69) sol 24 raf 121 cape 200 o0 | 10h air 45 (33-55) sol 10 raf 58 cape 60 o0 | 16h air 48 (45-51) sol 11 raf 66 cape 60 o0 | 22h air 31 (25-36) sol 7 raf 37 cape 40 o0 | 4h air 28 (14-35) sol 7 raf 31 cape 0 o0 | 10h air 21 (18-32) sol 3 raf 34 cape 0 o0 | 16h air 21 (14-29) sol 5 raf 22 cape 60 o0 | 22h air 46 (32-50) sol 7 raf 50 cape 20 o0']
+ok  air Chamonix [{'j': '2027-01-02', 'n': 8, 'aqi': 22, 'dust': 0, 'o3': 63, 'pm': 4.2, 'pol': {'alder_pollen': 0, 'birch_pollen': 0, 'grass_pollen': 0, 'mugwort_pollen': 0, 'olive_pollen': 0, 'ragweed_pollen': 0}}, {'j': '2027-01-03', 'n': 24, 'aqi': 28, 'dust': 0, 'o3': 75, 'pm': 4.8, 'pol': {'alder_pollen': 0, 'birch_pollen': 0, 'grass_pollen': 0, 'mugwort_pollen': 0, 'olive_pollen': 0, 'ragweed_pollen': 0}}, {'j': '2027-01-04', 'n': 24, 'aqi': 31, 'dust': 0, 'o3': 81, 'pm': 6.3, 'pol': {'alder_pollen': 0, 'birch_pollen': 0, 'grass_pollen': 0, 'mugwort_pollen': 0, 'olive_pollen': 0, 'ragweed_pollen': 0}}, {'j': '2027-01-05', 'n': 24, 'aqi': 36, 'dust': 0, 'o3': 91, 'pm': 3.9, 'pol': {'alder_pollen': 0, 'birch_pollen': 0, 'grass_pollen': 0, 'mugwort_pollen': 0, 'olive_pollen': 0, 'ragweed_pollen': 0}}]
+ok  air Marseille [{'j': '2027-01-02', 'n': 8, 'aqi': 25, 'dust': 0, 'o3': 70, 'pm': 3.7, 'pol': {'alder_pollen': 0, 'birch_pollen': 0, 'grass_pollen': 0, 'mugwort_pollen': 0, 'olive_pollen': 0, 'ragweed_pollen': 0}}, {'j': '2027-01-03', 'n': 24, 'aqi': 27, 'dust': 0, 'o3': 74, 'pm': 6.6, 'pol': {'alder_pollen': 0, 'birch_pollen': 0, 'grass_pollen': 0, 'mugwort_pollen': 0, 'olive_pollen': 0, 'ragweed_pollen': 0}}, {'j': '2027-01-04', 'n': 24, 'aqi': 39, 'dust': 0, 'o3': 69, 'pm': 11, 'pol': {'alder_pollen': 0, 'birch_pollen': 0, 'grass_pollen': 0, 'mugwort_pollen': 0, 'olive_pollen': 0, 'ragweed_pollen': 0}}, {'j': '2027-01-05', 'n': 24, 'aqi': 36, 'dust': 0, 'o3': 67, 'pm': 10.2, 'pol': {'alder_pollen': 0, 'birch_pollen': 0, 'grass_pollen': 0, 'mugwort_pollen': 0, 'olive_pollen': 0, 'ragweed_pollen': 0}}]
+ok  stations suisses [['Schilthorn', 2996, 'mesuré', -14.8, 'prévu', -14, 'raf', 43, 'prévu', 28, 'neige', None, True, '2027-01-02T14:30:00.000Z'], ['Schwarzmönch', 2673, 'mesuré', -11.4, 'prévu', -12, 'raf', 22, 'prévu', 33, 'neige', None, True, '2027-01-02T14:30:00.000Z'], ['Männlichen', 2341, 'mesuré', -10.2, 'prévu', -10, 'raf', 23, 'prévu', 33, 'neige', None, True, '2027-01-02T14:30:00.000Z']]
+ok  températures en altitude : écart moyen 0.6 corrigé, 0.6 avant, 36 stations [['AIGLETON-NIVOSE', 2240, 0.85, -6.7, -7.5, -7.6], ['Alp Piänetsch', 2147, 0.79, -7.2, -7.2, -7.7], ['Bassa di Nara', 2077, 0.85, -6.3, -5.8, -5.4], ['Bréona', 2602, 0.85, -9.4, -9.3, -9.5], ['COL AGNEL-NIVOSE', 2627, 0.17, -6, -6.2, -6.1], ['Chilchalphorn', 3040, 0.85, -13.2, -12.6, -13.1], ['Cima del Simano', 2579, 0.85, -9.4, -9, -8.4], ['Creppon Blanc', 2713, 0.85, -10.4, -10.5, -10.5], ['Elsige', 2143, 0.85, -8.7, -8.6, -7.8], ['Flesch', 2500, 0.85, -7.9, -9.1, -8.4], ['GRANDE PAREI-NIVOSE', 2260, 0.85, -6.4, -7.2, -7.2], ['Gonda Cotschna', 2405, 0.85, -10.9, -9.3, -8.8], ['Gulderstock', 2510, 0.85, -11.3, -11.8, -11], ['ISOLA 2000', 1912, 0, 0.2, 0.5, 0.5], ['LA MASSE', 2800, 0.85, -10.1, -11.1, -10.8], ['LE TOUR', 1500, 0, -2.2, -2, -2], ['Lac des Vaux', 2550, 0.85, -9.7, -10.1, -9.9], ['Le Luisin', 2785, 0.85, -9.9, -11.8, -11.2], ['Lumpegna Nord', 2355, 0.85, -9.7, -10, -9.1], ['Madrisa', 2147, 0.85, -8.1, -9, -7.8], ['Muot', 2306, 0.85, -7.5, -8.4, -8.2], ['ORCIERES-NIVOSE', 2280, 0.85, -5, -5.7, -5.9], ['PEISEY_NANCROIX ROSUEL', 1557, 0, -1.7, -1.6, -1.6], ['Piz Aul', 3121, 0.85, -13.7, -13.1, -14.2], ['Piz Tumpiv', 3041, 0.85, -12.1, -14, -13.7], ['Pointe des Mossettes', 2276, 0.85, -9.7, -8.9, -8.3], ['Puoz Bass', 2625, 0.85, -8.9, -9.6, -8.8], ['Ruchi', 3103, 0.85, -15.9, -14.4, -14.6], ["ST-SORLIN D'ARVES", 1694, 0, -2.4, -2.3, -2.3], ['Schibe', 1852, 0.85, -7.8, -6.9, -7], ['Schönbüel', 1777, 0.85, -6.7, -6.1, -5.7], ['TIGNES_SAPC', 2084, 0, -4.8, -4.8, -4.8], ['Trigl', 2914, 0.85, -12.6, -12, -11.5], ['Unter Surettasee', 2200, 0.85, -7.8, -7.5, -7.8], ['Vallascia', 2268, 0.85, -8.6, -7.7, -7.8], ['Wiggis', 2282, 0.85, -10.5, -10.1, -9.7]]
+ok  carte vent 16 h  Vent, AROME HD · maintenant  Vent moyen Rafales 0 20 40 60 90 150 km/h Auj. dim. 3 lun. 4
+ok  carte temp 16 h  Température, AROME HD · maintenant  -20 -10 0 10 20 30 40 °C Auj. dim. 3 lun. 4
+ok  carte pluie 16 h  Mesuré · il y a 2 min  0 0,5 2 5 10 30 mm/h Mesuré Prévu lun. 4
+ok  carte neige 16 h  Neige au sol, ICON-EU · maintenant  Calculée Vue par satellite 0 10 50 100 200 400 cm Auj. dim. 3
+ok  carte nuages 16 h  Nuages, AROME · maintenant  Tous Bas Moyens Hauts 0 25 50 75 100 % Auj. dim. 3 lun. 4
+ok  carte avalanche Aujourd’hui  Avalanches  1 2 3 4 5 sans bulletin Aujourd’hui Demain  Touche un massif pour voir son niveau.  Niveaux officiels des services d’avalanche. Lis le 
+ok  vignettes des fonds
+ok  menu météo par thèmes
+ok  fonds en mode sombre ['clair,sentier', 'fonce,satellite', 'clair,relief', 'fonce,nuit']
+ok  pluie mesurée puis prévue 16 h  Mesuré · il y a 5 min  0 0,5 2 5 10 30 mm/h Mesuré Prévu lun. 4
+ok  pluie prévue 18 h  Prévu, AROME HD · dans 2 h  0 0,5 2 5 10 30 mm/h Mesuré Prévu lun. 4
+ok  radar réel relu [1640, 1640, 425, 31.575937271118164, '2027-01-02T15:00:00.000Z']
+ok  carte nuages bas Demain, 22 h  Nuages bas, AROME HD · dans 1 j 6 h  Tous Bas Moyens Hauts 0 25 50 75 100 % Auj. dim. 3 lun. 4
+ok  satellite en direct 15 h 40  Vu il y a 26 min  Les deux Nuages Éclairs quelques éclairs nombreux intenses 12 h 40 15 h 40 Autre jour
+ok  orages du 16 août 2026 19 h  dimanche 16 août 2026  Les deux Nuages Éclairs quelques éclairs nombreux intenses 00 h 00 23 h 50 Autre jour Direct
+ok  défilement réel (position après 20 s, départ 114) 20
+ok  canal fin 2026-12-28 [1400, 836]
+ok  canal fin 2026-08-16 [1400, 836]
+ok  photo du jour Aujourd’hui  Photo du jour  Couleurs naturelles Neige en rouge 19 déc. 2 janv. Autre jour
+ok  neige en rouge
+ok  neige observée ['2027-01-02T11:09:18.000000Z 499 blocs', 'mont Blanc : Vu il y a 4 jours : neige partout. Il a pu neiger ou fondre depuis.', 'Chamonix : Vu il y a 4 jours : sans neige. Il a pu neiger ou fondre depuis.', 'Pic du Midi : Pas vu ici depuis au moins 16 jours : nuages, ou plan d’eau.', 'Monte Cinto : Vu il y a 5 jours : sans neige. Il a pu neiger ou fondre depuis.', 'Puy de Sancy : Vu il y a 8 jours : neige partout. Il a pu neiger ou fondre depuis.', 'Jungfrau : Vu il y a 4 jours : neige partout. Il a pu neiger ou fondre depuis.']
+ok  carte neige observée
+ok  idées du week-end, vraie météo Ce week-end  Dimanche 3 janvier. Tes tracés, selon la météo au point haut.  Bois de Vincennes 9,5 km · +20 m Dimanche, départ vers 09:00 Rien de marquant Lac Blanc 9,5 km · +950 m Dimanche, départ vers 09:00 Neige à vérifier la veille, ressenti -18 °C Pic du Midi 9,5 km · +1 100 m Dimanche, départ vers 14:00 Neige à vérifier la veille, ressenti -17 °C  Un premier tri, pas un feu vert : la fiche du tracé vérifie la vigilance, la neige et l’avalanche.  D’où ça vient ?
+ok  d’où ça vient, vraies prévisions Météo d’un lieu ou d’un tracé ✕  Jusqu’à sept prévisions sont lues et comparées, heure par heure, à l’altitude du point.  Ce que dit chaque source  Centre de la carte, 16 h 09  Service	Temp.	Pluie	Rafales Météo-France	4°	0,4	25 DWD (Allemagne)	3°	0,4	30 ECMWF (Europe)	2°	0,3	51 NOAA (États-Unis)	1°	3,0	17 MET Norway (Norvège)	4°	–	– Retenu	3°	0,4	51  Pluie en mm par heure, rafales en km/h. « – » :
+ok  survol refermé
+ok  sources/ 200
+ok  sources/en/ 200
+ok  page de suivi This link doesn’t work
+
+Ask for a new one: it may be cut off or too old.
+ok  aucune erreur []
+requêtes ratées :
+https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/weatherref-france-vigilance-meteo-departemen net::ERR_ABORTED
+https://tile.waymarkedtrails.org/hiking/14/8468/5862.png net::ERR_ABORTED
+https://tile.waymarkedtrails.org/hiking/14/8469/5862.png net::ERR_ABORTED
+https://tile.waymarkedtrails.org/hiking/14/8469/5863.png net::ERR_ABORTED
+https://tile.waymarkedtrails.org/hiking/14/8470/5862.png net::ERR_ABORTED
+https://tile.waymarkedtrails.org/hiking/14/8470/5863.png net::ERR_ABORTED
+https://tile.waymarkedtrails.org/hiking/14/8502/5835.png net::ERR_ABORTED
+https://tile.waymarkedtrails.org/hiking/14/8503/5835.png net::ERR_ABORTED
+https://tile.waymarkedtrails.org/hiking/14/8504/5835.png net::ERR_ABORTED
+https://tile.waymarkedtrails.org/hiking/14/8505/5835.png net::ERR_ABORTED
+https://tile.waymarkedtrails.org/hiking/14/8506/5835.png net::ERR_ABORTED
+https://tile.waymarkedtrails.org/hiking/14/8507/5835.png net::ERR_ABORTED
+https://tile.waymarkedtrails.org/hiking/14/8552/5793.png net::ERR_ABORTED
+https://tile.waymarkedtrails.org/hiking/14/8553/5794.png net::ERR_ABORTED
+https://tile.waymarkedtrails.org/hiking/14/8554/5794.png net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2113/1466.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2114/1466.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2115/1466.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2116/1467.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2116/1468.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2117/1463.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2118/1463.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2119/1461.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2119/1462.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2119/1463.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2119/1464.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2119/1465.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2120/1461.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2120/1462.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2120/1463.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2121/1461.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2121/1462.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2121/1463.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2122/1461.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2122/1462.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2122/1463.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2123/1458.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2123/1459.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2123/1460.webp net::ERR_ABORTED
+https://tiles.mapterhorn.com/12/2124/1460.webp net::ERR_ABORTED
