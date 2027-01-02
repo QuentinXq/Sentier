@@ -31,7 +31,11 @@ const Satellite = (() => {
   // pays dont il faut les photos pour une tuile, avec une mémoire par grande case
   const memo = new Map(); function pays(x, y, z) { const k = Math.max(0, z - 11), c = (x >> k) + '/' + (y >> k); if (!memo.has(c)) memo.set(c, Object.keys(voisins(x >> k, y >> k, z - k))); const v = memo.get(c); return (v.length === 1 ? v : Object.keys(voisins(x, y, z))).filter(p => SRC[p]).sort().filter((p, i, a) => a.findIndex(q => SRC[q] === SRC[p]) === i); }
   async function tuile(x, y, z, signal) {
-    await chargePays; if (!Pays) return rien(); const v = voisins(x, y, z), l = Object.keys(v).filter(p => SRC[p]).sort(); if (!l.length) return rien();
+    await chargePays; if (!Pays) return rien();
+    // loin des frontières, ce qui est presque toujours le cas : la photo telle quelle, sans tester les pays ni repasser par un dessin
+    const g1 = Math.max(0, z - 11), cle = (x >> g1) + '/' + (y >> g1); if (g1 && !memo.has(cle)) memo.set(cle, Object.keys(voisins(x >> g1, y >> g1, 11))); const seul = g1 && memo.get(cle).length === 1 ? memo.get(cle)[0] : '', S1 = SRC[seul];
+    if (S1 && !S1.trous) { try { const im = await image(S1.url()[0], x, y, z, S1.max, signal); return im instanceof ImageBitmap ? im : createImageBitmap(im); } catch (e) { if (e.name === 'AbortError') throw e; return rien(); } }
+    const v = voisins(x, y, z), l = Object.keys(v).filter(p => SRC[p]).sort(); if (!l.length) return rien();
     if (l.length === 1 && Object.keys(v).length === 1) { const c = await photo(l[0], x, y, z, signal, false); return c ? createImageBitmap(c) : rien(); }
     const c = toile(), g = c.getContext('2d'), ims = await Promise.all(l.map(p => photo(p, x, y, z, signal, true).catch(e => { if (e.name === 'AbortError') throw e; return null; })));
     l.forEach((p, i) => { if (!ims[i]) return; const t = 32, m = toile(t), h = m.getContext('2d'), e = t / T; h.beginPath(); for (const po of Pays[p]) for (const a of po) { let dep = true; for (const q of a) { const [X, Y] = pix(q, x, y, z); dep ? h.moveTo(X * e, Y * e) : h.lineTo(X * e, Y * e); dep = false; } h.closePath(); } h.fill('evenodd'); h.lineWidth = Math.min(5, 1.5 + 30 * 2 ** (z - 16) * e * 4); h.lineJoin = 'round'; h.stroke();

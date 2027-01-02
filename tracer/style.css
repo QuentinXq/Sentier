@@ -477,3 +477,7 @@ body:not(.page):has(#hud:not([hidden]) #ret:not([hidden])) #dit{top:calc((136px 
 .mnow>div{min-width:0}.grandt :is(.mnow,.sec) :is(b,small,span){overflow-wrap:anywhere}.grandt .mnow{gap:8px}.grandt .mnow>b{font-size:30px}.grandt .hchif{gap:4px;padding:0 12px 8px}.grandt .hchif b{font-size:15px}.grandt .hchif span{font-size:11.5px;letter-spacing:-.03em}.grandt :is(.sec,.cx3) .gmet button{font-size:14px;white-space:normal;text-align:center}
 body.page #panel:has(.ciel1) .mnow{display:none}.ciel1 p.soft::first-letter{text-transform:uppercase}
 .grandt .bloc>.ligne:has(>.emo){flex-wrap:wrap}.grandt .bloc>.ligne:has(>.emo)>.grow{flex:1 1 124px;min-width:min(124px,100%)}.grandt .tuiles.expo{grid-template-columns:1fr 1fr}.grandt .etatd small{white-space:normal}
+/* survol : pas de flou sur une image qui bouge tout le temps, l'iPhone devrait le recalculer à chaque fois */
+#survol :is(.svb,.svc,.svx,.svm){background:#151334e0;-webkit-backdrop-filter:none;backdrop-filter:none}
+.svm{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 10px);transform:translateX(-50%);display:flex;gap:2px;padding:3px;border-radius:99px;box-shadow:var(--lueur),0 6px 18px #0005}.svm button{min-height:40px;padding:0 16px;border:0;border-radius:99px;background:none;box-shadow:none;color:#fff;font-size:15px;font-weight:600}.svm button[aria-pressed=true]{background:#a9dcc0;color:#0b2a1c}
+body.survol .maplibregl-canvas{will-change:auto}

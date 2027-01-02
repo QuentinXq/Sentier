@@ -21,9 +21,22 @@ const Doigts = (() => {
     const M = H._handlers.map(h => h.handler).find(h => h.touchmove && /new \w+\(\w+\.type/.test(h.touchmove + '') && !h._firstTwoTouches); if (M) M.touchmove = e => { if (!map.listens('touchmove')) return; const r = B.getBoundingClientRect(), l = [...e.touches]; map.fire('touchmove', { originalEvent: e, point: new maplibregl.Point(l.reduce((a, t) => a + t.clientX - r.left, 0) / l.length, l.reduce((a, t) => a + t.clientY - r.top, 0) / l.length) }); };
   }
   // un repère caché par une montagne : vérifié à l'arrêt, pas à chaque degré de boussole ni à chaque image
-  const P = maplibregl.Marker.prototype, opac = P._updateOpacity; if (opac) { P._updateOpacity = function (fini) { const m = this._map; if (m && m.terrain && !fini) { if (m.isMoving()) return; const k = Math.round(this._pos.x) + '|' + Math.round(this._pos.y) + '|' + Math.floor(Date.now() / 2000); if (k === this._kOp) return; this._kOp = k; } return opac.call(this, fini); }; }
+  const P = maplibregl.Marker.prototype, opac = P._updateOpacity; if (opac) { P._updateOpacity = function (fini) { const m = this._map; if (vole) return; if (m && m.terrain && !fini) { if (m.isMoving()) return; const k = Math.round(this._pos.x) + '|' + Math.round(this._pos.y) + '|' + Math.floor(Date.now() / 2000); if (k === this._kOp) return; this._kOp = k; } return opac.call(this, fini); }; }
   // en 3D, deux points par pixel au lieu de trois : plus de deux fois moins à dessiner, différence à peine visible
   const finesse = (map, on) => { const r = on ? Math.min(2, devicePixelRatio) : devicePixelRatio; if (map.getPixelRatio() !== r) map.setPixelRatio(r); };
   const relief = map => { const T = map.terrain; if (!T || T.juste || !T.depthAtPoint) return; const o = T.depthAtPoint; T.juste = true; T.depthAtPoint = function (p) { const k = map.getPixelRatio() / devicePixelRatio; return o.call(this, { x: p.x * k, y: p.y * k }); }; };
-  return { pose, finesse, relief };
+  // pendant un survol, les repères sont cachés : les replacer et vérifier s'ils sont derrière une montagne bloquait la carte graphique à chaque image
+  let vole = false; const upd = P._update; if (upd) P._update = function (e) { return vole ? undefined : upd.call(this, e); };
+  /* ---------- relief léger pour une caméra qui avance ---------- */
+  // MapLibre garde chaque morceau de relief déjà peint, mais dans 30 cases seulement, et une case par morceau pour chaque groupe de couches coupé par des noms.
+  // Au-delà, tout est repeint à chaque image. En vol : toutes les couches peintes passent sous les noms (un seul groupe), moins de morceaux au loin, un maillage et des cases plus légers.
+  const DRAPE = new Set(['background', 'fill', 'line', 'raster', 'hillshade', 'color-relief']); let ordre = null, caches = [];
+  const range = map => { if (!ordre) return; for (let i = ordre.length - 2; i >= 0; i--) { const l = map.style._order, a = l.indexOf(ordre[i]); if (a >= 0 && l[a + 1] !== ordre[i + 1] && map.getLayer(ordre[i + 1])) map.moveLayer(ordre[i], ordre[i + 1]); } ordre = null; for (const [id, v] of caches) if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', v); caches = []; };
+  const groupe = (map, inutiles) => { range(map); ordre = [...map.style._order]; for (const id of inutiles) if (map.getLayer(id)) { const v = map.getLayoutProperty(id, 'visibility') || 'visible'; if (v !== 'none') { caches.push([id, v]); map.setLayoutProperty(id, 'visibility', 'none'); } } const vue = id => map.getLayoutProperty(id, 'visibility') !== 'none', nom = ordre.find(id => vue(id) && !DRAPE.has(map.getLayer(id).type)); if (nom) for (const id of ordre.slice(ordre.indexOf(nom) + 1)) if (vue(id) && DRAPE.has(map.getLayer(id).type)) map.moveLayer(id, nom); };
+  function vol(map, on, inutiles = []) {
+    vole = on; if (!on) { range(map); try { map.setSourceTileLodParams(9.314, 3); } catch (e) {} map.setPixelRatio(devicePixelRatio); return; }
+    map.setPixelRatio(Math.min(1.75, devicePixelRatio)); groupe(map, inutiles); try { map.setSourceTileLodParams(12, 1.6); } catch (e) {}
+    try { const T = map.terrain, p = map.painter, K = p.renderToTexture && p.renderToTexture.constructor; if (T && T.meshSize === 128) { T.meshSize = 64; T._meshCache = {}; } if (T && K && T.qualityFactor === 2) { T.qualityFactor = 1.5; p.renderToTexture.destruct(); p.renderToTexture = new K(p, T); T.tileManager.freeRtt(); } } catch (e) {}
+  }
+  return { pose, finesse, relief, vol };
 })();
