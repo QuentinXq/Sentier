@@ -74,7 +74,7 @@ with sync_playwright() as p:
     n.evaluate("()=>{Survol.ouvre(Trace.t.prof.pts,Trace.t.nom)}");n.wait_for_function("()=>document.querySelector('#survol.pret')",timeout=90000);n.evaluate("()=>document.querySelector('#svj').click()")
     for i,f in enumerate((0,.25,.5,.75,.97)):
         n.evaluate("f=>{const i=document.querySelector('#survol input');i.value=f*1000;i.dispatchEvent(new Event('input',{bubbles:true}))}",f);n.wait_for_timeout(9000);n.evaluate("()=>document.querySelector('#survol input').dispatchEvent(new Event('input',{bubbles:true}))");n.wait_for_timeout(6000);n.screenshot(path=f'captures/survol-{i+1}.png')
-    ok('survol refermé',n.evaluate("()=>Survol.ferme()&&!Carte.map.getTerrain()"));n.context.close()
+    v('survol refermé',n.evaluate("()=>Survol.ferme()&&!Carte.map.getTerrain()"));n.context.close()
     for u in('sources/','sources/en/'):n=g.context.browser.new_page();r=n.goto('https://neve-app.fr/'+u);v(u,r.status==200 and n.locator('article').count()>=18,r.status);n.close()
     n=g.context.browser.new_page();r=n.goto('https://neve-app.fr/d/');n.wait_for_timeout(800);v('page de suivi',r.status==200 and 'lien' in n.inner_text('h1') or 'link' in n.inner_text('h1'),n.inner_text('main'));n.close()
     v('aucune erreur',not err,err[:4]);open('captures/resultat.txt','a').write('requêtes ratées :\n'+'\n'.join(sorted(set(rate))[:40])+'\n')
