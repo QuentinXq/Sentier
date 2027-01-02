@@ -1,0 +1,1 @@
+Neige au sol vue par Sentinel-2, dernière vue sans nuage de chaque point. Produit avec le financement de l'Union européenne : Copernicus Land Monitoring Service, Fractional Snow Cover, modifié (classes, mosaïque, projection) par meteo/neige.py pour Névé.
