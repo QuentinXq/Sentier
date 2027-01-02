@@ -112,5 +112,5 @@ const Carte = (() => {
     await Promise.all(Array.from({ length: 6 }, async () => { while (i < urls.length) { const u = urls[i++]; try { if (!await c.match(u)) { const r = await va(vraie(u), { ms: 20000 }), b = await r.blob(); await c.put(u, new Response(b, { headers: { 'Content-Type': b.type || 'application/octet-stream' } })); } } catch (e) { if (e.name === 'QuotaExceededError') { i = urls.length; dit('Plus assez de place sur le téléphone.'); } if (e.statut !== 404) rate++; } n++; if (n % 8 === 0 || n === urls.length) suivi(n / urls.length); } }));
     try { navigator.storage && navigator.storage.persist && await navigator.storage.persist(); } catch (e) {} return { rate };
   }
-  return { map, pret, boussole: Bous, surCap: f => { oyeCap = f; }, NATIONALES, habit, applique, relief, pose, pt, li, cadre, aPlat, icone, reperes, position, veille, moi, tuiles, telecharge, get ici() { return posD; }, get fond() { return actif; }, ICO };
+  return { map, pret, boussole: Bous, surCap: f => { oyeCap = f; }, NATIONALES, habit, applique, force: v => { fondForce = v; applique(); Trace.dessine(); Cieux.repeint(); }, relief, pose, pt, li, cadre, aPlat, icone, reperes, position, veille, moi, tuiles, telecharge, get ici() { return posD; }, get fond() { return actif; }, ICO };
 })();

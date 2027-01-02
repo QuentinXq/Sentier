@@ -68,13 +68,13 @@ with sync_playwright() as p:
     try:g.wait_for_selector('.mtab tbody tr',timeout=40000)
     except Exception:pass
     print('dou en %.1f s'%(time.time()-T0));v('d’où ça vient, vraies prévisions',g.locator('.mtab tbody tr').count()>=5,g.inner_text('#dialogue')[:400].replace('\n',' '));P('dou');g.keyboard.press('Escape')
-    # la charte sur la vraie carte : vignettes des fonds, et la montagne de jour et de nuit
-    for th in('light','dark'):
-        n=g.context.browser.new_context(viewport={'width':393,'height':852},device_scale_factor=2,color_scheme=th,locale='fr-FR',has_touch=True).new_page();n.goto('https://neve-app.fr/tracer/');n.wait_for_timeout(7000);n.evaluate("Carte.map.jumpTo({center:[6.87,45.94],zoom:12.4})");n.wait_for_timeout(9000);n.screenshot(path=f'captures/charte-{th}.png')
-        n.evaluate("App.va('conditions')");n.wait_for_timeout(7000);n.screenshot(path=f'captures/charte-cond-{th}.png');n.evaluate("App.va('carte')")
-        for k in(('sentier','satellite','relief') if th=='light' else('nuit',)):
-            n.evaluate("k=>{App.actions.fond({dataset:{v:k}});Carte.map.jumpTo({center:[6.2,45.83],zoom:10.3});const m=document.querySelector('#stage')||Carte.map.getContainer();document.querySelectorAll('#hud,#dock,#zoom,#dit,#bous').forEach(e=>e.style.visibility='hidden');for(const l of Carte.map.getStyle().layers)if(l.type==='symbol')Carte.map.setLayoutProperty(l.id,'visibility','none')}",k);n.wait_for_timeout(9000);n.screenshot(path=f'captures/vue-{k}.png',clip={'x':70,'y':300,'width':252,'height':252})
-        n.context.close()
+    # survol d'un tracé sur le vrai relief et la vraie photo satellite
+    n=g.context.browser.new_context(viewport={'width':393,'height':852},locale='fr-FR',has_touch=True).new_page();n.set_default_timeout(60000);n.goto('https://neve-app.fr/tracer/');n.wait_for_timeout(7000)
+    n.evaluate("""async()=>{const c=Calc.echantillonne([[6.9285,45.9995],[6.9205,45.9955],[6.9150,45.9905],[6.9085,45.9865],[6.9045,45.9838],[6.8985,45.9835],[6.8920,45.9822],[6.8895,45.9770],[6.8900,45.9710],[6.8870,45.9655],[6.8868,45.9605]],60).map(q=>q.p);await Trace.depuisLigne({nom:'Tré-le-Champ, Lac Blanc, La Flégère',act:'rando',segs:[{c,t:c.map(()=>0),ch:c.map(()=>0)}],cp:[{p:c[0]},{p:c.at(-1)}]});for(let i=0;i<60&&!(Trace.t.prof&&Trace.t.prof.src!=='aucune');i++)await new Promise(r=>setTimeout(r,500));await App.va('carte')}""");n.wait_for_timeout(4000);n.screenshot(path='captures/survol-0.png')
+    n.evaluate("()=>{Survol.ouvre(Trace.t.prof.pts,Trace.t.nom)}");n.wait_for_function("()=>document.querySelector('#survol.pret')",timeout=90000);n.evaluate("()=>document.querySelector('#svj').click()")
+    for i,f in enumerate((0,.25,.5,.75,.97)):
+        n.evaluate("f=>{const i=document.querySelector('#survol input');i.value=f*1000;i.dispatchEvent(new Event('input',{bubbles:true}))}",f);n.wait_for_timeout(9000);n.evaluate("()=>document.querySelector('#survol input').dispatchEvent(new Event('input',{bubbles:true}))");n.wait_for_timeout(6000);n.screenshot(path=f'captures/survol-{i+1}.png')
+    ok('survol refermé',n.evaluate("()=>Survol.ferme()&&!Carte.map.getTerrain()"));n.context.close()
     for u in('sources/','sources/en/'):n=g.context.browser.new_page();r=n.goto('https://neve-app.fr/'+u);v(u,r.status==200 and n.locator('article').count()>=18,r.status);n.close()
     n=g.context.browser.new_page();r=n.goto('https://neve-app.fr/d/');n.wait_for_timeout(800);v('page de suivi',r.status==200 and 'lien' in n.inner_text('h1') or 'link' in n.inner_text('h1'),n.inner_text('main'));n.close()
     v('aucune erreur',not err,err[:4]);open('captures/resultat.txt','a').write('requêtes ratées :\n'+'\n'.join(sorted(set(rate))[:40])+'\n')

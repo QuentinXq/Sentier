@@ -437,3 +437,15 @@ body.page{--solid:var(--carte)}
 .grandt #dialogue .sports button{font-size:12px;letter-spacing:-.04em}
 #load p{width:fit-content;max-width:min(34em,calc(100vw - 32px));margin:0 auto;padding:8px 18px;background:#fffffff0;border-radius:22px}
 .affiche img{max-height:38vh}
+/* la carte météo choisie : plein vert, comme tout ce qui est sélectionné */
+:is(.sec,.cx3) .gmet button[aria-pressed=true] i{background:var(--vif);color:var(--suv);box-shadow:0 3px 10px #0d3d2740}:is(.sec,.cx3) .gmet button[aria-pressed=true]{color:var(--redt);font-weight:700}
+/* ---------- survol d'un tracé ---------- */
+body.survol :is(#hud,#dock,#zoom,#bous,#dit,#maj),body.survol .maplibregl-marker{visibility:hidden!important}
+#survol{position:fixed;inset:0;z-index:30;pointer-events:none;color-scheme:dark;color:#fff}#survol>*{pointer-events:auto}#survol :is(.svb,.svc,.svx){background:#151334b8;-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);box-shadow:var(--lueur),0 8px 26px #0006;color:#fff}
+.svx{position:absolute!important;right:14px;top:calc(env(safe-area-inset-top,0px) + 10px)}.svc{position:absolute;left:50%;top:42%;transform:translateX(-50%);padding:12px 20px;border-radius:99px;font-weight:600;white-space:nowrap}.pret .svc{display:none}
+.svb{position:absolute;left:8px;right:8px;bottom:8px;padding:16px 18px calc(12px + max(4px,env(safe-area-inset-bottom,0px) - 12px));border-radius:34px 34px 46px 46px;display:grid;gap:12px}
+.svt{display:flex;align-items:center;gap:12px}.svt b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;letter-spacing:-.02em}.svt button{min-width:52px;min-height:40px;padding:0 12px;border:0;border-radius:99px;background:#ffffff24;color:#fff;font-weight:700;font-size:15px;box-shadow:none}
+.svp{display:flex;align-items:center;gap:14px}.svj{display:grid;place-items:center;flex:none;width:54px;height:54px;min-height:0;padding:0;border:0;border-radius:50%;background:#a9dcc0;color:#0b2a1c;box-shadow:none}
+.svg{position:relative;flex:1;height:50px;min-width:0}.svf{position:absolute;inset:0 0 2px}.svf svg{width:100%;height:100%;display:block}.svf path{fill:#ffffff3d}.svf.fait{clip-path:inset(0 calc(100% - var(--f,0)*100%) 0 0)}.svf.fait path{fill:#a9dcc0}.svg>i{position:absolute;top:-3px;bottom:-1px;width:3px;margin-left:-1.5px;border-radius:3px;background:#fff;left:calc(var(--f,0)*100%)}.svg input{position:absolute;inset:-6px 0;width:100%;height:calc(100% + 12px);margin:0;opacity:0;cursor:pointer}.svg:focus-within{outline:2px solid #b3a8ec;outline-offset:5px;border-radius:8px}
+.svn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.svn b{display:block;font-size:20px;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.svn span{font-size:13px;color:#d5dee0}
+@media(min-width:820px){.svb{left:50%;right:auto;width:440px;margin-left:-220px;bottom:16px;border-radius:34px}}
