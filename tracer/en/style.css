@@ -451,3 +451,29 @@ body.survol :is(#hud,#dock,#zoom,#bous,#dit,#maj),body.survol .maplibregl-marker
 @media(min-width:820px){.svb{left:50%;right:auto;width:440px;margin-left:-220px;bottom:16px;border-radius:34px}}
 body.survol .maplibregl-ctrl-bottom-left{top:calc(env(safe-area-inset-top,0px) + 10px)!important;bottom:auto!important;max-width:calc(100vw - 80px);visibility:visible!important}
 .svpt{position:absolute;left:-11px;top:-11px;width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:#7468bd;border:4px solid #fff;box-shadow:0 2px 8px #0008;pointer-events:none!important;will-change:transform}
+/* ---------- alertes franches : la couleur du danger se reconnaît de jour comme de nuit ---------- */
+:root{--d2:light-dark(#ffe07a,#f2cf4a);--d3:light-dark(#f9b365,#e8994c);--d4:light-dark(#c5281f,#c5281f)}
+:is(.alerte.vig2,.resu .r2){background:var(--d2)!important;color:#2b2400}:is(.alerte.vig3,.resu .r3){background:var(--d3)!important;color:#2b1500}:is(.alerte.vig4,.resu .r4){background:var(--d4)!important;color:#fff}
+.alerte:is(.vig2,.vig3) :is(a,.soft,small),.resu :is(.r2,.r3) :is(small,span){color:inherit}.alerte.vig4 :is(a,.soft,small),.resu .r4 :is(small,span){color:#fff}.alerte:is(.vig2,.vig3,.vig4) .pv{box-shadow:0 0 0 2px #fff}
+#panel>.alerte.urg.bad,#panel>details.alerte.bad,button.etatd.no{background:light-dark(#f9cfc9,#6d2129)!important;box-shadow:inset 0 0 0 1.5px light-dark(#c5281f,#ff8f84)!important}#panel>.alerte.urg.org,#panel>details.alerte.org,button.etatd.or{background:light-dark(#fdddb0,#5e3a12)!important;box-shadow:inset 0 0 0 1.5px light-dark(#c86a00,#f0a24f)!important}
+.ctr.ok{background:#1c7a45}.ctr.or{background:#a85400}
+/* l'alerte de la carte se lit en entier */
+#ret{white-space:normal;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;text-align:left;line-height:1.25;padding:10px 14px;min-height:40px;border-radius:20px;max-width:min(320px,calc(100vw - 96px))}#ret[hidden]{display:none}#ret.grave{background:#c9420b!important}
+body:not(.page):has(#hud:not([hidden]) #ret:not([hidden])) #dit{top:calc((136px + env(safe-area-inset-top,0px))/var(--zt,1))}
+/* ---------- finitions ---------- */
+/* en défilant, la poignée prend la couleur du panneau et le texte s'efface en douceur dessous */
+#feuille{--fp:light-dark(#f3f8f4,#171537)}#feuille #poi{z-index:4}body:not(.page) #feuille.lu:not(.avech) #poi,body:not(.page) #feuille.avech.passe #poi{background:var(--fp);box-shadow:0 9px 9px -1px var(--fp)}#feuille.avech.passe #poi::before{background:var(--soft)!important}
+/* rien ne se devine sous la barre : le bas du panneau se fond dans sa couleur */
+#barre{position:relative}#dock:has(#feuille:not([hidden])) #barre::before{content:"";position:absolute;z-index:-1;left:-6px;right:-6px;top:-16px;bottom:calc(8px - var(--sab));border-radius:0 0 46px 46px;pointer-events:none;background:linear-gradient(#0000,var(--fp2,light-dark(#f3f8f4,#171537)) 58%)}body.page #dock:has(#feuille:not([hidden])) #barre::before{--fp2:var(--page);left:-14px;right:-14px;bottom:calc(-1*var(--sab));border-radius:0}
+@media(min-width:820px){#dock:has(#feuille:not([hidden])) #barre::before{bottom:-8px;border-radius:0 0 42px 42px}}
+/* un seul style pour ce qui est choisi */
+.seg button{min-height:44px}.seg button[aria-pressed=true]{background:var(--vif)!important;color:var(--suv)!important}
+/* décor des pages : une bande à lui, entre le titre et le contenu */
+.cretes.bas{height:calc(112px + env(safe-area-inset-top,0px));-webkit-mask-image:linear-gradient(#000 74%,#0000);mask-image:linear-gradient(#000 74%,#0000)}.cretes.bas svg{top:calc(env(safe-area-inset-top,0px) - 46px);bottom:auto}.cretes.bas+*{min-height:80px;align-content:start;align-items:flex-start}
+/* ---------- usage ---------- */
+#dock #feuille.avech:not(.petit,.grand){--max:52vh}
+.nu.moisb{min-height:44px}.ligne .mini{min-width:44px}
+.htete{padding-bottom:142px}.htete p.hmet{white-space:nowrap;overflow:visible;margin-right:-132px}.grandt .htete p.hmet{white-space:normal;margin-right:-60px}.hmet span{min-width:0}#feuille.avech.petit .htete{padding-bottom:10px}
+.mnow>div{min-width:0}.grandt :is(.mnow,.sec) :is(b,small,span){overflow-wrap:anywhere}.grandt .mnow{gap:8px}.grandt .mnow>b{font-size:30px}.grandt .hchif{gap:4px;padding:0 12px 8px}.grandt .hchif b{font-size:15px}.grandt .hchif span{font-size:11.5px;letter-spacing:-.03em}.grandt :is(.sec,.cx3) .gmet button{font-size:14px;white-space:normal;text-align:center}
+body.page #panel:has(.ciel1) .mnow{display:none}.ciel1 p.soft::first-letter{text-transform:uppercase}
+.grandt .bloc>.ligne:has(>.emo){flex-wrap:wrap}.grandt .bloc>.ligne:has(>.emo)>.grow{flex:1 1 124px;min-width:min(124px,100%)}.grandt .tuiles.expo{grid-template-columns:1fr 1fr}.grandt .etatd small{white-space:normal}
