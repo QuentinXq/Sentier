@@ -31,6 +31,6 @@ const Charte = (() => {
   // la montagne seule sur son fond vert, pour la fin d'une sortie
   const scene = k => `<div class="cretes haute verte ${k}" aria-hidden="true"><svg viewBox="0 0 100 100"><g transform="${G}"><path d="${L2}" fill="none" stroke="#5fa583" stroke-width="3"/><path fill-rule="evenodd" d="${MT}" fill="#fff"/><path d="${AC}" fill="#d3cbf0"/></g></svg></div>`;
   // l'heure et la batterie de l'iPhone : en blanc sur un ciel sombre, en noir sinon
-  let blanc = null; function heure(force) { if (!window.Natif) return; const F = document.querySelector('#feuille'), c = document.body.classList.contains('page') && !F.classList.contains('lu') && F.querySelector('#panel>.cretes'), s = sombre() || !!(c && c.matches('.nuit,.soir,.verte')); if (s === blanc && !force) return; blanc = s; Natif.appel('theme', { sombre: s }).catch(() => {}); }
+  let blanc = null; function heure(force) { if (!window.Natif) return; const F = document.querySelector('#feuille'), c = document.body.classList.contains('page') && !F.classList.contains('lu') && F.querySelector('#panel>.cretes'), s = sombre() || !!(c && c.matches('.nuit,.soir,.verte')); if (s === blanc && !force) return; blanc = s; Natif.appel('theme', { sombre: s }).catch(() => { blanc = null; }); }
   return { cretes, phase, heure, scene, logo, nom, sombre, C, _: { LI, MT, AC, N1, N2, L2, T1, LC, RG, G } };
 })();
