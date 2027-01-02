@@ -68,6 +68,13 @@ with sync_playwright() as p:
     try:g.wait_for_selector('.mtab tbody tr',timeout=40000)
     except Exception:pass
     print('dou en %.1f s'%(time.time()-T0));v('d’où ça vient, vraies prévisions',g.locator('.mtab tbody tr').count()>=5,g.inner_text('#dialogue')[:400].replace('\n',' '));P('dou');g.keyboard.press('Escape')
+    # la charte sur la vraie carte : vignettes des fonds, et la montagne de jour et de nuit
+    for th in('light','dark'):
+        n=g.context.browser.new_context(viewport={'width':393,'height':852},device_scale_factor=2,color_scheme=th,locale='fr-FR',has_touch=True).new_page();n.goto('https://neve-app.fr/tracer/');n.wait_for_timeout(7000);n.evaluate("Carte.map.jumpTo({center:[6.87,45.94],zoom:12.4})");n.wait_for_timeout(9000);n.screenshot(path=f'captures/charte-{th}.png')
+        n.evaluate("App.va('conditions')");n.wait_for_timeout(7000);n.screenshot(path=f'captures/charte-cond-{th}.png');n.evaluate("App.va('carte')")
+        for k in(('sentier','satellite','relief') if th=='light' else('nuit',)):
+            n.evaluate("k=>{App.actions.fond({dataset:{v:k}});Carte.map.jumpTo({center:[6.2,45.83],zoom:10.3});const m=document.querySelector('#stage')||Carte.map.getContainer();document.querySelectorAll('#hud,#dock,#zoom,#dit,#bous').forEach(e=>e.style.visibility='hidden');for(const l of Carte.map.getStyle().layers)if(l.type==='symbol')Carte.map.setLayoutProperty(l.id,'visibility','none')}",k);n.wait_for_timeout(9000);n.screenshot(path=f'captures/vue-{k}.png',clip={'x':70,'y':300,'width':252,'height':252})
+        n.context.close()
     for u in('sources/','sources/en/'):n=g.context.browser.new_page();r=n.goto('https://neve-app.fr/'+u);v(u,r.status==200 and n.locator('article').count()>=18,r.status);n.close()
     n=g.context.browser.new_page();r=n.goto('https://neve-app.fr/d/');n.wait_for_timeout(800);v('page de suivi',r.status==200 and 'lien' in n.inner_text('h1') or 'link' in n.inner_text('h1'),n.inner_text('main'));n.close()
     v('aucune erreur',not err,err[:4]);open('captures/resultat.txt','a').write('requêtes ratées :\n'+'\n'.join(sorted(set(rate))[:40])+'\n')
